@@ -26,5 +26,7 @@ push は本人が `git -C .../sets push origin main` で行う。
 
 ## 設計で変えないこと
 - 音は機械式の tick とベル。電子音は却下済み。
-- 設定項目を増やさない。その日の遊び方は5つのモード（Light / Standard / Long / Heavy / Record）で選ぶ。
+- 設定項目を増やさない。その日の遊び方は6つの Quest（Chest / Back / Legs / Heavy / Long / Quick）から気分で1つ選ぶだけ。
+  Quest がモード（重さ係数・セット・時間）も決める。最高記録は下の Record（測定）から。
+- 説明文は足さない。やり方はタイル長押しのカードに寄せる。
 - 記録画面にカレンダーや表を増やさない。

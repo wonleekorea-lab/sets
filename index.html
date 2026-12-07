@@ -47,7 +47,7 @@ nav.tabs button.on{color:var(--fg)}
 .week small{display:block;font-size:11px;color:var(--mid);margin-top:2px}
 
 /* ---------- plan ---------- */
-.progs{display:grid;grid-template-columns:1fr;gap:8px}
+.progs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .prog{position:relative;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px 11px}
 .prog b span{font-weight:600;font-size:13px;opacity:.6;margin-left:8px}
 .prog small u{text-decoration:none;font-weight:800;color:#fff}
@@ -104,6 +104,10 @@ button.wv:active{background:#fff;color:#000}
 .mcard b{display:block;font-size:15px;font-weight:700}
 .mcard small{display:block;font-size:11px;color:var(--mid);margin-top:3px}
 .lvlc{margin:-12px 0 24px}
+.oth summary{list-style:none;cursor:pointer}
+.oth summary::-webkit-details-marker{display:none}
+.oth summary::after{content:" +";}
+.oth[open] summary::after{content:" −";}
 .lvlc:empty{display:none}
 .xp{height:4px;background:#262626;border-radius:2px;margin-top:9px;overflow:hidden}
 .xp i{display:block;height:100%;background:#fff;border-radius:2px}
@@ -352,15 +356,13 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <header class="top"><h1>SETS</h1><span class="cap" id="today"></span></header>
   <div class="week" id="week"></div>
   <button class="mcard lvlc" id="lvl"></button>
-  <section><span class="cap">Today I want to go</span><div class="modes" id="modes"></div><div class="hint" id="mwhy"></div></section>
-  <section class="runonly"><span class="cap">Quest</span><div class="progs" id="progs"></div><div class="hint" id="pwhy"></div></section>
-  <section class="runonly"><span class="cap">Interval</span><div class="conf" id="conf"></div>
-    <div class="hint" id="fxhint"></div></section>
-  <section class="runonly"><span class="cap">Today's weight</span><div id="weights"></div></section>
-  <section class="runonly"><span class="cap">Exercises · hold a tile for how-to</span><div id="grid"></div></section>
+  <section><span class="cap">Quest</span><div class="progs" id="progs"></div></section>
+  <section><span class="cap">Weight</span><div id="weights"></div></section>
+  <section><span class="cap">Interval</span><div class="conf" id="conf"></div></section>
+  <section><span class="cap">Exercises</span><div id="grid"></div></section>
+  <section><span class="cap">Record</span><button class="mcard" id="mcard"></button></section>
   <section><span class="cap">Sound</span><button class="mix" id="mix"></button>
-    <button class="link" id="soundtest">PLAY THE SOUND</button></section>
-  <section><span class="cap">Strength test</span><button class="mcard" id="mcard"></button></section>
+    <button class="link" id="soundtest">TEST</button></section>
   <div class="startbar"><button class="cta" id="start"><b id="start-l" style="font-weight:800">START</b><span class="num" id="total"></span></button></div>
 </div>
 
@@ -368,7 +370,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 <div class="screen" id="log">
   <header class="top"><h1>LOG</h1><span class="cap">Condition</span></header>
   <section id="cond"></section>
-  <section><span class="cap">Sets in the last 7 days</span><div id="parts"></div></section>
+  <section><span class="cap">Sets · 7 days</span><div id="parts"></div></section>
   <section><span class="cap">Strength</span><div id="strength"></div></section>
   <section><span class="cap">Recent sessions</span><div id="recent"></div></section>
   <section><span class="cap">Backup &amp; sync</span><div id="data"></div></section>
@@ -377,8 +379,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 <!-- STRENGTH TEST -->
 <div class="screen" id="measure">
   <header class="top"><h1>Strength test</h1><button class="x" id="m-x">×</button></header>
-  <p class="lead">Sets your baseline. Repeat every 4 weeks with the same five lifts.<br>
-    After warming up, do <b>one set with a weight you can lift 3–10 times</b>, to your limit. Enter the weight and reps; the app estimates your one-rep max. Rest 3 minutes between lifts. Leave reps at 0 to skip a lift. What you enter is kept as you go.</p>
+  <p class="lead">One all-out set per lift, 3–10 reps.</p>
   <div class="mrow" id="m-body"></div>
   <div id="m-list"></div>
   <div class="startbar"><button class="cta" id="m-save">SEE MY STRENGTH</button></div>
@@ -413,7 +414,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <span class="cap" id="d-cap"></span><h2>CLEAR</h2>
   <div class="wk" id="d-wk"></div><span class="cap" id="d-wkt"></span>
   <div id="d-gain" style="margin-top:14px"></div>
-  <div class="cap" style="margin-top:22px">How did it feel? Sets next time's weight.</div>
+  <div class="cap" style="margin-top:22px">How did it feel?</div>
   <div id="d-list"></div>
   <div class="nextp" id="d-next"></div>
   <button class="cta" id="d-ok">DONE</button>
@@ -477,45 +478,29 @@ const stepOf = id => byId(id).q === "DB" ? 1 : 2.5;
 const maxOf = id => byId(id).q === "DB" || byId(id).q === "BW" ? 60 : 300;
 const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lifts of the strength test
 
-/* ============ programs: three full-body quests ============
-   Every quest opens with a leg lift (the "entry fee"), then three upper-body lifts, so legs are never
-   skipped and the part most people enjoy fills the rest. A → B → C; all three in a week clears the week.
-   Each muscle gets hit 2–3 times a week, which is what the evidence favours for growth.
-   Order inside a quest: heaviest technical lift first, then alternate push and pull, arms and shoulders last. */
+/* ============ quests ============
+   One choice a day, by mood: which part to go after, or how to play (heavy / long / quick).
+   The quest sets the exercises (heaviest first, push and pull alternating) and how the sets run.
+   Chest / Back / Legs rotate; NEXT marks the one done longest ago. */
+const MODES = {
+  std:   {sets:4, work:40, rest:90,  f:1,    extra:60},
+  heavy: {sets:4, work:25, rest:150, f:1.25, extra:20},   // 5–6 reps at ≈78% of 1RM
+  long:  {sets:5, work:40, rest:90,  f:1,    extra:60},
+  light: {sets:3, work:40, rest:90,  f:.9,   extra:60}
+};
 const PROGRAMS = [
-  {id:"A", n:"Quest A", t:"Squat + Chest", ex:["squat","bench","latpull","lateral"], more:"pushdown",
-    why:"脚 → 押す → 引く → 肩。いちばん重いスクワットを元気なうちに。押すと引くを交互にして休ませ合う。"},
-  {id:"B", n:"Quest B", t:"Deadlift + Shoulders", ex:["deadlift","ohp","cablerow","curl"], more:"cablefly",
-    why:"デッドリフト → 肩 → 背中 → 腕。背面の重い種目を最初に。腕は最後のごほうび。"},
-  {id:"C", n:"Quest C", t:"Legs + Arms", ex:["legpress","incline","dbrow","pushdown"], more:"hammer",
-    why:"脚（マシン）→ 胸の上 → 背中 → 腕。腰を休ませる日。追い込みやすい種目でパンプさせる。"}
+  {id:"chest", n:"Chest", mode:"std",   ex:["bench","incline","cablerow","lateral"]},
+  {id:"back",  n:"Back",  mode:"std",   ex:["latpull","cablerow","dbrow","curl"]},
+  {id:"legs",  n:"Legs",  mode:"std",   ex:["squat","legpress","rdl","legcurl"]},
+  {id:"heavy", n:"Heavy", mode:"heavy", ex:["squat","bench","deadlift"]},
+  {id:"long",  n:"Long",  mode:"long",  ex:["squat","bench","latpull","ohp","cablerow"]},
+  {id:"quick", n:"Quick", mode:"light", ex:["bench","latpull","squat"]}
 ];
-const CYCLE = {A:"B", B:"C", C:"A"};
+const ROT = ["chest","back","legs"];
 const progById = id => PROGRAMS.find(p => p.id === id);
-
-/* ============ day modes ============
-   The game: every day you pick how to play, by how you feel. The quest decides WHAT, the mode decides HOW.
-   · Light    3 exercises × 3 sets at 90% — a short day still counts toward the week
-   · Standard 4 × 4 — the hypertrophy default
-   · Long     5 × 5 — volume day, about an hour
-   · Heavy    4 × 4, 25-second sets (5–6 reps) at 125% of the usual weight (≈ 78% of 1RM), longer rests
-   · Record   one all-out set on the tested lifts to beat your best (the strength test)
-   f = weight factor against the standard 40-second weight; extra = seconds added to each last set */
-const MODES = [
-  {id:"light", n:"Light", ex:3, sets:3, work:40, rest:90, f:.9, extra:60,
-    jp:"軽く済ませる日。3種目 × 3セット、重さは90%。約20分。疲れていても週のカウントは進む。"},
-  {id:"std", n:"Standard", ex:4, sets:4, work:40, rest:90, f:1, extra:60,
-    jp:"いつもの日。4種目 × 4セット。筋肉を大きくする基本。"},
-  {id:"long", n:"Long", ex:5, sets:5, work:40, rest:90, f:1, extra:60,
-    jp:"長くいっぱいやる日。5種目 × 5セット、約1時間。時間と体力がある日に量で攻める。"},
-  {id:"heavy", n:"Heavy", ex:4, sets:4, work:25, rest:150, f:1.25, extra:20,
-    jp:"重いものを挙げる日。重さ125%で25秒（5〜6回）。休憩は150秒。最終セットは+20秒。"},
-  {id:"record", n:"Record", f:1, extra:60,
-    jp:"最高記録を叩く日。測定の種目で、1セットを限界まで。更新するとレベルが上がる。"}
-];
-const mode = () => MODES.find(m => m.id === plan.mode) || MODES[1];
+const mode = () => MODES[plan.mode] || MODES.std;
 const fx = () => mode().extra;
-const exFor = p => [...p.ex, p.more].slice(0, mode().ex || 4);
+const exFor = p => p.ex.slice();
 
 /* ============ cues (Japanese) ============
    One cue per set, glanced at from the floor. Tag says what kind:
@@ -701,12 +686,18 @@ let tests = store.get("tests", []);
 const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
 
 // what to do today: the next program in the cycle, picked automatically once a day
-function nextProg(){ const l = store.get("lastProg", null); return l && CYCLE[l] ? CYCLE[l] : "A"; }
+function nextProg(){
+  const last = id => { for (let i = logs.length-1; i >= 0; i--) if (logs[i].prog === id) return logs[i].date; return ""; };
+  return ROT.slice().sort((a, b) => last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0)[0];
+}
+function pickQuest(p){
+  plan.prog = p.id; plan.mode = p.mode; plan.sel = exFor(p);
+  const m = mode(); Object.assign(plan, {sets:m.sets, work:m.work, rest:m.rest});
+  Object.keys(lastW).forEach(k => { if (lastW[k] && lastW[k].d === today()) delete lastW[k]; });   // weights follow the quest
+}
 if (plan.prog && !progById(plan.prog)) { plan.prog = null; plan.sel = []; }   // programs from an older version
 if (store.get("autoDay", "") !== today() || !plan.sel.length){
-  // a new day starts on Standard: the mode is today's mood, not a setting
-  plan.mode = "std"; Object.assign(plan, {sets:DEF.sets, work:DEF.work, rest:DEF.rest});
-  const p = progById(nextProg()); plan.sel = exFor(p); plan.prog = p.id;
+  pickQuest(progById(nextProg()));
   store.set("autoDay", today()); savePlan();
 }
 
@@ -887,78 +878,52 @@ function renderPlan(){
   const d = new Date();
   $("today").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " · " + MON[d.getMonth()] + " " + d.getDate();
   const w = weekState();
-  $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b><small>${w.n >= GOAL ? "Week cleared." : pl(GOAL - w.n, "session") + " to clear the week"}${w.streak ? " · " + pl(w.streak, "week") + " streak" : ""}</small></div><div class="d">${dotsH(w.n)}</div>`;
+  $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b>${w.streak ? `<small>${pl(w.streak, "week")} streak</small>` : ""}</div><div class="d">${dotsH(w.n)}</div>`;
   const nx = nextProg(), st = status();
   if (!st) $("lvl").innerHTML = "";
-  else if (!st.bw) $("lvl").innerHTML = `<div><b>Strength ${Math.round(st.total)} kg</b><small>Add your bodyweight in the strength test to unlock levels.</small></div><span class="go">›</span>`;
+  else if (!st.bw) $("lvl").innerHTML = `<div><b>Strength ${Math.round(st.total)} kg</b></div><span class="go">›</span>`;
   else {
     const n = st.near;
     $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>Level · ${LEVELS[st.k]}</b>
-      <small>${n ? `Next level-up: ${byId(n.id).n} → ${LEVELS[n.k+1]}, ${kg(Math.max(.5, Math.ceil((n.next - n.e)*2)/2))} kg to go` : "Top level on every lift."}<br>Boss (weakest lift): ${byId(st.boss.id).n}</small>
+      <small>${n ? `${byId(n.id).n} +${kg(Math.max(.5, Math.ceil((n.next - n.e)*2)/2))} kg → ${LEVELS[n.k+1]}` : "Top level"}</small>
       ${n ? `<div class="xp"><i style="width:${Math.round((n.pos*5 - n.k)*100)}%"></i></div>` : ""}</div><span class="go">›</span>`;
   }
-  const mo = mode(), rec = mo.id === "record";
-  $("plan").classList.toggle("rec", rec);
-  $("modes").innerHTML = MODES.map(m => `<button data-m="${m.id}" class="${m.id === mo.id ? "on" : ""}">${m.n}</button>`).join("");
-  $("mwhy").textContent = mo.jp;
-  $("fxhint").textContent = `The last set of every exercise runs ${fx()} seconds longer. Go until you can't.`;
-  $("progs").innerHTML = PROGRAMS.map(p => `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}" data-p="${p.id}">
-    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}<span>${p.t}</span></b><small>${exFor(p).map(id => st && st.boss && st.boss.id === id ? "<u>" + byId(id).n + " ★BOSS</u>" : byId(id).n).join(" → ")}</small></button>`).join("");
-  const cur = plan.prog && progById(plan.prog);
-  $("pwhy").textContent = cur && sameSel(cur) ? "ORDER — " + cur.why : "";
+  $("progs").innerHTML = PROGRAMS.map(p => { const m = MODES[p.mode];
+    return `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}" data-p="${p.id}">
+    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}</b><small>${byId(p.ex[0]).n} · ${Math.round(questSec(p.ex.length, m)/60)} min</small></button>`; }).join("");
   $("mix").className = "mix" + (plan.mix ? " on" : "");
-  $("mix").innerHTML = plan.mix
-    ? `<div><b>Play over your music</b><small>Mixes with YouTube Music. Keep the silent switch off; the screen stays on.</small></div><span>ON</span>`
-    : `<div><b>Play over your music</b><small>Off: the timer takes over the audio and keeps running with the screen locked. Music stops.</small></div><span>OFF</span>`;
+  $("mix").innerHTML = `<div><b>Play over music</b></div><span>${plan.mix ? "ON" : "OFF"}</span>`;
   $("conf").innerHTML = CONF.map(([k,l,u,st]) => `<div><div class="l">${l}</div><div class="v num">${plan[k]}<small>${u}</small></div>
     <div class="b"><button data-c="${k}" data-d="${-st}">−</button><button data-c="${k}" data-d="${st}">+</button></div></div>`).join("");
   renderWeights();
   const tile = e => { const k = plan.sel.indexOf(e.id);
     return `<button class="ex${k>=0?" on":""}" data-id="${e.id}" data-info="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`; };
+  const oth = EX.filter(e => e.o), othOpen = $("grid").querySelector(".oth")?.open || oth.some(e => plan.sel.includes(e.id));
   $("grid").innerHTML = PARTS.map(([k,l]) => `<div class="gh">${l}</div><div class="grid">${EX.filter(e => e.p === k && !e.o).map(tile).join("")}</div>`).join("")
-    + `<div class="gh">Other</div><div class="grid">${EX.filter(e => e.o).map(tile).join("")}</div>`;
+    + `<details class="oth"${othOpen ? " open" : ""}><summary class="gh">Other</summary><div class="grid">${oth.map(tile).join("")}</div></details>`;
   const lt = tests[tests.length-1], since = lt ? daysBetween(lt.date, today()) : null;
   $("mcard").className = "mcard" + (!lt || since >= 28 ? " due" : "");
-  $("mcard").innerHTML = `<div><b>${lt ? "Your strength · training weights" : "Measure your strength"}</b><small>${!lt ? "Not measured yet. Set your baseline once (about 15 min)."
-    : since >= 28 ? "Last test " + md(lt.date) + ", " + since + " days ago. Time to retest."
-    : "Last test " + md(lt.date) + " · next in " + pl(28 - since, "day")}</small></div><span class="go">›</span>`;
-  $("start-l").textContent = rec ? "RECORD ATTEMPT" : "START";
-  $("total").textContent = rec ? "" : plan.sel.length ? mmss(totalSec()) : "";
-  $("start").disabled = !rec && !plan.sel.length;
+  $("mcard").innerHTML = `<div><b>${lt ? "Beat your best" : "Measure your strength"}</b><small>${!lt ? "Not measured yet" : "Last " + md(lt.date) + (since >= 28 ? " · retest" : "")}</small></div><span class="go">›</span>`;
+  $("start-l").textContent = "START";
+  $("total").textContent = plan.sel.length ? mmss(totalSec()) : "";
+  $("start").disabled = !plan.sel.length;
 }
 const sameSel = p => { const x = exFor(p); return x.length === plan.sel.length && x.every((id, i) => plan.sel[i] === id); };
-// picking a mode resets sets / time / exercises to that mode, and drops today's manual weights
-$("modes").onclick = e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const cur = plan.prog && progById(plan.prog), keep = cur && sameSel(cur) ? cur : null;
-  plan.mode = b.dataset.m;
-  const m = mode();
-  if (m.id !== "record"){
-    Object.assign(plan, {sets:m.sets, work:m.work, rest:m.rest});
-    const p = keep || (plan.sel.length ? null : progById(nextProg()));
-    if (p){ plan.sel = exFor(p); plan.prog = p.id; }
-  }
-  Object.keys(lastW).forEach(k => { if (lastW[k] && lastW[k].d === today()) delete lastW[k]; });
-  savePlan(); renderPlan();
-};
 function renderWeights(){
   $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
     const it = lastItem(id), v = W(id);
-    const sub = fromTest(id) ? "From your strength test" : !it ? "First time"
-      : "Last " + wt(it.weight) + ((it.f || 1) !== 1 ? (it.f > 1 ? " on a heavy day" : " on a light day") : mode().f !== 1 ? "" : v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : it.feel === -1 ? " · was hard" : "");
-    return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}<small>${sub}</small></div>
+    const sub = !it || fromTest(id) ? "" : "Last " + wt(it.weight) + ((it.f || 1) === mode().f && v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : "");
+    return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}${sub ? `<small>${sub}</small>` : ""}</div>
       <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
       <button class="wv num" data-edit="${id}">${wtH(v)}</button>
       <button class="pm" data-w="${id}" data-d="${stepOf(id)}">+</button></div></div>`;
-  }).join("") : `<div class="empty">Pick a program or exercises below.</div>`;
+  }).join("") : `<div class="empty">Pick a quest.</div>`;
 }
-function totalSec(){
-  const n = plan.sel.length, s = plan.sets;
-  return plan.prep + n*(s*plan.work + fx()) + n*(s-1)*plan.rest + (n-1)*plan.change;
-}
+const questSec = (n, m) => plan.prep + n*(m.sets*m.work + m.extra) + n*(m.sets-1)*m.rest + (n-1)*plan.change;
+const totalSec = () => questSec(plan.sel.length, {...mode(), sets:plan.sets, work:plan.work, rest:plan.rest});
 $("progs").onclick = e => {
   const b = e.target.closest(".prog"); if (!b) return;
-  const p = progById(b.dataset.p); plan.sel = exFor(p); plan.prog = p.id; savePlan(); renderPlan();
+  pickQuest(progById(b.dataset.p)); savePlan(); renderPlan();
 };
 $("weights").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1037,7 +1002,7 @@ function openMeasure(){
   $("measure").scrollTop = 0;
 }
 function renderMeasure(){
-  $("m-body").innerHTML = `<div class="top2"><div class="nm">Bodyweight<small>For your level. Optional.</small></div>
+  $("m-body").innerHTML = `<div class="top2"><div class="nm">Bodyweight</div>
       <div class="seg" id="m-sex"><button data-s="M" class="${profile.sex === "M" ? "on" : ""}">MEN</button><button data-s="F" class="${profile.sex === "F" ? "on" : ""}">WOMEN</button></div></div>
     <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) + "<small>kg</small>" : "—"}</button></div>`;
   $("m-list").innerHTML = BASE.map(id => { const t = testOf(id);
@@ -1159,7 +1124,7 @@ function openResult(){
   h += diagnose(status());
   // what to lift: every exercise, grouped like the TRAIN grid
   h += `<section><span class="cap">Train at</span>
-    <div class="note" style="margin:0 0 6px">A 40-second set is about 10–12 reps, about ${Math.round(PCT*100)}% of your one-rep max. These are now your suggested weights; after each session EASY / GOOD / HARD moves them. Untested exercises are estimated from the closest tested lift; machines vary by gym, so adjust on day one.</div>`;
+`;
   const line = e => { const r = est(e.id); if (!r) return "";
     const w = Math.min(maxOf(e.id), roundTo(r.e*PCT, stepOf(e.id)));
     return `<div class="tw"><span class="nm">${e.n}</span><b class="num">${kg(w)}<small style="font-size:11px;color:var(--mid)"> kg${e.q === "DB" ? " ×2" : ""}</small></b>
@@ -1422,7 +1387,7 @@ function finish(){
   scheduleSync();
   doneRec = rec;
   const w = weekState();
-  $("d-cap").textContent = mode().n + " · " + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
+  $("d-cap").textContent = (progById(rec.prog) ? progById(rec.prog).n + " · " : "") + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
   $("d-wk").innerHTML = dotsH(w.n);
   $("d-wkt").textContent = w.n >= GOAL ? "Week cleared" + (w.streak > 1 ? " · " + w.streak + "-week streak" : "") : "This week " + w.n + " / " + GOAL;
   $("d-list").innerHTML = items.map((x, i) => `<div class="drow"><div class="top2"><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></div>
@@ -1436,7 +1401,7 @@ $("d-list").onclick = e => {
   const f = b.parentElement; f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); doneRec.u = Date.now(); store.set("log", logs); renderGain(); scheduleSync();
 };
-$("start").onclick = () => { initAudio(); if (mode().id === "record") openMeasure(); else startRun(); };
+$("start").onclick = () => { initAudio(); startRun(); };
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
 
 /* ============ condition ============
@@ -1478,7 +1443,7 @@ function renderCond(){
   const c = condition();
   if (!c){
     $("cond").innerHTML = `<div class="score"><b class="num">0</b><span style="color:var(--mid)">No sessions yet</span></div>
-      <div class="warn" style="color:var(--mid)">Finish one session and the line starts here. 0 is maintaining. Above is building, below is slipping.</div>`;
+`;
     return;
   }
   const now = c.hist[c.hist.length-1].s, r = Math.round(now);
@@ -1505,16 +1470,15 @@ function renderCond(){
       <rect x="0" y="${y(WARN)}" width="${Wd}" height="${(H - y(WARN)).toFixed(1)}" fill="#fff" opacity=".06"/>
       <line x1="0" x2="${Wd}" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-width="1"/>
       <line x1="0" x2="${Wd}" y1="${y(WARN)}" y2="${y(WARN)}" stroke="#777" stroke-width="1" stroke-dasharray="3 4"/>
-      <text x="0" y="${y(0) - 5}" font-size="9" fill="#8a8a8a">0 maintain</text>
-      <text x="0" y="${Number(y(WARN)) + 12}" font-size="9" fill="#8a8a8a">${WARN} go before you cross this</text>
+      <text x="0" y="${y(0) - 5}" font-size="9" fill="#8a8a8a">0</text>
+      <text x="0" y="${Number(y(WARN)) + 12}" font-size="9" fill="#8a8a8a">${WARN}</text>
       <text x="${Wd}" y="10" font-size="9" fill="#8a8a8a" text-anchor="end">+ building</text>
       <text x="${Wd}" y="${H - 3}" font-size="9" fill="#8a8a8a" text-anchor="end">− slipping</text>
       <polyline points="${fp}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
       ${past.length > 1 ? `<polyline points="${pp}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
       <circle cx="${x(27)}" cy="${y(now)}" r="4.5" fill="#fff"/>
     </svg>
-    <div class="note">White: the last ${pl(past.length, "day")}. Dotted: what happens if you do nothing from today.<br>
-      Your last 7 days of load compared with the 28 days your body is used to. Strength barely drops for 2–3 weeks; the line sits at 3–4 days off, where training each muscle twice a week starts to slip.</div>`;
+`;
 }
 function renderParts(){
   const from = new Date(); from.setDate(from.getDate() - 6); const f = ymd(from);
@@ -1522,11 +1486,10 @@ function renderParts(){
   const MAX = 24;
   $("parts").innerHTML = PARTS.map(([k,l]) => { const n = sets[k] || 0;
     return `<div class="pbar"><span>${l}</span><div class="tr"><i style="width:${Math.min(100, n/MAX*100)}%"></i><u style="left:${10/MAX*100}%"></u><u style="left:${20/MAX*100}%"></u></div><span class="n num">${n}</span></div>`;
-  }).join("") + `<div class="legend"><span style="left:${10/MAX*100}%">10 grow</span><span style="left:${20/MAX*100}%">20 max</span></div>
-    <div class="note">About 10 hard sets per muscle a week is the minimum for growth; past 20 the extra gain is small. One timed interval counts as one set.</div>`;
+  }).join("") + `<div class="legend"><span style="left:${10/MAX*100}%">10</span><span style="left:${20/MAX*100}%">20</span></div>`;
 }
 function renderStrength(){
-  if (!tests.length){ $("strength").innerHTML = `<div class="empty">Not measured yet. Run the strength test from TRAIN.</div>`; return; }
+  if (!tests.length){ $("strength").innerHTML = `<div class="empty">Not measured yet.</div>`; return; }
   const totals = tests.map((t, i) => BASE.reduce((a,id) => {
     for (let k = i; k >= 0; k--){ const l = tests[k].lifts.find(x => x.id === id); if (l) return a + l.e; } return a; }, 0));
   const cur = totals[totals.length-1], prev = totals.length > 1 ? totals[totals.length-2] : null, d = prev == null ? null : Math.round(cur - prev);
@@ -1539,7 +1502,7 @@ function renderStrength(){
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3" fill="#fff"/>`).join("")}</svg>`;
   }
   const dl = v => v == null ? "first test" : v > 0 ? "▲ +" + v : v < 0 ? "▼ −" + Math.abs(v) : "— ±0";  $("strength").innerHTML = `<div class="score"><b class="num" style="font-size:52px">${Math.round(cur)}</b><span>kg ${d == null ? "" : dl(d)}</span></div>
-    <div class="warn" style="color:var(--mid)">Sum of estimated 1RMs · tested ${md(lt.date)} · ${since >= 28 ? "time to retest" : "next in " + pl(28 - since, "day")}</div>${chart}` +
+    <div class="warn" style="color:var(--mid)">${md(lt.date)}${since >= 28 ? " · retest" : ""}</div>${chart}` +
     BASE.map(id => { const hist = tests.map(t => t.lifts.find(x => x.id === id)).filter(Boolean); if (!hist.length) return "";
       const c = hist[hist.length-1], dd = hist.length > 1 ? Math.round((c.e - hist[hist.length-2].e)*10)/10 : null;
       return `<div class="row"><div class="nm">${byId(id).n}<small>${wt(c.w)} × ${c.reps}</small></div>
@@ -1548,7 +1511,7 @@ function renderStrength(){
 }
 function renderRecent(){
   const rs = logs.slice(-6).reverse();
-  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? progById(r.prog).n + " · " : ""}${r.mode && r.mode !== "std" ? (MODES.find(m => m.id === r.mode) || {n:""}).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
+  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
       <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
     : `<div class="empty">Nothing yet.</div>`;
 }
@@ -1600,8 +1563,7 @@ async function backup(){
 }
 function renderData(){
   const lb = store.get("lastBackup", null);
-  $("data").innerHTML = cloudCard() + `<div class="note" style="margin:16px 0 0">Saved on this phone: ${pl(logs.length, "session")} · ${pl(tests.length, "strength test")}.
-    Last backup: ${lb ? md(lb) : "never"}. Back up to iCloud Drive once a week; restore merges, it never overwrites.</div>
+  $("data").innerHTML = cloudCard() + `<div class="note" style="margin:16px 0 0">${pl(logs.length, "session")} · ${pl(tests.length, "test")} · backup ${lb ? md(lb) : "never"}</div>
     <div class="btns"><button id="bk">BACKUP FILE</button><button id="rs">RESTORE FILE</button></div>
     <input type="file" id="rs-f" accept="application/json,.json" hidden>`;
   bindCloud();
@@ -1734,12 +1696,12 @@ function cloudLine(){
 function cloudCard(){
   if (!CLOUD) return "";
   const a = auth();
-  if (!a) return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="nm">Cloud sync<small>Sign in with your SOKUGAN email and password. Your sessions and tests are kept in the cloud, merged across phones, and can be read for analysis.</small></div>
+  if (!a) return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="nm">Cloud sync<small>SOKUGAN account</small></div>
     <input class="in-t" id="c-em" type="email" autocomplete="username" placeholder="Email" style="margin-top:12px">
     <input class="in-t" id="c-pw" type="password" autocomplete="current-password" placeholder="Password">
     <div class="btns"><button id="c-in">SIGN IN</button></div><div class="note" id="c-msg"></div>
     <details class="fgt"><summary>Forgot the password?</summary>
-      <div class="note">1. Enter your email above and tap SEND LINK.<br>2. In the email, <b>long-press the link and copy it</b> (don't tap it: it would open Safari, not this app).<br>3. Paste it here and tap SIGN IN WITH LINK. Then set a new password below the sync status.</div>
+      <div class="note">Long-press the link in the email, copy, paste here.</div>
       <div class="btns"><button id="c-send">SEND LINK</button></div>
       <input class="in-t" id="c-link" type="url" autocomplete="off" placeholder="Paste the link from the email">
       <div class="btns"><button id="c-lin">SIGN IN WITH LINK</button></div>
@@ -1747,7 +1709,7 @@ function cloudCard(){
   return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="top2"><div class="nm">Cloud sync<small>${a.email || "Signed in"}</small></div><span class="est" id="c-st">${cloudLine()}</span></div>
     <div class="btns"><button id="c-now">SYNC NOW</button><button id="c-out">SIGN OUT</button></div>
     <details class="fgt"${store.get("needPw", false) ? " open" : ""}><summary>Set a new password</summary>
-      <div class="note">Letters and numbers, 8 or more. It is also SOKUGAN's password (same account).</div>
+      <div class="note">Letters and numbers, 8+.</div>
       <input class="in-t" id="c-npw" type="password" autocomplete="new-password" placeholder="New password">
       <div class="btns"><button id="c-set">SET PASSWORD</button></div><div class="note" id="c-pmsg"></div>
     </details></div>`;
