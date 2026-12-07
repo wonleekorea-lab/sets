@@ -274,13 +274,15 @@ function add(buf, t0, dur, fn){
   for (let i = 0; i < n; i++){ const k = s + i; if (k >= 0 && k < buf.length) buf[k] += fn(i/SR); }
 }
 // 歯車が当たる音：ごく短い雑音の打撃 ＋ 木の箱の鳴り
+// アナログ時計の秒針：乾いた短い打撃が2つ続く（脱進機の「カ・チッ」）。音程はほとんど持たせない
 function clack(buf, t0, f, vol){
-  add(buf, t0, 0.09, t => {
-    const hit = (Math.random()*2 - 1) * Math.exp(-t*900) * 0.55;
-    const body = Math.sin(2*Math.PI*f*t) * Math.exp(-t*85) + 0.5*Math.sin(2*Math.PI*f*1.58*t) * Math.exp(-t*130)
-               + 0.3*Math.sin(2*Math.PI*f*0.5*t) * Math.exp(-t*60);
-    return vol * Math.min(1, t/0.0006) * (hit + body*0.6);
+  const one = (at, v) => add(buf, at, 0.045, t => {
+    const hit = (Math.random()*2 - 1) * Math.exp(-t*650) * 0.7;
+    const body = Math.sin(2*Math.PI*f*t) * Math.exp(-t*260) + 0.6*Math.sin(2*Math.PI*f*1.47*t) * Math.exp(-t*340)
+               + 0.35*Math.sin(2*Math.PI*f*0.29*t) * Math.exp(-t*190);
+    return v * Math.min(1, t/0.0004) * (hit + body*0.55);
   });
+  one(t0, vol*0.45); one(t0 + 0.017, vol);
 }
 // 小さな真鍮のベル：倍音が整数比でないので電子音に聞こえない
 function bell(buf, t0, f, vol, dur){
@@ -291,8 +293,8 @@ function bell(buf, t0, f, vol, dur){
     return vol * Math.min(1, t/0.001) * Math.min(1, (dur - t)/0.05) * v;
   });
 }
-const tickS = (b,t) => clack(b, t, 2100, 0.8);
-const tockS = (b,t) => clack(b, t, 1450, 0.85);
+const tickS = (b,t) => clack(b, t, 3300, 0.9);
+const tockS = (b,t) => clack(b, t, 2500, 0.95);
 const go   = (b,t) => bell(b, t, 1760, 0.42, 1.5);
 const stop = (b,t) => bell(b, t, 1174.66, 0.46, 1.6);
 const fin  = (b,t) => { bell(b, t, 1174.66, 0.36, 1.6); bell(b, t+0.34, 1760, 0.34, 1.6); bell(b, t+0.68, 2349.32, 0.3, 1.7); };
