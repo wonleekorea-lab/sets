@@ -213,6 +213,38 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 .legend{font-size:10px;color:var(--mid);margin:2px 36px 0 82px;position:relative;height:14px}
 .legend span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .del{font-size:11px;color:var(--mid);letter-spacing:.1em;padding:8px 0 8px 14px;white-space:nowrap;flex:none}
+
+/* ---------- how-to card (long-press a tile) ---------- */
+[data-info]{-webkit-touch-callout:none}
+.ex.press{transform:scale(.96);transition:transform .35s}
+#info{display:none;position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.72);align-items:flex-end;
+  padding:0 10px calc(var(--sb) + 10px)}
+#info.on{display:flex;animation:fade .16s}
+@keyframes fade{from{opacity:0}}
+.info-c{width:100%;background:#fff;color:#000;border-radius:26px;padding:22px 22px 16px;animation:rise .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(24px)}}
+.info-h{display:flex;align-items:center;gap:14px}
+.info-h svg{width:34px;height:34px;stroke:#000;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.info-h b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.info-h small{display:block;font-size:12px;color:#666;font-weight:700;margin-top:3px}
+.how-a{font-size:16px;font-weight:700;line-height:1.55;margin-top:16px}
+.how ol{list-style:none;padding:0;margin:14px 0 0;counter-reset:n}
+.how li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;font-size:16px;font-weight:700;line-height:1.45;padding:10px 0;
+  border-top:1px solid rgba(128,128,128,.28)}
+.how li::before{content:counter(n);flex:none;width:22px;height:22px;margin-top:1px;border:1.5px solid currentColor;border-radius:50%;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.info-x{display:block;text-align:center;font-size:10px;letter-spacing:.2em;font-weight:800;color:#999;margin-top:10px}
+/* the same card during the countdown before an exercise */
+#timer.brief .t-digits{font-size:92px}
+#timer .how{max-width:335px;text-align:left;margin-top:14px}
+#timer .how-a{font-size:14px;opacity:.65;margin-top:0;text-align:center}
+#timer .how li{font-size:19px;font-weight:800}
+.mix{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;gap:12px;
+  border:1px solid var(--line);border-radius:14px;padding:13px 16px}
+.mix b{display:block;font-size:15px;font-weight:700}
+.mix small{display:block;font-size:11px;color:var(--mid);margin-top:3px;line-height:1.45}
+.mix span{flex:none;font-size:11px;font-weight:800;letter-spacing:.14em;border:1.5px solid var(--mid);color:var(--mid);border-radius:12px;padding:4px 10px}
+.mix.on span{background:#fff;border-color:#fff;color:#000}
 </style>
 </head>
 <body>
@@ -221,13 +253,14 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 <div class="screen on" id="plan">
   <header class="top"><h1>SETS</h1><span class="cap" id="today"></span></header>
   <div class="week" id="week"></div>
-  <section><span class="cap">Program</span><div class="progs" id="progs"></div></section>
+  <section><span class="cap">Program</span><div class="progs" id="progs"></div><div class="hint" id="pwhy"></div></section>
   <section><span class="cap">Interval</span><div class="conf" id="conf"></div>
     <div class="hint">The last set of every exercise runs 60 seconds longer. Go until you can't.</div></section>
   <section><span class="cap">Today's weight</span><div id="weights"></div></section>
-  <section><span class="cap">Exercises</span><div id="grid"></div></section>
-  <section><span class="cap">Strength test</span><button class="mcard" id="mcard"></button>
+  <section><span class="cap">Exercises · hold a tile for how-to</span><div id="grid"></div></section>
+  <section><span class="cap">Sound</span><button class="mix" id="mix"></button>
     <button class="link" id="soundtest">PLAY THE SOUND</button></section>
+  <section><span class="cap">Strength test</span><button class="mcard" id="mcard"></button></section>
   <div class="startbar"><button class="cta" id="start">START<span class="num" id="total"></span></button></div>
 </div>
 
@@ -286,6 +319,8 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <button class="cta" id="sh-ok">DONE</button>
 </div></div>
 
+<div id="info"><div class="info-c" id="info-c"></div></div>
+
 <audio id="au" playsinline preload="auto"></audio>
 
 <script>
@@ -334,13 +369,24 @@ const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lift
 /* ============ programs ============
    Ready-made combinations. Full body ×3 a week is the default rhythm for building the habit;
    Upper/Lower ×4 a week for when it sticks. Each hits every muscle about twice a week. */
+/* Order rules (what comes first gets the most reps and the cleanest form):
+   1. the heaviest, most technical lift first, while you are fresh
+   2. then alternate push and pull (or front and back of the leg), so one side rests while the other works
+   3. multi-joint before single-joint; machines and arms later
+   4. core last, so it is fresh enough to brace the heavy lifts */
 const PROGRAMS = [
-  {id:"F1", n:"Full Body #1", fam:"F", ex:["squat","bench","latpull","lateral"]},
-  {id:"F2", n:"Full Body #2", fam:"F", ex:["deadlift","dbpress","cablerow","curl"]},
-  {id:"U1", n:"Upper #1", fam:"U", ex:["bench","latpull","ohp","cablerow"]},
-  {id:"L1", n:"Lower #1", fam:"U", ex:["squat","rdl","legpress","legcurl"]},
-  {id:"U2", n:"Upper #2", fam:"U", ex:["incline","dbrow","lateral","pushdown"]},
-  {id:"L2", n:"Lower #2", fam:"U", ex:["deadlift","bulgarian","legext","legraise"]}
+  {id:"F1", n:"Full Body #1", fam:"F", ex:["squat","bench","latpull","lateral"],
+    why:"脚 → 押す → 引く → 肩。いちばん重いスクワットを元気なうちに。押すと引くを交互にして休ませ合う。"},
+  {id:"F2", n:"Full Body #2", fam:"F", ex:["deadlift","dbpress","cablerow","curl"],
+    why:"デッドリフト → 押す → 引く → 腕。背面の重い種目を最初に、腕は最後。"},
+  {id:"U1", n:"Upper #1", fam:"U", ex:["bench","latpull","ohp","cablerow"],
+    why:"胸 → 背中 → 肩 → 背中。押す・引くを交互にして、押す筋肉の回復時間を作る。"},
+  {id:"L1", n:"Lower #1", fam:"U", ex:["squat","rdl","legpress","legcurl"],
+    why:"スクワット → 太もも裏 → 前 → 裏。前と後ろを交互に、バーベルからマシンへ。"},
+  {id:"U2", n:"Upper #2", fam:"U", ex:["incline","dbrow","lateral","pushdown"],
+    why:"胸の上 → 背中 → 肩 → 腕。多関節から単関節へ、大きい筋肉から小さい筋肉へ。"},
+  {id:"L2", n:"Lower #2", fam:"U", ex:["deadlift","bulgarian","legext","legraise"],
+    why:"デッドリフト → 片脚 → 太もも前 → 腹。腹筋は最後。重い種目の前に疲れさせない。"}
 ];
 const CYCLE = {F1:"F2", F2:"F1", U1:"L1", L1:"U2", U2:"L2", L2:"U1"};
 const progById = id => PROGRAMS.find(p => p.id === id);
@@ -417,8 +463,60 @@ const GENERAL = [
   ["意識","強く握る。全身が締まる"],["形","重りに触る前に足を決める"],["意識","意識は1つだけ"],
   ["効く","狙う筋肉に手を当てるイメージ"],["呼吸","鼻から吸って、口から長く吐く"],["意識","音を聞いて動く。数えなくていい"]
 ];
+/* ============ how-to cards (Japanese) ============
+   a = why it's worth doing / m = where it works / p = the three points of correct form, in the order you do them.
+   Shown on a long press, and again in the countdown before the exercise so you can rehearse it in your head. */
+const HOW = {
+  squat:["下半身とお尻を一度に鍛える、脚の王様。","太もも前・お尻・内もも",["足は肩幅、つま先は少し外へ","お尻を後ろに引き、太ももが床と平行まで","かかとで床を押し、胸から立ち上がる"]],
+  legpress:["腰に負担をかけず、脚を限界まで追い込める。","太もも前・お尻",["足はプレートの中央、肩幅に置く","膝が胸に近づくまで下ろす。腰は浮かせない","足裏全体で押し、伸ばしきる手前で切り返す"]],
+  rdl:["太もも裏とお尻を伸ばしながら鍛える。後ろ姿が変わる。","太もも裏・お尻",["膝は軽く曲げて固定","お尻を後ろへ引き、バーは太ももをなでて下ろす","裏が伸びきったら、お尻を締めて立つ"]],
+  bulgarian:["片脚ずつ、お尻に深く効く。左右差も整う。","お尻・太もも前",["後ろ足をベンチに乗せ、前足は大きく前へ","まっすぐ真下へ沈む","前足のかかとで押して上がる"]],
+  legcurl:["太もも裏だけを縮めきれる。","太もも裏",["膝とマシンの軸を合わせる","腰を浮かせず、かかとをお尻へ巻く","戻りは3秒かける"]],
+  legext:["太ももの前だけを焼ける。膝上の形が出る。","太もも前",["膝とマシンの軸を合わせる","蹴らずに持ち上げ、上で1秒止める","ゆっくり下ろす"]],
+  deadlift:["全身の背面を一度に。いちばん重い重量を扱える。","背中・お尻・太もも裏",["バーは足の中央の真上、すねの近く","背中を一枚の板にして、床を足で押す","バーは体をこすって上がり、お尻を締めて立つ"]],
+  latpull:["背中の広がりを作る。逆三角形の土台。","背中の横・腕",["太ももをパッドで固定、肩幅より広く握る","まず肩を下げ、肘を下へ引く","鎖骨の上まで引き、ゆっくり戻す"]],
+  pullup:["自分の体重で背中を鍛える王道。","背中の横・腕",["肩幅より少し広く握る","肩を下げてから、胸をバーへ","3秒かけて下りきる"]],
+  row:["背中の厚みを作る。重く引ける。","背中の中央・背中の横",["上体は45°で固定","へそへ向けて肘を後ろへ引く","寄せて1拍、ゆっくり下ろす"]],
+  cablerow:["背中の真ん中を、安全に追い込める。","背中の中央",["胸を張って座り、膝は軽く曲げる","へそへ引き、肩甲骨を寄せる","戻すとき背中も前へ伸ばす"]],
+  dbrow:["片側ずつ、背中を大きく動かせる。","背中の横",["ベンチに片手片膝。背中は平らに","ダンベルを腰のポケットへ引く","下では腕を長く伸ばす"]],
+  bench:["胸・肩・腕の裏を一度に。上半身の基準。","胸・肩の前・腕の裏",["目はバーの真下。肩甲骨を寄せて下げる","みぞおちの少し上へ下ろす","足で床を押し、まっすぐ押し上げる"]],
+  incline:["胸の上部を作る。正面から見た厚みが変わる。","胸の上部・肩の前",["ベンチは30〜45°","鎖骨の下へ下ろす","肩甲骨を寄せたまま押す"]],
+  dbpress:["可動域が広く、胸を深く伸ばせる。","胸・肩の前",["ダンベルを膝で蹴り上げて構える","胸が伸びるまで、肘を斜め下へ","押しながら少し内へ寄せる"]],
+  chestpress:["軌道が決まっていて、限界まで安全に押せる。","胸",["グリップが胸の真ん中に来るよう座る","肩を前に出さずに押す","ゆっくり戻して胸を伸ばす"]],
+  cablefly:["胸の内側を絞りきれる。","胸",["一歩前に出て、軽く前傾","肘の角度は固定し、大きく弧を描く","手が合わさったら1秒絞る"]],
+  dips:["体重で、胸の下部と腕の裏を鍛える。","胸の下部・腕の裏",["少し前傾し、肘は後ろへ","肩が肘の高さまで下りる","肩をすくめずに押し上げる"]],
+  ohp:["肩を大きくする基本。立って全身で押す。","肩・腕の裏",["バーは鎖骨の上、肘はバーの真下","お尻と腹を固め、顔の前をまっすぐ上へ","バーが頭を越えたら頭を前へ"]],
+  dbohp:["肩を左右別々に、深く動かせる。","肩",["耳の高さで構える","反らずにまっすぐ押し上げる","下ろしはゆっくり"]],
+  lateral:["肩の横を作る。肩幅が広く見える。","肩の横",["軽い重さで、肘を軽く曲げる","肘から、肩の高さまで横へ","2秒かけて下ろす"]],
+  facepull:["肩の後ろを鍛え、姿勢と肩を守る。","肩の後ろ・背中の上",["ロープを目の高さにセット","親指を後ろへ向け、眉の高さへ引く","最後は両腕でガッツポーズの形"]],
+  bbcurl:["力こぶを重く鍛える定番。","力こぶ",["肩幅で握り、肘は脇腹に固定","反動を使わず巻き上げる","3秒かけて下ろす"]],
+  curl:["力こぶの頂点を作る。","力こぶ",["肘を脇腹に固定","小指を上へ回しながら巻き上げる","下ろしは3秒"]],
+  hammer:["腕を太く見せる。前腕と腕の外側。","腕の外側・前腕",["親指を上にして握る","肘を動かさずに巻き上げる","ゆっくり下ろす"]],
+  pushdown:["腕の太さの3分の2は腕の裏。手軽に追い込める。","腕の裏",["肘を脇に固定","下で伸ばしきって1秒","肘から先だけで戻す"]],
+  skull:["腕の裏を伸ばして効かせる。","腕の裏",["肘を天井へ向けて固定","額の少し後ろへ下ろす","肘を開かずに伸ばす"]],
+  legraise:["下腹を鍛える。ぶら下がるだけで背中も伸びる。","下腹",["バーにぶら下がり、揺れを止める","骨盤を巻き上げるように脚を上げる","ゆっくり下ろす"]],
+  cablecrunch:["腹筋に重さをかけて鍛えられる。","腹の真ん中",["ロープを頭の横に固定してひざまずく","肋骨を骨盤へ近づけて丸める","お尻は動かさない"]],
+  abwheel:["腹全体を、最も強く鍛える道具のひとつ。","腹全体",["膝をつき、お尻を締める","腰が反る手前まで転がす","腹で引き戻す"]],
+  frontsquat:["上体を立てたまま、太ももの前に集中できる。","太もも前・お尻",["バーは鎖骨の上、肘を高く","上体を立てたまましゃがむ","かかとで押して立つ"]],
+  lunge:["歩きながら、お尻と脚をまとめて鍛える。","お尻・太もも",["大きく一歩踏み出す","後ろの膝が床に近づくまで沈む","前のかかとで押して次の一歩"]],
+  calf:["ふくらはぎを作る。","ふくらはぎ",["つま先を台に乗せる","下で伸ばしきる","上で1秒止める"]],
+  tbar:["背中の厚みを、重く作れる。","背中の中央",["胸を張り、上体は45°","みぞおちへ引く","寄せて1拍"]],
+  backext:["腰とお尻を守る背中を作る。","お尻・腰",["パッドは腰骨の下","お尻で上体を起こす","体がまっすぐで止める。反らない"]],
+  incdb:["胸の上部を深く伸ばせる。","胸の上部",["ベンチは30°","肘は手首の真下","胸の上が伸びてから押す"]],
+  pecdeck:["胸の内側を、安全に絞りきれる。","胸",["グリップは胸の高さ","肘を軽く曲げたまま閉じる","閉じて1秒絞る"]],
+  pushup:["どこでもできる胸の基本。","胸・腕の裏",["頭からかかとまで一直線","肘は45°で、胸を床へ","床を押しのける"]],
+  reardelt:["肩の後ろを作る。横から見た肩が丸くなる。","肩の後ろ",["前傾して胸を張る","肘から大きく開く","軽い重さで、ゆっくり"]],
+  upright:["肩の横と首の付け根をまとめて。","肩の横・首の付け根",["肩幅で握る","肘から胸の高さまで上げる","肩が痛む手前で止める"]],
+  shrug:["首の付け根を盛り上げる。","首の付け根",["腕は伸ばしたまま","耳へまっすぐ肩を上げる","上で1秒止める"]],
+  preacher:["力こぶの下側を、反動なしで。","力こぶ",["脇をパッドにつける","下で伸ばしきるが、弾まない","上で絞る"]],
+  ohext:["腕の裏の長い筋肉を、伸ばして効かせる。","腕の裏",["ダンベルを両手で頭の後ろへ","肘は頭の近くで固定","伸ばしきって1拍"]],
+  rustwist:["脇腹を鍛え、ひねる力を作る。","脇腹",["上体を少し後ろへ倒す","腕でなく肋骨からひねる","目は重りを追う"]],
+  woodchop:["全身でひねる力を作る。","脇腹・体幹",["ケーブルを斜め上にセット","腕は長いまま、腰から回す","戻りはゆっくり"]]
+};
+const howH = id => { const h = HOW[id]; return h ? `<div class="how"><div class="how-a">${h[0]}</div><ol>${h[2].map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""; };
+
 // the extended last set
-const FINAL = ["止まったら2呼吸。また動く","ピーンまで終わらない","フォームが崩れたら、その1回で終わり","最後の数回が筋肉を大きくする","重くなったら速さを落として続ける","あと1回、を3回くり返す"];
+const FINAL =["止まったら2呼吸。また動く","ピーンまで終わらない","フォームが崩れたら、その1回で終わり","最後の数回が筋肉を大きくする","重くなったら速さを落として続ける","あと1回、を3回くり返す"];
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -461,12 +559,14 @@ const today = () => ymd(new Date());
    Defaults for hypertrophy, kept fixed and simple:
    4 sets per exercise (3 + one extended last set), 40 s work, 90 s rest (rests over 60 s grow more muscle;
    past 90 s the gain levels off), 2 min to switch exercises. */
-const DEF = {v:5, sets:4, work:40, rest:90, change:120, prep:10};
+const DEF = {v:5, sets:4, work:40, rest:90, change:120, prep:20};   // prep: 20 s to read the first card and get set
 const FINAL_EXTRA = 60;
 const GOAL = 3;   // sessions a week
 let plan = store.get("plan", null);
 if (!plan || plan.v !== DEF.v) plan = {...DEF, sel:[], prog:null};
 plan.sel = (plan.sel || []).filter(byId);
+plan.prep = DEF.prep;
+if (plan.mix === undefined) plan.mix = true;   // play over the user's music by default
 let lastW = store.get("lastW", {});
 let logs = store.get("log", []);
 let tests = store.get("tests", []);
@@ -630,12 +730,18 @@ function renderPlan(){
   $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b><small>${w.n >= GOAL ? "Week cleared." : pl(GOAL - w.n, "session") + " to clear the week"}${w.streak ? " · " + pl(w.streak, "week") + " streak" : ""}</small></div><div class="d">${dotsH(w.n)}</div>`;
   const nx = nextProg();
   $("progs").innerHTML = PROGRAMS.map(p => `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}" data-p="${p.id}">
-    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}</b><small>${p.ex.map(id => byId(id).n).join(" · ")}</small></button>`).join("");
+    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}</b><small>${p.ex.map((id, i) => (i+1) + " " + byId(id).n).join("<br>")}</small></button>`).join("");
+  const cur = plan.prog && progById(plan.prog);
+  $("pwhy").textContent = cur && sameSel(cur) ? "ORDER — " + cur.why : "";
+  $("mix").className = "mix" + (plan.mix ? " on" : "");
+  $("mix").innerHTML = plan.mix
+    ? `<div><b>Play over your music</b><small>Mixes with YouTube Music. Keep the silent switch off; the screen stays on.</small></div><span>ON</span>`
+    : `<div><b>Play over your music</b><small>Off: the timer takes over the audio and keeps running with the screen locked. Music stops.</small></div><span>OFF</span>`;
   $("conf").innerHTML = CONF.map(([k,l,u,st]) => `<div><div class="l">${l}</div><div class="v num">${plan[k]}<small>${u}</small></div>
     <div class="b"><button data-c="${k}" data-d="${-st}">−</button><button data-c="${k}" data-d="${st}">+</button></div></div>`).join("");
   renderWeights();
   const tile = e => { const k = plan.sel.indexOf(e.id);
-    return `<button class="ex${k>=0?" on":""}" data-id="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`; };
+    return `<button class="ex${k>=0?" on":""}" data-id="${e.id}" data-info="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`; };
   $("grid").innerHTML = PARTS.map(([k,l]) => `<div class="gh">${l}</div><div class="grid">${EX.filter(e => e.p === k && !e.o).map(tile).join("")}</div>`).join("")
     + `<div class="gh">Other</div><div class="grid">${EX.filter(e => e.o).map(tile).join("")}</div>`;
   const lt = tests[tests.length-1], since = lt ? daysBetween(lt.date, today()) : null;
@@ -652,7 +758,7 @@ function renderWeights(){
     const it = lastItem(id), v = W(id);
     const sub = !it ? (e1rmOf(id) ? "From your test" : "First time")
       : "Last " + wt(it.weight) + (v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : it.feel === -1 ? " · was hard" : "");
-    return `<div class="row"><div class="nm">${k+1}. ${byId(id).n}<small>${sub}</small></div>
+    return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}<small>${sub}</small></div>
       <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
       <button class="wv num" data-edit="${id}">${wtH(v)}</button>
       <button class="pm" data-w="${id}" data-d="${stepOf(id)}">+</button></div></div>`;
@@ -679,8 +785,30 @@ $("weights").onclick = e => {
       done:v => { setW(id, v); renderWeights(); }});
   }
 };
+/* long press (0.45 s) on a tile or a weight-row name opens the how-to card */
+let pressed = false;
+function openInfo(id){
+  const e = byId(id), h = HOW[id]; if (!h) return;
+  $("info-c").innerHTML = `<div class="info-h"><svg viewBox="0 0 24 24">${e.i}</svg><div><b>${e.n}</b><small>効く — ${h[1]}</small></div></div>${howH(id)}<span class="info-x">TAP TO CLOSE</span>`;
+  $("info").classList.add("on");
+}
+$("info").onclick = () => $("info").classList.remove("on");
+(() => {
+  let t = null, sx = 0, sy = 0, el = null;
+  const cancel = () => { clearTimeout(t); t = null; el?.classList.remove("press"); el = null; };
+  $("plan").addEventListener("pointerdown", e => {
+    const b = e.target.closest("[data-info]"); if (!b) return;
+    pressed = false; sx = e.clientX; sy = e.clientY; el = b; b.classList.add("press");
+    t = setTimeout(() => { pressed = true; const id = b.dataset.info; cancel(); openInfo(id); }, 450);
+  });
+  $("plan").addEventListener("pointermove", e => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) cancel(); });
+  ["pointerup","pointercancel","scroll"].forEach(k => $("plan").addEventListener(k, () => { if (t) cancel(); }, true));
+  $("plan").addEventListener("contextmenu", e => { if (e.target.closest("[data-info]")) e.preventDefault(); });
+})();
+$("mix").onclick = () => { plan.mix = !plan.mix; savePlan(); setSession(); renderPlan(); };
 $("grid").onclick = e => {
   const b = e.target.closest(".ex"); if (!b) return;
+  if (pressed){ pressed = false; return; }
   const id = b.dataset.id, k = plan.sel.indexOf(id), before = b.getBoundingClientRect().top;
   if (k >= 0) plan.sel.splice(k,1); else plan.sel.push(id);
   plan.prog = (PROGRAMS.find(sameSel) || {}).id || null;
@@ -773,9 +901,19 @@ function wav(buf){
   return URL.createObjectURL(new Blob([v.buffer], {type:"audio/wav"}));
 }
 const TAIL = 3.1;
-const clips = {};
-function clip(kind, work, rest){
-  const key = kind + ":" + work + ":" + rest;
+const clips = {}, urls = {}, abufs = {};
+const ck = (kind, work, rest) => kind + ":" + work + ":" + rest;
+const clip = (kind, work, rest) => urls[ck(kind,work,rest)] ||= wav(clipBuf(kind, work, rest));
+function clipAB(kind, work, rest){
+  const key = ck(kind, work, rest);
+  if (abufs[key]) return abufs[key];
+  const d = clipBuf(kind, work, rest), b = ac.createBuffer(1, d.length, SR);
+  b.copyToChannel(d, 0);
+  return abufs[key] = b;
+}
+const segLen = g => clipBuf(g.kind, g.work, g.rest).length / SR;
+function clipBuf(kind, work, rest){
+  const key = ck(kind, work, rest);
   if (clips[key]) return clips[key];
   const F = (b) => { go2(b, 0); steady(b, 2, work - 5); pips(b, work, 1); };
   let b;
@@ -784,11 +922,33 @@ function clip(kind, work, rest){
   else if (kind === "lastfinal"){ b = new Float32Array(Math.round((work+TAIL)*SR)); F(b); fin(b, work); }
   else if (kind === "final"){ b = new Float32Array((work+rest)*SR); F(b); stop(b, work); pips(b, work+rest, work+1); }
   else { b = new Float32Array((work+rest)*SR); go(b,0); pips(b, work, 1); stop(b, work); pips(b, work+rest, work+1); }
-  return clips[key] = wav(b);
+  return clips[key] = b;
 }
+/* Two ways to sound:
+   · MIX (default): Web Audio under the "ambient" audio session. It plays over YouTube Music and the like
+     without stopping them. iOS mutes ambient sound when the silent switch is on and pauses it when the
+     screen locks, so the screen is kept awake; the timer's clock is the AudioContext clock, so a lock
+     simply pauses the timer instead of letting it drift.
+   · SOLO: one <audio> file per segment under the "playback" session. Keeps running with the screen locked,
+     but iOS stops other music while it plays. */
 const au = $("au");
-if (navigator.audioSession) { try { navigator.audioSession.type = "playback"; } catch(e){} }
-$("soundtest").onclick = () => { if (R) return; au.src = clip("test",0,0); au.currentTime = 0; au.play().catch(()=>{}); };
+function setSession(){ if (navigator.audioSession) { try { navigator.audioSession.type = plan.mix ? "ambient" : "playback"; } catch(e){} } }
+setSession();
+let src = null;
+function srcStop(){ if (src) { try { src.stop(); } catch(e){} src = null; } }
+function acPlay(buf, at){
+  srcStop();
+  const s = ac.createBufferSource(); s.buffer = buf; s.connect(ac.destination);
+  const now = ac.currentTime;
+  if (at >= now) s.start(at); else s.start(now, Math.min(buf.duration, now - at));
+  src = s;
+}
+$("soundtest").onclick = () => {
+  if (R) return;
+  initAudio();
+  if (plan.mix && ac) acPlay(clipAB("test",0,0), ac.currentTime + 0.05);
+  else { au.src = clip("test",0,0); au.currentTime = 0; au.play().catch(()=>{}); }
+};
 
 /* ============ timer ============ */
 let R = null, tick = null, wake = null;
@@ -810,19 +970,28 @@ function cueFor(i){
   return R.cues[i];
 }
 async function lock(){ try { wake = await navigator.wakeLock?.request("screen"); } catch(e){} }
-document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") { lock(); draw(); } });
+document.addEventListener("visibilitychange", () => {
+  if (!R || document.visibilityState !== "visible") return;
+  if (R.mix && !R.paused && ac.state !== "running") ac.resume();
+  lock(); draw();
+});
 
 function startRun(){
-  savePlan();
+  savePlan(); setSession();
   const {segs, total} = buildSegs();
-  R = {segs, total, i:0, done:{}, cues:{}, key:"", t0:Date.now(), paused:false, prog:plan.prog,
+  R = {segs, total, i:0, done:{}, cues:{}, key:"", t0:Date.now(), paused:false, prog:plan.prog, mix: plan.mix && !!ac,
        items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id)}))};
   $("timer").classList.add("on");
-  lock(); load(); setMedia();
+  if (R.mix) { R.s0 = ac.currentTime + 0.08; load(); } else { load(); setMedia(); }
+  lock();
   clearInterval(tick); tick = setInterval(draw, 100); draw();
 }
+// seconds into the current segment
+const segT = () => R.mix ? Math.max(0, ac.currentTime - R.s0) : (au.currentTime || 0);
 function load(){
-  const g = R.segs[R.i], url = clip(g.kind, g.work, g.rest);
+  const g = R.segs[R.i];
+  if (R.mix) { acPlay(clipAB(g.kind, g.work, g.rest), R.s0); return; }
+  const url = clip(g.kind, g.work, g.rest);
   if (au.src !== url) au.src = url;
   au.currentTime = 0;
   if (!R.paused) au.play().catch(()=>{});
@@ -830,10 +999,11 @@ function load(){
 function advance(){
   if (!R) return;
   if (R.i >= R.segs.length-1) return finish();
+  if (R.mix) R.s0 += segLen(R.segs[R.i]);   // the next segment starts exactly where this one ends
   R.i++; load(); draw();
 }
 au.addEventListener("ended", () => {
-  if (!R) return;
+  if (!R || R.mix) return;
   if (R.segs[R.i].kind !== "prep") R.done[R.i] = true;
   advance();
 });
@@ -846,7 +1016,8 @@ function setMedia(){
 function toggle(p){
   if (!R) return;
   R.paused = p ?? !R.paused;
-  if (R.paused) au.pause(); else au.play().catch(()=>{});
+  if (R.mix) { if (R.paused) ac.suspend(); else ac.resume(); }   // suspending the context freezes its clock too
+  else if (R.paused) au.pause(); else au.play().catch(()=>{});
   draw();
 }
 const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
@@ -854,13 +1025,16 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const cueH = c => `<div class="t-tag">${c.c[0]}</div><div class="t-cue">${c.c[1]}</div>`;
 function draw(){
   if (!R) return;
-  const g = R.segs[R.i], t = au.currentTime || 0, T = $("timer");
+  const g = R.segs[R.i], t = segT(), T = $("timer");
+  if (R.mix && !R.paused && t >= segLen(g)) { if (g.kind !== "prep") R.done[R.i] = true; return advance(); }
   let phase, remain;
   if (g.kind === "prep"){ phase = "ready"; remain = g.rest - t; }
   else if (t < g.work){ phase = isFinal(g) ? "final" : "work"; remain = g.work - t; }
   else { R.done[R.i] = true; phase = g.kind === "lastfinal" ? "end" : "rest"; remain = g.work + g.rest - t; }
   T.classList.toggle("work", phase === "work" || phase === "final");
   T.classList.toggle("final", phase === "final");
+  const brief = phase === "ready" || (phase === "rest" && R.segs[R.i+1] && R.segs[R.i+1].ex !== g.ex);
+  T.classList.toggle("brief", brief);
   const it = R.items[g.ex], nextSeg = R.segs[R.i+1];
   $("t-phase").textContent = {ready:"READY", work:"WORK", final:"LAST SET", rest:"REST", end:"FINISH"}[phase];
   $("t-left").textContent = mmss(R.total - Math.min(R.total, g.at + Math.min(t, g.work + g.rest))) + " left";
@@ -879,8 +1053,9 @@ function draw(){
       h = `<div class="t-meta">All sets done.</div>`;
     } else if (phase === "ready" || nextSeg.ex !== g.ex){
       const ni = R.i + 1, nx = R.items[R.segs[ni].ex];
-      h = `<div class="t-lab">${phase === "ready" ? "FIRST UP" : "NEXT UP"}</div><div class="t-nx">${nx.name}</div>
-           <div class="t-meta" style="margin-top:6px">${wt(nx.weight)} · ${pl(plan.sets, "set")}</div>${cueH(cueFor(ni))}`;
+      // the how-to card again: rehearse the movement in your head while the countdown runs
+      h = `<div class="t-lab">${phase === "ready" ? "FIRST UP" : "NEXT UP"} · ${R.segs[ni].ex + 1} / ${R.items.length}</div><div class="t-nx">${nx.name}</div>
+           <div class="t-meta" style="margin-top:6px">${wt(nx.weight)} · ${pl(plan.sets, "set")}${HOW[nx.id] ? " · " + HOW[nx.id][1] : ""}</div>${howH(nx.id) || cueH(cueFor(ni))}`;
     } else {
       const ni = R.i + 1, left = plan.sets - g.set - 1, nf = isFinal(R.segs[ni]);
       h = `<div class="t-meta">${nf ? "NEXT: LAST SET · +" + FINAL_EXTRA + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
@@ -894,7 +1069,7 @@ function draw(){
   }
   $("t-dots").innerHTML = dots;
   $("t-pp").innerHTML = R.paused ? ICON_PLAY : ICON_PAUSE;
-  if (au.ended && !R.paused) { if (g.kind !== "prep") R.done[R.i] = true; advance(); }
+  if (!R.mix && au.ended && !R.paused) { if (g.kind !== "prep") R.done[R.i] = true; advance(); }
 }
 $("t-pp").onclick = () => toggle();
 // ending early takes a deliberate 1.2-second hold
@@ -908,7 +1083,8 @@ $("t-pp").onclick = () => toggle();
 let doneRec = null;
 function finish(){
   if (!R) return;
-  clearInterval(tick); au.pause();
+  clearInterval(tick); au.pause(); srcStop();
+  if (ac && ac.state === "suspended") ac.resume();
   try { wake?.release(); } catch(e){} wake = null;
   const items = R.items.map((x, e) => {
     let n = 0; for (let s = 0; s < plan.sets; s++) if (R.done[1 + e*plan.sets + s]) n++;
@@ -917,7 +1093,7 @@ function finish(){
   const rec = {id:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, items};
   const prog = R.prog;
   R = null;
-  $("timer").classList.remove("on", "work", "final");
+  $("timer").classList.remove("on", "work", "final", "brief");
   if (!items.length) return;
   logs.push(rec); store.set("log", logs);
   if (prog && items.length === plan.sel.length) store.set("lastProg", prog);
