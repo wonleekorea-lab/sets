@@ -263,6 +263,63 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 .mix small{display:block;font-size:11px;color:var(--mid);margin-top:3px;line-height:1.45}
 .mix span{flex:none;font-size:11px;font-weight:800;letter-spacing:.14em;border:1.5px solid var(--mid);color:var(--mid);border-radius:12px;padding:4px 10px}
 .mix.on span{background:#fff;border-color:#fff;color:#000}
+
+/* ---------- landscape phone (e.g. 812×375) ----------
+   Keep the notch out of the way, cap the reading width, and lay the timer out side by side:
+   numbers + controls on the left, the cue / how-to card on the right. */
+:root{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+@media (orientation: landscape) and (max-height: 520px){
+  .screen{padding-left:calc(var(--sl) + 24px);padding-right:calc(var(--sr) + 24px)}
+  .screen>*{max-width:640px;margin-left:auto;margin-right:auto}
+  #plan,#measure,#result{padding-bottom:calc(var(--sb) + 130px)}
+  .startbar{padding:16px calc(var(--sr) + 24px) 8px calc(var(--sl) + 24px)}
+  .startbar .cta{max-width:640px;margin:0 auto}
+  .cta{height:48px}
+  nav.tabs button{height:42px}
+  .startbar{bottom:calc(var(--sb) + 42px)}
+  #measure .startbar,#result .startbar{bottom:0}
+  .progs{grid-template-columns:repeat(3,1fr)}
+  .grid{grid-template-columns:repeat(4,1fr)}
+
+  #timer.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:28px;
+    grid-template-rows:auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"bar bar" "head head" "num info" "dots info" "ctl info";
+    padding:calc(var(--st) + 10px) calc(var(--sr) + 22px) calc(var(--sb) + 10px) calc(var(--sl) + 22px)}
+  #timer .bar{grid-area:bar}
+  .t-head{grid-area:head;margin-top:8px}
+  .t-mid{display:contents}
+  .t-digits,#timer.brief .t-digits{grid-area:num;align-self:center;justify-self:center;font-size:min(42vh,24vw)}
+  #t-info{grid-area:info;align-self:center;justify-content:center;max-height:100%;overflow-y:auto;padding:6px 0}
+  .dots{grid-area:dots;margin:4px 0 10px}
+  .t-ctl{grid-area:ctl;justify-content:center;gap:28px}
+  .t-ctl button{width:48px;height:48px}
+  .t-ctl button.main{width:64px;height:64px}
+  .t-ctl button[style*="hidden"]{display:none}
+  .t-meta{margin-top:8px}
+  .t-tag{margin-top:12px}
+  .t-cue{font-size:24px}
+  .t-big{font-size:36px}
+  #timer .how{margin-top:8px}
+  #timer .how li{font-size:16px;padding:7px 0}
+
+  .sh{left:50%;right:auto;width:min(560px,100%);transform:translateX(-50%);max-height:100%;overflow-y:auto;
+    padding:12px 22px calc(var(--sb) + 10px)}
+  .sh-v{font-size:46px;margin:4px 0 2px}
+  .dial{height:72px}
+  .strip i.M::before{top:38px}
+  .sh-fine{margin:6px 0 8px}
+  .sh-q{margin-bottom:8px}
+
+  #info{align-items:center;justify-content:center;padding:10px calc(var(--sr) + 10px) 10px calc(var(--sl) + 10px)}
+  .info-c{max-width:600px;max-height:100%;overflow-y:auto;padding:16px 22px 10px}
+  .how-a{margin-top:10px}
+  .how li{padding:7px 0}
+
+  #done{padding-top:calc(var(--st) + 16px);padding-left:max(calc(var(--sl) + 24px), calc(50vw - 300px));padding-right:max(calc(var(--sr) + 24px), calc(50vw - 300px))}
+  #done>*{flex-shrink:0}
+  #done .cta{min-height:48px}
+  #done h2{font-size:48px}
+}
 </style>
 </head>
 <body>
