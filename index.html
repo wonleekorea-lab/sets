@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SETS">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>SETS</title>
+<style>
+:root{--bg:#000;--fg:#fff;--mid:#8a8a8a;--line:#2a2a2a;--soft:#141414;
+  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font-family:-apple-system,"SF Pro Display","Helvetica Neue","Hiragino Sans",sans-serif;
+  -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);font-weight:600}
+
+/* ---------- 画面の枠 ---------- */
+.screen{display:none;position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:calc(var(--st) + 20px) 20px calc(var(--sb) + 96px)}
+.screen.on{display:block}
+header.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:26px}
+header.top h1{margin:0;font-size:30px;font-weight:800;letter-spacing:-.02em}
+section{margin-bottom:30px}
+section>.cap{display:block;margin-bottom:12px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(0,0,0,.92);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:var(--sb);z-index:5}
+nav.tabs button{flex:1;height:56px;font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--mid)}
+nav.tabs button.on{color:var(--fg)}
+
+/* ---------- 設計 ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ex{position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--mid)}
+.ex svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ex span{font-size:11px;font-weight:600;letter-spacing:.02em;text-align:center;line-height:1.2}
+.ex.on{background:var(--fg);color:#000;border-color:var(--fg)}
+.ex b{position:absolute;top:8px;right:10px;font-size:11px;font-weight:800}
+
+.row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:first-of-type{border-top:1px solid var(--line)}
+.row .nm{font-size:16px;font-weight:600}
+.row .nm small{display:block;font-size:11px;color:var(--mid);font-weight:500;margin-top:2px}
+.step{display:flex;align-items:center;gap:4px}
+.step button{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;font-size:20px;font-weight:300;line-height:1}
+.step button:active{background:var(--fg);color:#000}
+.step .v{min-width:82px;text-align:center;font-size:20px;font-weight:700}
+.step .v small{font-size:11px;color:var(--mid);font-weight:600;margin-left:2px}
+.empty{color:var(--mid);font-size:13px;padding:14px 0}
+
+.total{display:flex;justify-content:space-between;align-items:baseline;margin:6px 0 16px}
+.total .big{font-size:34px;font-weight:800;letter-spacing:-.02em}
+.cta{width:100%;height:60px;border-radius:30px;background:var(--fg);color:#000;font-size:15px;font-weight:800;letter-spacing:.2em}
+.cta:disabled{opacity:.25}
+.ghost{width:100%;height:48px;border-radius:24px;border:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.16em;margin-top:10px;color:var(--mid)}
+
+/* ---------- タイマー ---------- */
+#timer{display:none;position:fixed;inset:0;z-index:20;background:#000;color:#fff;
+  padding:calc(var(--st) + 18px) 22px calc(var(--sb) + 22px);flex-direction:column;transition:background .18s,color .18s}
+#timer.on{display:flex}
+#timer.work{background:#fff;color:#000}
+#timer .bar{height:3px;background:currentColor;opacity:.16;border-radius:2px;position:relative;overflow:hidden}
+#timer .bar i{position:absolute;left:0;top:0;bottom:0;background:currentColor;width:0}
+#timer.work .bar,#timer .bar{opacity:1;background:rgba(128,128,128,.28)}
+.t-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px}
+.t-phase{font-size:13px;font-weight:800;letter-spacing:.3em}
+.t-left{font-size:12px;font-weight:600;opacity:.55}
+.t-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+.t-digits{font-size:min(46vw,40vh);font-weight:800;line-height:.86;letter-spacing:-.05em}
+.t-ex{margin-top:18px;font-size:22px;font-weight:700;text-align:center}
+.t-wt{font-size:14px;font-weight:600;opacity:.55;margin-top:4px}
+.t-rest{text-align:center;margin-top:20px}
+.t-rest .n{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.t-rest .l{font-size:11px;letter-spacing:.2em;font-weight:700;opacity:.55;margin-bottom:6px}
+.t-next{margin-top:14px;font-size:14px;font-weight:600;opacity:.75}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:14px 0 20px}
+.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.35}
+.dots i.d{background:currentColor;opacity:1}
+.dots i.c{opacity:1}
+.t-ctl{display:flex;align-items:center;justify-content:space-between}
+.t-ctl button{width:60px;height:60px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center}
+.t-ctl button.main{width:84px;height:84px;background:currentColor}
+.t-ctl svg{width:22px;height:22px;fill:currentColor}
+.t-ctl .main svg{width:28px;height:28px;fill:#000}
+#timer.work .t-ctl .main svg{fill:#fff}
+.t-ctl .txt{font-size:10px;letter-spacing:.14em;font-weight:800}
+
+#done{display:none;position:fixed;inset:0;z-index:30;background:#000;flex-direction:column;justify-content:center;
+  padding:calc(var(--st) + 30px) 26px calc(var(--sb) + 30px)}
+#done.on{display:flex}
+#done h2{font-size:64px;font-weight:800;letter-spacing:-.04em;margin:0 0 6px}
+#done .plus{font-size:28px;font-weight:800;margin:26px 0 4px}
+#done ul{list-style:none;padding:0;margin:24px 0 36px}
+#done li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+#done li span:last-child{color:var(--mid)}
+
+/* ---------- 記録 ---------- */
+.bal{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.bal small{font-size:13px;color:var(--mid);font-weight:600;letter-spacing:.1em;margin-left:6px}
+.state{font-size:13px;font-weight:600;margin-top:10px}
+.pm{display:grid;grid-template-columns:repeat(3,1fr);margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pm div{padding:14px 0}
+.pm div+div{border-left:1px solid var(--line);padding-left:14px}
+.pm b{display:block;font-size:22px;font-weight:800;margin-top:4px}
+svg.chart{width:100%;height:110px;display:block;margin-top:18px}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calhead b{font-size:16px;font-weight:700}
+.calhead button{width:40px;height:40px;font-size:18px;color:var(--mid)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal .w{font-size:10px;color:var(--mid);font-weight:600;padding-bottom:6px}
+.cal button{aspect-ratio:1/1;border-radius:50%;font-size:14px;font-weight:500;color:var(--mid);margin:2px}
+.cal button.t{background:var(--fg);color:#000;font-weight:800}
+.cal button.today{box-shadow:inset 0 0 0 1px var(--mid)}
+.cal button.sel{box-shadow:0 0 0 2px #000,0 0 0 3.5px var(--fg)}
+.day{margin-top:14px}
+.day .row .nm{font-size:15px}
+.day .r{font-size:15px;font-weight:700;text-align:right}
+.day .r small{display:block;font-size:11px;color:var(--mid);font-weight:500}
+.del{font-size:11px;color:var(--mid);letter-spacing:.12em;margin-top:10px;padding:8px 0}
+.hold .r b{font-size:17px}
+.hold .r{font-size:15px;font-weight:700;text-align:right}
+.hold .r small{display:block;font-size:11px;color:var(--mid);font-weight:500;margin-top:2px}
+.note{font-size:11px;color:var(--mid);line-height:1.7;margin-top:14px}
+</style>
+</head>
+<body>
+
+<!-- 設計 -->
+<div class="screen on" id="plan">
+  <header class="top"><h1>SETS</h1><span class="cap" id="today"></span></header>
+  <section><span class="cap">今日の種目</span><div class="grid" id="grid"></div></section>
+  <section><span class="cap">重さ</span><div id="weights"></div></section>
+  <section><span class="cap">インターバル</span><div id="conf"></div></section>
+  <div class="total"><span class="cap">合計</span><span class="big num" id="total"></span></div>
+  <button class="cta" id="start">START</button>
+  <button class="ghost" id="soundtest">音を確認する</button>
+</div>
+
+<!-- 記録 -->
+<div class="screen" id="log">
+  <header class="top"><h1>記録</h1><span class="cap">筋肉の残高</span></header>
+  <section id="asset"></section>
+  <section><div class="calhead"><button id="pm">‹</button><b id="ym"></b><button id="nm">›</button></div>
+    <div class="cal" id="cal"></div><div class="day" id="day"></div></section>
+  <section><span class="cap">種目ごとの持ち高</span><div id="hold"></div></section>
+</div>
+
+<nav class="tabs"><button class="on" data-s="plan">TRAIN</button><button data-s="log">LOG</button></nav>
+
+<!-- タイマー -->
+<div id="timer">
+  <div class="bar"><i id="t-bar"></i></div>
+  <div class="t-head"><span class="t-phase" id="t-phase"></span><span class="t-left num" id="t-left"></span></div>
+  <div class="t-mid">
+    <div class="t-digits num" id="t-digits"></div>
+    <div class="t-ex" id="t-ex"></div><div class="t-wt" id="t-wt"></div>
+    <div class="t-rest" id="t-rest"></div>
+  </div>
+  <div class="dots" id="t-dots"></div>
+  <div class="t-ctl">
+    <button id="t-end"><span class="txt">END</span></button>
+    <button id="t-prev"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button class="main" id="t-pp"></button>
+    <button id="t-next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+    <button id="t-mute" style="visibility:hidden"></button>
+  </div>
+</div>
+
+<div id="done">
+  <span class="cap" id="d-cap"></span><h2>DONE</h2>
+  <div class="plus num" id="d-plus"></div><span class="cap">筋肉の残高に加算</span>
+  <ul id="d-list"></ul>
+  <button class="cta" id="d-ok">記録を見る</button>
+</div>
+
+<audio id="au" playsinline preload="auto"></audio>
+
+<script>
+"use strict";
+/* ============ 種目 ============ */
+const EX = [
+  {id:"deadlift", n:"Deadlift", w:60, i:'<path d="M3 20h18"/><path d="M5 16h14"/><circle cx="5" cy="16" r="3"/><circle cx="19" cy="16" r="3"/><path d="M12 13V5m-3 3 3-3 3 3"/>'},
+  {id:"squat", n:"Squat", w:50, i:'<path d="M4 7h16"/><path d="M4 4v6M20 4v6"/><path d="M12 7v5l-4 3 1 5M12 12l4 3-1 5"/>'},
+  {id:"bench", n:"Bench Press", w:40, i:'<path d="M3 8h18"/><path d="M5 5v6M19 5v6"/><path d="M6 16h12"/><path d="M8 16v4M16 16v4"/><path d="M12 8v5"/>'},
+  {id:"latpull", n:"Lat Pulldown", w:40, i:'<path d="M12 2v5"/><path d="M4 9l3-2h10l3 2"/><path d="M12 12v4m-3-2 3 3 3-3"/><path d="M8 21h8"/>'},
+  {id:"ohp", n:"Shoulder Press", w:30, i:'<path d="M4 5h16"/><path d="M4 2v6M20 2v6"/><path d="M8 5v6l4 2 4-2V5"/><path d="M12 13v8"/>'},
+  {id:"row", n:"Barbell Row", w:40, i:'<path d="M4 17h16"/><circle cx="4" cy="17" r="2.5"/><circle cx="20" cy="17" r="2.5"/><path d="M6 7l12 3"/><path d="M12 8.5V17"/>'},
+  {id:"legpress", n:"Leg Press", w:80, i:'<path d="M4 20h9"/><path d="M4 20V13"/><path d="M4 16l7-3 5-6"/><path d="M14 4l6 6"/><path d="M17 7l3-3"/>'},
+  {id:"pullup", n:"Pull Up", w:0, i:'<path d="M3 4h18"/><path d="M8 4v5l4 3 4-3V4"/><circle cx="12" cy="8" r="1.6"/><path d="M12 12v5l-2 4M12 17l2 4"/>'},
+  {id:"curl", n:"Dumbbell Curl", w:10, i:'<path d="M7 9v6M17 9v6"/><path d="M4 10.5v3M20 10.5v3"/><path d="M7 12h10"/>'},
+  {id:"kb", n:"Kettlebell", w:16, i:'<circle cx="12" cy="15" r="6"/><path d="M8.5 10V6.5A1.5 1.5 0 0 1 10 5h4a1.5 1.5 0 0 1 1.5 1.5V10"/>'},
+  {id:"hip", n:"Hip Thrust", w:60, i:'<path d="M3 20h18"/><path d="M4 12h5v8"/><path d="M9 13l6-2 3 9"/><path d="M11 8h8"/><path d="M11 6v4M19 6v4"/>'},
+  {id:"plank", n:"Plank", w:0, i:'<path d="M3 20h18"/><path d="M4 11l14 5"/><circle cx="4.5" cy="8.5" r="1.6"/><path d="M6 12v8M18 16v4"/>'}
+];
+const byId = id => EX.find(e => e.id === id);
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = JSON.parse(localStorage.getItem("sets." + k)); return v ?? d; } catch(e){ return d; } },
+  set(k, v){ localStorage.setItem("sets." + k, JSON.stringify(v)); }
+};
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const fromYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const wt = w => w > 0 ? (Number.isInteger(w) ? w : w.toFixed(1)) + " kg" : "自重";
+
+/* ============ 状態 ============ */
+let plan = store.get("plan", {sel:["deadlift","latpull","bench","squat"], sets:10, work:40, rest:20, change:60, prep:10});
+let lastW = store.get("lastW", {});
+let logs = store.get("log", []);
+const W = id => lastW[id] ?? byId(id).w;
+const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
+
+/* ============ 設計画面 ============ */
+function renderPlan(){
+  const d = new Date();
+  $("today").textContent = (d.getMonth()+1) + "." + d.getDate() + " " + "日月火水木金土"[d.getDay()];
+  $("grid").innerHTML = EX.map(e => {
+    const k = plan.sel.indexOf(e.id);
+    return `<button class="ex${k>=0?" on":""}" data-id="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`;
+  }).join("");
+  $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
+    const prev = lastLogWeight(id);
+    return `<div class="row"><div class="nm">${k+1}. ${byId(id).n}<small>${prev==null?"はじめて":"前回 "+wt(prev)}</small></div>
+      <div class="step"><button data-w="${id}" data-d="-2.5">−</button><span class="v num">${W(id)>0?(Number.isInteger(W(id))?W(id):W(id).toFixed(1))+"<small>kg</small>":"自重"}</span><button data-w="${id}" data-d="2.5">+</button></div></div>`;
+  }).join("") : `<div class="empty">上から種目を選ぶ</div>`;
+  const C = [["sets","セット数","回",1,1,30],["work","トレーニング","秒",5,10,180],["rest","休み","秒",5,5,180],["change","種目の切り替え","秒",10,10,300]];
+  $("conf").innerHTML = C.map(([k,l,u,st]) => `<div class="row"><div class="nm">${l}</div>
+    <div class="step"><button data-c="${k}" data-d="${-st}">−</button><span class="v num">${plan[k]}<small>${u}</small></span><button data-c="${k}" data-d="${st}">+</button></div></div>`).join("");
+  $("conf").dataset.lim = JSON.stringify(Object.fromEntries(C.map(c => [c[0],[c[4],c[5]]])));
+  $("total").textContent = plan.sel.length ? mmss(totalSec()) : "0:00";
+  $("start").disabled = !plan.sel.length;
+}
+function totalSec(){
+  const n = plan.sel.length, s = plan.sets;
+  return plan.prep + n*s*plan.work + n*(s-1)*plan.rest + (n-1)*plan.change;
+}
+function lastLogWeight(id){
+  for (let i = logs.length-1; i >= 0; i--){ const it = logs[i].items.find(x => x.id === id); if (it) return it.weight; }
+  return null;
+}
+$("grid").onclick = e => {
+  const b = e.target.closest(".ex"); if (!b) return;
+  const id = b.dataset.id, k = plan.sel.indexOf(id);
+  if (k >= 0) plan.sel.splice(k,1); else plan.sel.push(id);
+  savePlan(); renderPlan();
+};
+$("weights").onclick = e => {
+  const b = e.target.closest("button[data-w]"); if (!b) return;
+  lastW[b.dataset.w] = Math.max(0, Math.min(400, W(b.dataset.w) + Number(b.dataset.d)));
+  savePlan(); renderPlan();
+};
+$("conf").onclick = e => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  const lim = JSON.parse($("conf").dataset.lim)[b.dataset.c];
+  plan[b.dataset.c] = Math.max(lim[0], Math.min(lim[1], plan[b.dataset.c] + Number(b.dataset.d)));
+  savePlan(); renderPlan();
+};
+
+/* ============ 音 ============
+   画面を消しても鳴り続けるよう、合図を1本の音声ファイルに焼いて <audio> で再生する。
+   時計は audio.currentTime そのもの。JSのタイマーが止まっても音はずれない。 */
+const SR = 24000;
+/* 機械式の時計とキッチンタイマーの音。チッ、コッ、チッ、コッ、チーン。 */
+function add(buf, t0, dur, fn){
+  const s = Math.round(t0*SR), n = Math.round(dur*SR);
+  for (let i = 0; i < n; i++){ const k = s + i; if (k >= 0 && k < buf.length) buf[k] += fn(i/SR); }
+}
+// 歯車が当たる音：ごく短い雑音の打撃 ＋ 木の箱の鳴り
+function clack(buf, t0, f, vol){
+  add(buf, t0, 0.09, t => {
+    const hit = (Math.random()*2 - 1) * Math.exp(-t*900) * 0.55;
+    const body = Math.sin(2*Math.PI*f*t) * Math.exp(-t*85) + 0.5*Math.sin(2*Math.PI*f*1.58*t) * Math.exp(-t*130)
+               + 0.3*Math.sin(2*Math.PI*f*0.5*t) * Math.exp(-t*60);
+    return vol * Math.min(1, t/0.0006) * (hit + body*0.6);
+  });
+}
+// 小さな真鍮のベル：倍音が整数比でないので電子音に聞こえない
+function bell(buf, t0, f, vol, dur){
+  const P = [[1,1,3.2],[2.76,.5,4.5],[5.4,.28,7],[8.93,.14,11]];
+  add(buf, t0, dur, t => {
+    let v = (Math.random()*2 - 1) * Math.exp(-t*700) * 0.25;
+    for (const [m,a,d] of P) if (f*m < SR/2) v += a * Math.sin(2*Math.PI*f*m*t) * Math.exp(-t*d);
+    return vol * Math.min(1, t/0.001) * Math.min(1, (dur - t)/0.05) * v;
+  });
+}
+const tickS = (b,t) => clack(b, t, 2100, 0.8);
+const tockS = (b,t) => clack(b, t, 1450, 0.85);
+const go   = (b,t) => bell(b, t, 1760, 0.42, 1.5);
+const stop = (b,t) => bell(b, t, 1174.66, 0.46, 1.6);
+const fin  = (b,t) => { bell(b, t, 1174.66, 0.36, 1.6); bell(b, t+0.34, 1760, 0.34, 1.6); bell(b, t+0.68, 2349.32, 0.3, 1.7); };
+function pips(b, end, from){ for (let k = 4; k >= 1; k--) if (end - k >= from) (k % 2 ? tockS : tickS)(b, end - k); }
+function wav(buf){
+  const n = buf.length, v = new DataView(new ArrayBuffer(44 + n*2));
+  const str = (o,s) => { for (let i = 0; i < s.length; i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  str(0,"RIFF"); v.setUint32(4, 36+n*2, true); str(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true);
+  v.setUint16(22,1,true); v.setUint32(24,SR,true); v.setUint32(28,SR*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  str(36,"data"); v.setUint32(40, n*2, true);
+  for (let i = 0; i < n; i++) v.setInt16(44+i*2, Math.max(-1, Math.min(1, buf[i]))*32767, true);
+  return URL.createObjectURL(new Blob([v.buffer], {type:"audio/wav"}));
+}
+const TAIL = 2.4;
+const clips = {};
+function clip(kind, work, rest){
+  const key = kind + ":" + work + ":" + rest;
+  if (clips[key]) return clips[key];
+  let b;
+  if (kind === "prep"){ b = new Float32Array(rest*SR); pips(b, rest, 0); }
+  else if (kind === "last"){ b = new Float32Array(Math.round((work+TAIL)*SR)); go(b,0); pips(b, work, 1); fin(b, work); }
+  else if (kind === "test"){ b = new Float32Array(6*SR); pips(b, 4.3, 0); go(b, 4.3); }
+  else { b = new Float32Array((work+rest)*SR); go(b,0); pips(b, work, 1); stop(b, work); pips(b, work+rest, work+1); }
+  return clips[key] = wav(b);
+}
+const au = $("au");
+if (navigator.audioSession) { try { navigator.audioSession.type = "playback"; } catch(e){} }
+
+$("soundtest").onclick = () => { if (R) return; au.src = clip("test",0,0); au.currentTime = 0; au.play().catch(()=>{}); };
+
+/* ============ タイマー ============ */
+let R = null, tick = null, wake = null;
+function buildSegs(){
+  const segs = [{kind:"prep", work:0, rest:plan.prep, ex:0, set:0}];
+  plan.sel.forEach((id, e) => {
+    for (let s = 0; s < plan.sets; s++){
+      const lastSet = s === plan.sets-1, lastEx = e === plan.sel.length-1;
+      segs.push({kind: lastSet && lastEx ? "last" : "cycle", work:plan.work,
+        rest: lastSet ? (lastEx ? 0 : plan.change) : plan.rest, ex:e, set:s});
+    }
+  });
+  let t = 0; segs.forEach(g => { g.at = t; t += g.work + g.rest; });
+  return {segs, total:t};
+}
+async function lock(){ try { wake = await navigator.wakeLock?.request("screen"); } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") { lock(); draw(); } });
+
+function startRun(){
+  const {segs, total} = buildSegs();
+  R = {segs, total, i:0, done:{}, t0:Date.now(), paused:false,
+       items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id)}))};
+  $("timer").classList.add("on");
+  lock(); load(); setMedia();
+  clearInterval(tick); tick = setInterval(draw, 100); draw();
+}
+function load(){
+  const g = R.segs[R.i], url = clip(g.kind, g.work, g.rest);
+  if (au.src !== url) au.src = url;
+  au.currentTime = 0;
+  if (!R.paused) au.play().catch(()=>{});
+}
+function advance(){
+  if (!R) return;
+  if (R.i >= R.segs.length-1) return finish();
+  R.i++; load(); draw();
+}
+au.addEventListener("ended", () => {
+  if (!R) return;
+  const g = R.segs[R.i]; if (g.kind !== "prep") R.done[R.i] = true;
+  advance();
+});
+function setMedia(){
+  if (!("mediaSession" in navigator)) return;
+  navigator.mediaSession.metadata = new MediaMetadata({title:"SETS", artist:R.items.map(x => x.name).join(" / ")});
+  navigator.mediaSession.setActionHandler("play", () => toggle(false));
+  navigator.mediaSession.setActionHandler("pause", () => toggle(true));
+  navigator.mediaSession.setActionHandler("nexttrack", advance);
+}
+function toggle(p){
+  if (!R) return;
+  R.paused = p ?? !R.paused;
+  if (R.paused) au.pause(); else au.play().catch(()=>{});
+  draw();
+}
+const ICON_PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+function draw(){
+  if (!R) return;
+  const g = R.segs[R.i], t = au.currentTime || 0, T = $("timer");
+  let phase, remain;
+  if (g.kind === "prep"){ phase = "ready"; remain = g.rest - t; }
+  else if (t < g.work){ phase = "work"; remain = g.work - t; }
+  else { R.done[R.i] = true; phase = g.kind === "last" ? "end" : "rest"; remain = g.work + g.rest - t; }
+  T.classList.toggle("work", phase === "work");
+  const it = R.items[g.ex], nextSeg = R.segs[R.i+1];
+  const leftInEx = plan.sets - g.set - (phase === "work" || phase === "ready" ? 0 : 1);
+  $("t-phase").textContent = {ready:"READY", work:"WORK", rest:"REST", end:"FINISH"}[phase];
+  $("t-left").textContent = "残り " + mmss(R.total - Math.min(R.total, g.at + Math.min(t, g.work + g.rest)));
+  $("t-bar").style.width = Math.min(100, (g.at + t)/R.total*100) + "%";
+  $("t-digits").textContent = phase === "end" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
+  if (phase === "rest" || phase === "ready"){
+    const nx = phase === "ready" ? R.items[0] : R.items[nextSeg.ex];
+    const change = phase === "rest" && nextSeg.ex !== g.ex;
+    $("t-ex").textContent = ""; $("t-wt").textContent = "";
+    $("t-rest").innerHTML = (change || phase === "ready")
+      ? `<div class="l">${phase === "ready" ? "最初の種目" : "次の種目"}</div><div class="n" style="font-size:34px">${nx.name}</div><div class="t-next">${wt(nx.weight)} ・ ${plan.sets} セット</div>`
+      : `<div class="l">残りセット</div><div class="n num">${leftInEx}</div><div class="t-next">${it.name} ・ ${wt(it.weight)}</div>`;
+  } else {
+    $("t-ex").textContent = it.name;
+    $("t-wt").textContent = wt(it.weight) + " ・ " + (g.set+1) + " / " + plan.sets + " セット";
+    $("t-rest").innerHTML = "";
+  }
+  let dots = "";
+  for (let s = 0; s < plan.sets; s++){
+    const idx = 1 + g.ex*plan.sets + s;
+    dots += `<i class="${R.done[idx] ? "d" : (idx === R.i && g.kind !== "prep" ? "c" : "")}"></i>`;
+  }
+  $("t-dots").innerHTML = dots;
+  $("t-pp").innerHTML = R.paused ? ICON_PLAY : ICON_PAUSE;
+  if (au.ended && !R.paused) { if (g.kind !== "prep") R.done[R.i] = true; advance(); }
+}
+$("t-pp").onclick = () => toggle();
+$("t-next").onclick = advance;
+$("t-prev").onclick = () => { if (!R) return; if (au.currentTime < 2 && R.i > 0) R.i--; load(); draw(); };
+$("t-end").onclick = () => { if (confirm("ここで終わりますか？ 終えたセットは記録します。")) finish(); };
+
+function finish(){
+  if (!R) return;
+  clearInterval(tick); au.pause();
+  try { wake?.release(); } catch(e){} wake = null;
+  const items = R.items.map((x, e) => {
+    let n = 0; for (let s = 0; s < plan.sets; s++) if (R.done[1 + e*plan.sets + s]) n++;
+    return {...x, sets:n};
+  }).filter(x => x.sets > 0);
+  const rec = {id:Date.now(), date:ymd(new Date()), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), items};
+  R = null;
+  $("timer").classList.remove("on", "work");
+  if (!items.length) return;
+  logs.push(rec); store.set("log", logs);
+  $("d-cap").textContent = rec.date.replace(/-/g, ".") + " ・ " + mmss(rec.sec);
+  $("d-plus").textContent = "+" + deposit(rec);
+  $("d-list").innerHTML = items.map(x => `<li><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></li>`).join("");
+  $("done").classList.add("on");
+}
+$("start").onclick = startRun;
+$("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
+
+/* ============ 記録と残高 ============
+   預け入れ = 重さ × セット ÷ 10（自重は20kg換算、40秒を1セットの基準に補正）
+   目減り   = 1日あたり残高の2%。やらない日が続くと静かに減る。 */
+const DECAY = 0.02;
+function deposit(rec){
+  return Math.round(rec.items.reduce((a,x) => a + (x.weight > 0 ? x.weight : 20) * x.sets * (rec.work/40), 0) / 10);
+}
+function ledger(){
+  if (!logs.length) return [];
+  const byDay = {}; logs.forEach(r => byDay[r.date] = (byDay[r.date] || 0) + deposit(r));
+  const first = fromYmd(logs.reduce((m,r) => r.date < m ? r.date : m, logs[0].date)), end = fromYmd(ymd(new Date()));
+  const out = []; let bal = 0;
+  for (let d = new Date(first); d <= end; d.setDate(d.getDate()+1)){
+    const k = ymd(d), minus = bal*DECAY, plus = byDay[k] || 0;
+    bal = bal - minus + plus; out.push({date:k, plus, minus, bal});
+  }
+  return out;
+}
+let calYM = new Date(), selDay = ymd(new Date());
+function renderLog(){
+  const L = ledger(), now = L[L.length-1];
+  if (!L.length){
+    $("asset").innerHTML = `<div class="bal num">0<small>PT</small></div><div class="state" style="color:var(--mid)">最初の1回を終えると、ここに残高が立ちます。</div>`;
+  } else {
+    const wk = L.slice(-7), plus = wk.reduce((a,x) => a+x.plus, 0), minus = wk.reduce((a,x) => a+x.minus, 0), net = plus - minus;
+    const state = net > 1 ? "積み上がっている" : net < -1 ? "目減りしている" : "維持している";
+    const pts = L.slice(-60), max = Math.max(...pts.map(p => p.bal), 1), n = Math.max(pts.length-1, 1);
+    const xy = pts.map((p,i) => (i/n*300).toFixed(1) + "," + (100 - p.bal/max*92).toFixed(1));
+    const sgn = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(Math.round(v));
+    $("asset").innerHTML = `<div class="bal num">${Math.round(now.bal).toLocaleString()}<small>PT</small></div>
+      <div class="state">${net > 1 ? "▲" : net < -1 ? "▼" : "—"} この7日は${state}</div>
+      <div class="pm"><div><span class="cap">プラス</span><b class="num">+${Math.round(plus)}</b></div>
+        <div><span class="cap">マイナス</span><b class="num">−${Math.round(minus)}</b></div>
+        <div><span class="cap">差し引き</span><b class="num">${sgn(net)}</b></div></div>
+      <svg class="chart" viewBox="0 0 300 104" preserveAspectRatio="none">
+        <polygon points="0,104 ${xy.join(" ")} 300,104" fill="#fff" opacity=".08"/>
+        <polyline points="${pts.length > 1 ? xy.join(" ") : "0," + xy[0].split(",")[1] + " 300," + xy[0].split(",")[1]}" fill="none" stroke="#fff" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>
+      <div class="note">プラスは 重さ×セット。マイナスは1日あたり残高の2%。<br>直近${pts.length}日の推移。筋肉量そのものではなく、続けた量の目安です。</div>`;
+  }
+  renderCal(); renderHold();
+}
+function renderCal(){
+  const y = calYM.getFullYear(), m = calYM.getMonth(), today = ymd(new Date());
+  const days = new Set(logs.map(r => r.date));
+  $("ym").textContent = y + "." + String(m+1).padStart(2,"0");
+  let h = "日月火水木金土".split("").map(w => `<span class="w">${w}</span>`).join("");
+  for (let i = 0; i < new Date(y,m,1).getDay(); i++) h += "<span></span>";
+  for (let d = 1; d <= new Date(y,m+1,0).getDate(); d++){
+    const k = ymd(new Date(y,m,d));
+    h += `<button data-d="${k}" class="num${days.has(k)?" t":""}${k===today?" today":""}${k===selDay?" sel":""}">${d}</button>`;
+  }
+  $("cal").innerHTML = h;
+  const recs = logs.filter(r => r.date === selDay);
+  $("day").innerHTML = `<span class="cap">${selDay.replace(/-/g,".")}</span>` + (recs.length ? recs.map(r =>
+    r.items.map(x => `<div class="row"><div class="nm">${x.name}</div><div class="r num">${wt(x.weight)}<small>${x.sets} セット ・ ${r.work}秒</small></div></div>`).join("") +
+    `<div class="row"><div class="nm" style="color:var(--mid)">残高へ</div><div class="r num">+${deposit(r)}<small>${mmss(r.sec)}</small></div></div>
+     <button class="del" data-del="${r.id}">この記録を消す</button>`).join("") : `<div class="empty">記録なし</div>`);
+}
+function renderHold(){
+  const h = {};
+  logs.forEach(r => r.items.forEach(x => { (h[x.id] = h[x.id] || {name:x.name, w:[], n:0}).w.push(x.weight); h[x.id].n++; }));
+  const ids = Object.keys(h);
+  $("hold").className = "hold";
+  $("hold").innerHTML = ids.length ? ids.map(id => {
+    const a = h[id], cur = a.w[a.w.length-1], d = cur - a.w[0];
+    return `<div class="row"><div class="nm">${a.name}<small>${a.n} 回</small></div>
+      <div class="r num"><b>${wt(cur)}</b><small>${d > 0 ? "▲ +" + d + " kg" : d < 0 ? "▼ −" + Math.abs(d) + " kg" : "— 初回から変わらず"}</small></div></div>`;
+  }).join("") : `<div class="empty">まだありません</div>`;
+}
+$("cal").onclick = e => { const b = e.target.closest("button[data-d]"); if (b){ selDay = b.dataset.d; renderCal(); } };
+$("day").onclick = e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  if (!confirm("この記録を消しますか？ 元に戻せません。")) return;
+  logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog();
+};
+$("pm").onclick = () => { calYM = new Date(calYM.getFullYear(), calYM.getMonth()-1, 1); renderCal(); };
+$("nm").onclick = () => { calYM = new Date(calYM.getFullYear(), calYM.getMonth()+1, 1); renderCal(); };
+
+/* ============ 画面切替 ============ */
+function show(s){
+  document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === s));
+  document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x.dataset.s === s));
+  if (s === "log"){ calYM = new Date(); selDay = ymd(new Date()); renderLog(); } else renderPlan();
+}
+document.querySelector("nav.tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.s); };
+renderPlan();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
+</script>
+</body>
+</html>
