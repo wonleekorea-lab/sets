@@ -168,6 +168,8 @@ button.wv:active{background:#fff;color:#000}
 .tw b{font-size:17px;font-weight:800;text-align:right}
 .tw small{grid-column:1/-1;font-size:10.5px;color:var(--mid);margin-top:-2px}
 .btns{display:flex;gap:8px;margin-top:12px}
+.in-t{display:block;width:100%;height:44px;margin-top:8px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#111;color:#fff;
+  font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .btns button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.14em}
 .btns button:active{background:#fff;color:#000}
 .lead{font-size:13px;line-height:1.7;color:#cfcfcf;margin:0 0 20px}
@@ -428,6 +430,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 
 <audio id="au" playsinline preload="auto"></audio>
 
+<script src="sets-config.js"></script>
 <script>
 "use strict";
 /* ============ exercises ============
@@ -1055,9 +1058,9 @@ $("m-list").onclick = e => {
 };
 $("m-body").onclick = e => {
   const s = e.target.closest("[data-s]");
-  if (s){ profile.sex = s.dataset.s; store.set("profile", profile); renderMeasure(); return; }
+  if (s){ profile.sex = s.dataset.s; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); return; }
   if (e.target.closest("#m-bw")) openSheet({name:"Bodyweight", sub:"kg", v:profile.bw || 65, step:0.5, max:200, quick:[],
-    done:v => { profile.bw = v; store.set("profile", profile); renderMeasure(); }});
+    done:v => { profile.bw = v; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); }});
 };
 $("lvl").onclick = () => tests.length ? openResult() : openMeasure();
 $("mcard").onclick = () => tests.length ? openResult() : openMeasure();
@@ -1068,7 +1071,7 @@ $("m-save").onclick = () => {
   const old = tests.find(t => t.date === today());
   const rec = {id: old ? old.id : Date.now(), date:today(), bw:profile.bw || 0, lifts, u:Date.now()};
   tests = tests.filter(t => t.date !== today()).concat(rec);
-  store.set("tests", tests); store.remove("mdraft");
+  store.set("tests", tests); store.remove("mdraft"); scheduleSync();
   openResult();
 };
 
@@ -1412,7 +1415,8 @@ function finish(){
   if (!items.length) return;
   doneBefore = status();
   logs.push(rec); store.set("log", logs);
-  if (prog && items.length === plan.sel.length) store.set("lastProg", prog);
+  if (prog && items.length === plan.sel.length) { store.set("lastProg", prog); store.set("lastProgU", Date.now()); }
+  scheduleSync();
   doneRec = rec;
   const w = weekState();
   $("d-cap").textContent = mode().n + " · " + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
@@ -1427,7 +1431,7 @@ function finish(){
 $("d-list").onclick = e => {
   const b = e.target.closest(".feel button"); if (!b) return;
   const f = b.parentElement; f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-  doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); doneRec.u = Date.now(); store.set("log", logs); renderGain();
+  doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); doneRec.u = Date.now(); store.set("log", logs); renderGain(); scheduleSync();
 };
 $("start").onclick = () => { initAudio(); if (mode().id === "record") openMeasure(); else startRun(); };
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
@@ -1551,7 +1555,7 @@ $("recent").onclick = e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
   if (!confirm("Delete this session? This cannot be undone.")) return;
   const del = store.get("del", []); del.push(Number(b.dataset.del)); store.set("del", del);   // remembered, so a later sync doesn't bring it back
-  logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog();
+  logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog(); scheduleSync();
 };
 
 /* ============ backup & sync ============
@@ -1563,7 +1567,7 @@ $("recent").onclick = e => {
 const SCHEMA = 1;
 function snapshot(){
   return {app:"SETS", schema:SCHEMA, exported:new Date().toISOString(),
-    data:{log:logs, tests, del:store.get("del", []), profile, lastProg:store.get("lastProg", null)}};
+    data:{log:logs, tests, del:store.get("del", []), profile, lastProg:store.get("lastProg", null), lastProgU:store.get("lastProgU", 0)}};
 }
 function mergeById(a, b, del){
   const m = new Map();
@@ -1573,13 +1577,14 @@ function mergeById(a, b, del){
 function importSnap(s){
   if (!s || s.app !== "SETS" || !s.data) throw new Error("Not a SETS backup file.");
   const d = s.data, del = new Set([...store.get("del", []), ...(d.del || [])]);
+  const before = JSON.stringify(logs), beforeT = JSON.stringify(tests);
   const nl = mergeById(logs, d.log || [], del), nt = mergeById(tests, d.tests || [], del);
   const added = nl.length - logs.length, addedT = nt.length - tests.length;
   logs = nl; tests = nt;
   store.set("log", logs); store.set("tests", tests); store.set("del", [...del]);
-  if (!profile.bw && d.profile && d.profile.bw) { profile = d.profile; store.set("profile", profile); }
-  if (!store.get("lastProg", null) && d.lastProg) store.set("lastProg", d.lastProg);
-  return {added, addedT};
+  if (d.profile && ((d.profile.u || 0) > (profile.u || 0) || (!profile.bw && d.profile.bw))) { profile = {...profile, ...d.profile}; store.set("profile", profile); }
+  if (d.lastProg && (!store.get("lastProg", null) || (d.lastProgU || 0) > store.get("lastProgU", 0))) { store.set("lastProg", d.lastProg); store.set("lastProgU", d.lastProgU || 0); }
+  return {added, addedT, changed: JSON.stringify(nl) !== before || JSON.stringify(nt) !== beforeT};
 }
 async function backup(){
   const name = "sets-backup-" + today() + ".json", json = JSON.stringify(snapshot());
@@ -1592,10 +1597,11 @@ async function backup(){
 }
 function renderData(){
   const lb = store.get("lastBackup", null);
-  $("data").innerHTML = `<div class="note" style="margin:0">Saved on this phone: ${pl(logs.length, "session")} · ${pl(tests.length, "strength test")}.
+  $("data").innerHTML = cloudCard() + `<div class="note" style="margin:16px 0 0">Saved on this phone: ${pl(logs.length, "session")} · ${pl(tests.length, "strength test")}.
     Last backup: ${lb ? md(lb) : "never"}. Back up to iCloud Drive once a week; restore merges, it never overwrites.</div>
-    <div class="btns"><button id="bk">BACKUP</button><button id="rs">RESTORE</button></div>
+    <div class="btns"><button id="bk">BACKUP FILE</button><button id="rs">RESTORE FILE</button></div>
     <input type="file" id="rs-f" accept="application/json,.json" hidden>`;
+  bindCloud();
   $("bk").onclick = backup;
   $("rs").onclick = () => $("rs-f").click();
   $("rs-f").onchange = async e => {
@@ -1605,6 +1611,114 @@ function renderData(){
   };
 }
 
+/* ============ cloud sync (same mechanism and account as SOKUGAN) ============
+   Supabase, one row per user (table sets_state, supabase/schema.sql), the whole record as JSON.
+   Sync = pull → merge with the same rules as RESTORE → push with an optimistic lock (rev).
+   If another phone wrote in between, the push changes 0 rows, so pull, merge and try again (3 times).
+   Works offline: the phone stays the source of truth and the next sync sends what is pending.
+   Signing in uses the SOKUGAN email and password: same project, same accounts. */
+const CLOUD = (() => { const c = window.SETS_CONFIG || {}; return c.supabaseUrl && c.supabaseAnonKey ? {url:String(c.supabaseUrl).replace(/\/+$/, ""), key:String(c.supabaseAnonKey)} : null; })();
+const TABLE = "sets_state";
+const cloud = {status: "off", at: null, err: "", busy: false, again: false};
+const auth = () => store.get("auth", null);
+async function sb(path, o = {}){
+  const a = auth(), h = {apikey: CLOUD.key, "Content-Type": "application/json", ...(o.headers || {})};
+  if (a && a.access_token) h.Authorization = "Bearer " + a.access_token;
+  return fetch(CLOUD.url + path, {...o, headers: h});
+}
+async function signIn(email, password){
+  const r = await sb("/auth/v1/token?grant_type=password", {method: "POST", body: JSON.stringify({email, password})});
+  if (!r.ok) throw new Error("Email or password is wrong.");
+  const j = await r.json();
+  store.set("auth", {access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id, email: j.user.email || email});
+}
+async function refresh(){
+  const a = auth(); if (!a || !a.refresh_token) return false;
+  const r = await sb("/auth/v1/token?grant_type=refresh_token", {method: "POST", body: JSON.stringify({refresh_token: a.refresh_token})});
+  if (!r.ok) return false;
+  const j = await r.json(); if (!j.access_token) return false;
+  store.set("auth", {...a, access_token: j.access_token, refresh_token: j.refresh_token || a.refresh_token});
+  return true;
+}
+async function pull(){
+  let r = await sb(`/rest/v1/${TABLE}?select=state,rev`);
+  if (r.status === 401 && await refresh()) r = await sb(`/rest/v1/${TABLE}?select=state,rev`);
+  if (r.status === 401) throw new Error("Sign in again.");
+  if (r.status === 404) throw new Error("The cloud table isn't set up yet (supabase/schema.sql).");
+  if (!r.ok) throw new Error("Could not read the cloud (" + r.status + ").");
+  const rows = await r.json(); return rows[0] || null;
+}
+async function push(rev){
+  const a = auth(), body = {state: snapshot(), device_id: deviceId()};
+  if (rev == null){
+    const r = await sb(`/rest/v1/${TABLE}`, {method: "POST", headers: {Prefer: "return=minimal"}, body: JSON.stringify({...body, user_id: a.user_id, rev: 1})});
+    if (r.status === 409) return false;
+    if (!r.ok) throw new Error("Could not save to the cloud (" + r.status + ").");
+    return true;
+  }
+  const r = await sb(`/rest/v1/${TABLE}?user_id=eq.${encodeURIComponent(a.user_id)}&rev=eq.${rev}`,
+    {method: "PATCH", headers: {Prefer: "return=representation"}, body: JSON.stringify({...body, rev: rev + 1})});
+  if (!r.ok) throw new Error("Could not save to the cloud (" + r.status + ").");
+  return (await r.json()).length > 0;   // 0 rows = another phone wrote first
+}
+function deviceId(){ let d = store.get("device", null); if (!d){ d = Math.random().toString(36).slice(2, 10); store.set("device", d); } return d; }
+async function syncNow(){
+  if (!CLOUD || !auth()) { cloud.status = CLOUD ? "signedout" : "off"; return; }
+  if (cloud.busy) { cloud.again = true; return; }
+  cloud.busy = true; cloud.status = "syncing"; cloud.err = ""; paintCloud();
+  let merged = false;
+  try {
+    let ok = false;
+    for (let i = 0; i < 3 && !ok; i++){
+      const row = await pull();
+      if (row && row.state && row.state.data) merged = importSnap(row.state).changed || merged;
+      ok = await push(row ? row.rev : null);
+    }
+    if (!ok) throw new Error("Another phone is syncing. Try again.");
+    cloud.status = "ok"; cloud.at = new Date(); store.set("cloudAt", cloud.at.toISOString());
+  } catch(e){
+    const off = navigator.onLine === false || /fetch|network/i.test(String(e.message));
+    cloud.status = off ? "offline" : "error"; cloud.err = off ? "" : String(e.message || e);
+  } finally {
+    cloud.busy = false; paintCloud();
+    if (merged && !R){ if ($("log").classList.contains("on")) renderLog(); else if ($("plan").classList.contains("on")) renderPlan(); }
+    if (cloud.again){ cloud.again = false; syncNow(); }
+  }
+}
+let syncT = null;
+function scheduleSync(){ if (!CLOUD || !auth()) return; clearTimeout(syncT); syncT = setTimeout(syncNow, 1500); }
+function cloudLine(){
+  const a = store.get("cloudAt", null), t = a ? new Date(a) : null, hm = t ? t.getHours() + ":" + String(t.getMinutes()).padStart(2, "0") : "";
+  return {syncing: "Syncing…", ok: "Synced " + hm, offline: "Offline. Sends when you're back online.",
+    error: cloud.err, signedout: "", off: ""}[cloud.status] ?? "";
+}
+function cloudCard(){
+  if (!CLOUD) return "";
+  const a = auth();
+  if (!a) return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="nm">Cloud sync<small>Sign in with your SOKUGAN email and password. Your sessions and tests are kept in the cloud, merged across phones, and can be read for analysis.</small></div>
+    <input class="in-t" id="c-em" type="email" autocomplete="username" placeholder="Email" style="margin-top:12px">
+    <input class="in-t" id="c-pw" type="password" autocomplete="current-password" placeholder="Password">
+    <div class="btns"><button id="c-in">SIGN IN</button></div><div class="note" id="c-msg"></div></div>`;
+  return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="top2"><div class="nm">Cloud sync<small>${a.email || "Signed in"}</small></div><span class="est" id="c-st">${cloudLine()}</span></div>
+    <div class="btns"><button id="c-now">SYNC NOW</button><button id="c-out">SIGN OUT</button></div></div>`;
+}
+function paintCloud(){ const el = $("c-st"); if (el) el.textContent = cloudLine(); }
+function bindCloud(){
+  if (!CLOUD) return;
+  if ($("c-in")) $("c-in").onclick = async () => {
+    const em = $("c-em").value.trim(), pw = $("c-pw").value;
+    if (!em || !pw) { $("c-msg").textContent = "Enter your email and password."; return; }
+    $("c-msg").textContent = "Signing in…";
+    try { await signIn(em, pw); renderData(); await syncNow(); renderLog(); }
+    catch(e){ $("c-msg").textContent = e.message; }
+  };
+  if ($("c-now")) $("c-now").onclick = () => syncNow();
+  if ($("c-out")) $("c-out").onclick = () => { if (!confirm("Sign out of cloud sync? Records stay on this phone.")) return; store.remove("auth"); cloud.status = "signedout"; renderData(); };
+}
+// sync when the app opens, when it comes back to the front, and when the network returns
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && !R) scheduleSync(); });
+addEventListener("online", () => scheduleSync());
+
 /* ============ navigation ============ */
 function show(s){
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === s));
@@ -1613,6 +1727,7 @@ function show(s){
 }
 document.querySelector("nav.tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.s); };
 renderPlan();
+syncNow();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
 </body>
