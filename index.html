@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
@@ -15,13 +15,13 @@
   --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
-  font-family:-apple-system,"SF Pro Display","Helvetica Neue","Hiragino Sans",sans-serif;
+  font-family:-apple-system,"SF Pro Display","Helvetica Neue",sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 .cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);font-weight:600}
 
-/* ---------- 画面の枠（iPhone 13 mini＝幅375を基準） ---------- */
+/* ---------- frame (tuned for iPhone 13 mini, 375pt wide) ---------- */
 .screen{display:none;position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
   padding:calc(var(--st) + 16px) 20px calc(var(--sb) + 90px)}
 .screen.on{display:block}
@@ -36,57 +36,47 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(0,0
 nav.tabs button{flex:1;height:52px;font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--mid)}
 nav.tabs button.on{color:var(--fg)}
 
-/* ---------- 設計 ---------- */
+/* ---------- plan ---------- */
+.conf{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.conf>div{padding:10px 0 8px;text-align:center}
+.conf>div+div{border-left:1px solid var(--line)}
+.conf .l{font-size:9.5px;letter-spacing:.12em;color:var(--mid);font-weight:700}
+.conf .v{font-size:24px;font-weight:800;margin:4px 0 6px;line-height:1}
+.conf .v small{font-size:10px;color:var(--mid);font-weight:600;margin-left:1px}
+.conf .b{display:flex;justify-content:center;gap:6px}
+.conf .b button{width:32px;height:32px;border:1px solid var(--line);border-radius:50%;font-size:17px;font-weight:300;line-height:1}
+.conf .b button:active,.step button.pm:active{background:var(--fg);color:#000}
+
+.row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);gap:8px}
+.row:first-of-type{border-top:1px solid var(--line)}
+.nm{font-size:15px;font-weight:600;min-width:0}
+.nm small{display:block;font-size:11px;color:var(--mid);font-weight:500;margin-top:2px}
+.step{display:flex;align-items:center;gap:6px;flex:none}
+.step button.pm{width:40px;height:40px;border:1px solid var(--line);border-radius:50%;font-size:20px;font-weight:300;line-height:1}
+.step .v{min-width:70px;text-align:center;font-size:19px;font-weight:700}
+.step .v small{font-size:11px;color:var(--mid);font-weight:600;margin-left:2px}
+button.wv{min-width:92px;height:44px;border-radius:22px;background:#161616;font-size:21px;font-weight:800;letter-spacing:-.01em}
+button.wv small{font-size:11px;color:var(--mid);font-weight:600;margin-left:2px;letter-spacing:0}
+button.wv:active{background:#fff;color:#000}
+.empty{color:var(--mid);font-size:13px;padding:14px 0}
+
+.gh{font-size:11px;letter-spacing:.16em;color:var(--mid);font-weight:700;margin:16px 0 8px;text-transform:uppercase}
+.gh:first-child{margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ex{position:relative;height:78px;border:1px solid var(--line);border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mid);padding:0 4px}
+.ex svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ex span{font-size:10.5px;font-weight:600;text-align:center;line-height:1.15}
+.ex.on{background:var(--fg);color:#000;border-color:var(--fg)}
+.ex b{position:absolute;top:5px;right:8px;font-size:11px;font-weight:800}
+
 .mcard{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:left;
-  border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:24px}
+  border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .mcard b{display:block;font-size:15px;font-weight:700}
 .mcard small{display:block;font-size:11px;color:var(--mid);margin-top:3px}
 .mcard.due{border-color:var(--fg)}
 .mcard span.go{font-size:20px;color:var(--mid)}
-.chips{display:flex;gap:6px;margin-bottom:10px}
-.chips button{flex:1;height:34px;border-radius:17px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--mid);position:relative}
-.chips button.on{background:var(--fg);color:#000;border-color:var(--fg)}
-.chips button em{position:absolute;top:-4px;right:-2px;min-width:15px;height:15px;border-radius:8px;background:var(--fg);color:#000;
-  font-size:9px;font-style:normal;font-weight:800;line-height:15px;box-shadow:0 0 0 2px #000}
-.chips button.on em{background:#000;color:#fff;box-shadow:0 0 0 2px #fff}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.ex{position:relative;height:88px;border:1px solid var(--line);border-radius:14px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:var(--mid);padding:0 4px}
-.ex svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.ex span{font-size:10.5px;font-weight:600;text-align:center;line-height:1.15}
-.ex.on{background:var(--fg);color:#000;border-color:var(--fg)}
-.ex b{position:absolute;top:6px;right:9px;font-size:11px;font-weight:800}
-
-.wrow{padding:14px 0 6px;border-bottom:1px solid var(--line)}
-.wrow:first-child{border-top:1px solid var(--line)}
-.wh{display:flex;justify-content:space-between;align-items:flex-end}
-.nm{font-size:15px;font-weight:600}
-.nm small{display:block;font-size:11px;color:var(--mid);font-weight:500;margin-top:2px}
-.wv{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1}
-.wv small{font-size:11px;color:var(--mid);font-weight:600;margin-left:2px;letter-spacing:0}
-/* 重さのホイール：横に流して止めたところが値 */
-.wheel{position:relative;margin-top:10px;height:46px}
-.wheel::before{content:"";position:absolute;left:50%;top:0;width:2px;height:26px;margin-left:-1px;background:#fff;border-radius:1px;z-index:2}
-.wheel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(90deg,#000 0,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 74%,#000 100%)}
-.wtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.wtrack::-webkit-scrollbar{display:none}
-.wtrack .sp{flex:none;width:calc(50% - 5px)}
-.wtrack i{flex:none;width:10px;position:relative;scroll-snap-align:center}
-.wtrack i::after{content:"";position:absolute;left:4.5px;top:0;width:1px;height:9px;background:var(--dim)}
-.wtrack i.M::after{height:18px;background:#b5b5b5}
-.wtrack i.M::before{content:attr(data-l);position:absolute;top:26px;left:-15px;width:40px;text-align:center;
-  font-size:10px;font-style:normal;color:var(--mid);font-variant-numeric:tabular-nums}
-
-.row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
-.row:first-of-type{border-top:1px solid var(--line)}
-.step{display:flex;align-items:center;gap:4px}
-.step button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;font-size:19px;font-weight:300;line-height:1}
-.step button:active{background:var(--fg);color:#000}
-.step .v{min-width:74px;text-align:center;font-size:19px;font-weight:700}
-.step .v small{font-size:11px;color:var(--mid);font-weight:600;margin-left:2px}
-.empty{color:var(--mid);font-size:13px;padding:14px 0}
-.link{font-size:11px;color:var(--mid);letter-spacing:.12em;padding:14px 0;text-decoration:underline;text-underline-offset:3px}
+.link{font-size:11px;color:var(--mid);letter-spacing:.12em;padding:16px 0;text-decoration:underline;text-underline-offset:3px}
 .startbar{position:fixed;left:0;right:0;bottom:calc(var(--sb) + 52px);padding:26px 20px 12px;z-index:4;
   background:linear-gradient(180deg,rgba(0,0,0,0),#000 42%)}
 .cta{width:100%;height:58px;border-radius:29px;background:var(--fg);color:#000;font-size:15px;font-weight:800;letter-spacing:.2em;
@@ -94,17 +84,47 @@ nav.tabs button.on{color:var(--fg)}
 .cta span{font-size:13px;letter-spacing:.04em;opacity:.55;font-weight:700}
 .cta:disabled{opacity:.25}
 
-/* ---------- 測定 ---------- */
+/* ---------- weight sheet ---------- */
+#sheet{display:none;position:fixed;inset:0;z-index:40}
+#sheet.on{display:block}
+.sh-bg{position:absolute;inset:0;background:rgba(0,0,0,.66)}
+.sh{position:absolute;left:0;right:0;bottom:0;background:#0d0d0d;border-top:1px solid var(--line);border-radius:24px 24px 0 0;
+  padding:22px 20px calc(var(--sb) + 18px)}
+.sh-top{display:flex;justify-content:space-between;align-items:baseline}
+.sh-top b{font-size:17px;font-weight:700}
+.sh-v{font-size:84px;font-weight:800;text-align:center;letter-spacing:-.05em;line-height:1;margin:14px 0 4px}
+.sh-v small{font-size:18px;color:var(--mid);font-weight:600;letter-spacing:0;margin-left:4px}
+.sh-fine{display:flex;justify-content:center;gap:10px;margin:10px 0 14px}
+.sh-fine button{height:40px;padding:0 16px;border-radius:20px;border:1px solid var(--line);font-size:13px;font-weight:700}
+.sh-fine button:active{background:#fff;color:#000}
+.sh-q{display:flex;gap:8px;margin:14px 0 16px;flex-wrap:wrap}
+.sh-q button{flex:1;height:40px;border-radius:12px;background:#1a1a1a;font-size:12px;font-weight:700;white-space:nowrap;padding:0 10px}
+.sh-q button small{color:var(--mid);font-weight:600;margin-right:5px;letter-spacing:.08em;font-size:10px}
+.wheel{position:relative;height:84px;--px:14px;margin:0 -20px}
+.wheel::before{content:"";position:absolute;left:50%;top:0;width:3px;height:46px;margin-left:-1.5px;background:#fff;border-radius:2px;z-index:2}
+.wheel::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(90deg,#0d0d0d 0,rgba(13,13,13,0) 30%,rgba(13,13,13,0) 70%,#0d0d0d 100%)}
+.wtrack{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.wtrack::-webkit-scrollbar{display:none}
+.wtrack .sp{flex:none;width:calc(50% - var(--px)/2)}
+.wtrack i{flex:none;width:var(--px);position:relative;scroll-snap-align:center}
+.wtrack i::after{content:"";position:absolute;left:calc(var(--px)/2 - .5px);top:0;width:1px;height:16px;background:var(--dim)}
+.wtrack i.M::after{height:32px;background:#bdbdbd;width:1.5px}
+.wtrack i.M::before{content:attr(data-l);position:absolute;top:50px;left:calc(var(--px)/2 - 25px);width:50px;text-align:center;
+  font-size:13px;font-style:normal;font-weight:600;color:var(--mid);font-variant-numeric:tabular-nums}
+
+/* ---------- strength test ---------- */
 #measure{z-index:15;background:#000}
-.lead{font-size:13px;line-height:1.75;color:#cfcfcf;margin:0 0 20px}
+.lead{font-size:13px;line-height:1.7;color:#cfcfcf;margin:0 0 20px}
 .x{font-size:26px;color:var(--mid);width:40px;height:40px;text-align:right;font-weight:300}
-.mrow{padding:16px 0 10px;border-bottom:1px solid var(--line)}
+.mrow{padding:14px 0;border-bottom:1px solid var(--line)}
 .mrow:first-of-type{border-top:1px solid var(--line)}
-.mrow .reps{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.mrow .top2{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .mrow .est{font-size:12px;color:var(--mid);font-weight:600}
 .mrow .est b{color:#fff;font-size:15px;margin-left:4px}
+.mrow .in{display:flex;justify-content:space-between;align-items:center}
 
-/* ---------- タイマー ---------- */
+/* ---------- timer ---------- */
 #timer{display:none;position:fixed;inset:0;z-index:20;background:#000;color:#fff;
   padding:calc(var(--st) + 14px) 22px calc(var(--sb) + 18px);flex-direction:column;transition:background .18s,color .18s}
 #timer.on{display:flex}
@@ -115,14 +135,18 @@ nav.tabs button.on{color:var(--fg)}
 .t-phase{font-size:13px;font-weight:800;letter-spacing:.3em}
 .t-left{font-size:12px;font-weight:600;opacity:.55}
 .t-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
-.t-digits{font-size:min(46vw,38vh);font-weight:800;line-height:.86;letter-spacing:-.05em}
-.t-ex{margin-top:16px;font-size:21px;font-weight:700;text-align:center}
-.t-wt{font-size:14px;font-weight:600;opacity:.55;margin-top:4px}
-.t-rest{text-align:center;margin-top:18px}
-.t-rest .n{font-size:60px;font-weight:800;line-height:1;letter-spacing:-.03em}
-.t-rest .l{font-size:11px;letter-spacing:.2em;font-weight:700;opacity:.55;margin-bottom:6px}
-.t-next{margin-top:12px;font-size:14px;font-weight:600;opacity:.75}
-.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:10px 0 18px}
+.t-digits{font-size:min(44vw,34vh);font-weight:800;line-height:.86;letter-spacing:-.05em}
+.t-ex{margin-top:14px;font-size:21px;font-weight:700;text-align:center}
+.t-wt{font-size:13px;font-weight:600;opacity:.55;margin-top:4px}
+.t-cue{font-size:16px;font-weight:600;line-height:1.35;text-align:center;margin-top:14px;max-width:310px}
+.t-rest{text-align:center;margin-top:12px;display:flex;flex-direction:column;align-items:center}
+.t-rest .l{font-size:11px;letter-spacing:.2em;font-weight:700;opacity:.55}
+.t-rest .n{font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-.03em}
+.t-rest .nx{font-size:28px;font-weight:800;line-height:1.1;margin-top:6px;letter-spacing:-.01em}
+.t-rest .sub{font-size:13px;font-weight:600;opacity:.6;margin-top:4px}
+.t-tip{margin-top:14px;padding-top:14px;border-top:1px solid rgba(128,128,128,.35);font-size:16px;font-weight:500;line-height:1.4;max-width:310px}
+.t-tip .l{display:block;margin-bottom:6px}
+.dots{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:8px 0 16px}
 .dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;opacity:.35}
 .dots i.d{background:currentColor;opacity:1}
 .dots i.c{opacity:1}
@@ -142,66 +166,65 @@ nav.tabs button.on{color:var(--fg)}
 #done li{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
 #done li span:last-child{color:var(--mid)}
 
-/* ---------- 記録 ---------- */
+/* ---------- log ---------- */
 .score{display:flex;align-items:baseline;gap:12px}
 .score b{font-size:68px;font-weight:800;letter-spacing:-.05em;line-height:.95}
 .score span{font-size:16px;font-weight:700}
-.warn{font-size:13px;font-weight:600;margin-top:10px;line-height:1.6}
+.warn{font-size:13px;font-weight:600;margin-top:10px;line-height:1.55}
 svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
-.note{font-size:11px;color:var(--mid);line-height:1.75;margin-top:12px}
-.r{font-size:15px;font-weight:700;text-align:right}
+.note{font-size:11px;color:var(--mid);line-height:1.65;margin-top:12px}
+.r{font-size:15px;font-weight:700;text-align:right;flex:none}
 .r small{display:block;font-size:11px;color:var(--mid);font-weight:500;margin-top:2px}
-.pbar{display:grid;grid-template-columns:44px 1fr 30px;align-items:center;gap:10px;padding:7px 0;font-size:13px;font-weight:600}
+.pbar{display:grid;grid-template-columns:72px 1fr 26px;align-items:center;gap:10px;padding:7px 0;font-size:13px;font-weight:600}
 .pbar .tr{height:6px;background:#1c1c1c;border-radius:3px;position:relative}
 .pbar .tr i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:3px}
 .pbar .tr u{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--mid)}
 .pbar .n{text-align:right}
-.legend{display:flex;justify-content:space-between;font-size:10px;color:var(--mid);margin:2px 40px 0 54px;position:relative;height:14px}
-.legend span{position:absolute;transform:translateX(-50%)}
+.legend{font-size:10px;color:var(--mid);margin:2px 36px 0 82px;position:relative;height:14px}
+.legend span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .del{font-size:11px;color:var(--mid);letter-spacing:.1em;padding:8px 0 8px 14px;white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
 
-<!-- 設計 -->
+<!-- TRAIN -->
 <div class="screen on" id="plan">
   <header class="top"><h1>SETS</h1><span class="cap" id="today"></span></header>
-  <button class="mcard" id="mcard"></button>
-  <section><span class="cap">今日の種目</span><div class="chips" id="chips"></div><div class="grid" id="grid"></div></section>
-  <section><span class="cap">重さ</span><div id="weights"></div></section>
-  <section><span class="cap">インターバル</span><div id="conf"></div>
-    <button class="link" id="soundtest">音を確認する</button></section>
+  <section><span class="cap">Interval</span><div class="conf" id="conf"></div></section>
+  <section><span class="cap">Weight</span><div id="weights"></div></section>
+  <section><span class="cap">Exercises</span><div id="grid"></div></section>
+  <section><span class="cap">Strength test</span><button class="mcard" id="mcard"></button>
+    <button class="link" id="soundtest">PLAY THE SOUND</button></section>
   <div class="startbar"><button class="cta" id="start">START<span class="num" id="total"></span></button></div>
 </div>
 
-<!-- 記録 -->
+<!-- LOG -->
 <div class="screen" id="log">
-  <header class="top"><h1>LOG</h1><span class="cap">コンディション</span></header>
+  <header class="top"><h1>LOG</h1><span class="cap">Condition</span></header>
   <section id="cond"></section>
-  <section><span class="cap">この7日のセット数（部位別）</span><div id="parts"></div></section>
-  <section><span class="cap">体の強さ（測定）</span><div id="strength"></div></section>
-  <section><span class="cap">最近の記録</span><div id="recent"></div></section>
+  <section><span class="cap">Sets in the last 7 days</span><div id="parts"></div></section>
+  <section><span class="cap">Strength</span><div id="strength"></div></section>
+  <section><span class="cap">Recent sessions</span><div id="recent"></div></section>
 </div>
 
-<!-- 測定 -->
+<!-- STRENGTH TEST -->
 <div class="screen" id="measure">
-  <header class="top"><h1>測定</h1><button class="x" id="m-x">×</button></header>
-  <p class="lead">体の強さの基準をつくります。4週間に一度、同じ5種目で測ります。<br>
-    ウォームアップのあと、<b>3〜10回で限界になる重さ</b>を1セットだけ。挙げた重さと回数を入れると、1回だけ挙げられる重さ（推定1RM）を計算します。種目のあいだは3分休む。やらない種目は回数を0のままに。</p>
+  <header class="top"><h1>Strength test</h1><button class="x" id="m-x">×</button></header>
+  <p class="lead">Sets your baseline. Repeat every 4 weeks with the same five lifts.<br>
+    After warming up, do <b>one set with a weight you can lift 3–10 times</b>, to your limit. Enter the weight and reps; the app estimates your one-rep max. Rest 3 minutes between lifts. Leave reps at 0 to skip a lift.</p>
   <div id="m-list"></div>
-  <div class="startbar"><button class="cta" id="m-save">保存する</button></div>
+  <div class="startbar"><button class="cta" id="m-save">SAVE</button></div>
 </div>
 
 <nav class="tabs"><button class="on" data-s="plan">TRAIN</button><button data-s="log">LOG</button></nav>
 
-<!-- タイマー -->
+<!-- TIMER -->
 <div id="timer">
   <div class="bar"><i id="t-bar"></i></div>
   <div class="t-head"><span class="t-phase" id="t-phase"></span><span class="t-left num" id="t-left"></span></div>
   <div class="t-mid">
     <div class="t-digits num" id="t-digits"></div>
-    <div class="t-ex" id="t-ex"></div><div class="t-wt" id="t-wt"></div>
-    <div class="t-rest" id="t-rest"></div>
+    <div id="t-info" style="display:flex;flex-direction:column;align-items:center"></div>
   </div>
   <div class="dots" id="t-dots"></div>
   <div class="t-ctl">
@@ -217,15 +240,25 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <span class="cap" id="d-cap"></span><h2>DONE</h2>
   <span class="cap" id="d-sub"></span>
   <ul id="d-list"></ul>
-  <button class="cta" id="d-ok">コンディションを見る</button>
+  <button class="cta" id="d-ok">SEE CONDITION</button>
 </div>
+
+<!-- WEIGHT SHEET -->
+<div id="sheet"><div class="sh-bg" id="sh-bg"></div><div class="sh">
+  <div class="sh-top"><b id="sh-name"></b><span class="cap" id="sh-sub"></span></div>
+  <div class="sh-v num" id="sh-v"></div>
+  <div id="sh-wheel"></div>
+  <div class="sh-fine" id="sh-fine"></div>
+  <div class="sh-q" id="sh-q"></div>
+  <button class="cta" id="sh-ok">DONE</button>
+</div></div>
 
 <audio id="au" playsinline preload="auto"></audio>
 
 <script>
 "use strict";
-/* ============ 種目 ============
-   p=部位 / q=器具（アイコンと重さの刻みを決める） / w=最初の重さ */
+/* ============ exercises ============
+   p = muscle group / q = equipment (icon + weight step) / g = movement pattern (shared tips) / o = listed under "Other" */
 const ICON = {
   BB:'<path d="M3 12h18"/><path d="M6 7v10M18 7v10"/><path d="M3.5 9.5v5M20.5 9.5v5"/>',
   DB:'<path d="M8 12h8"/><rect x="4" y="8" width="4" height="8" rx="1"/><rect x="16" y="8" width="4" height="8" rx="1"/>',
@@ -241,29 +274,126 @@ const ICON = {
   legpress:'<path d="M4 20h9"/><path d="M4 20V13"/><path d="M4 16l7-3 5-6"/><path d="M14 4l6 6"/><path d="M17 7l3-3"/>',
   pullup:'<path d="M3 4h18"/><path d="M8 4v5l4 3 4-3V4"/><circle cx="12" cy="8" r="1.6"/><path d="M12 12v5l-2 4M12 17l2 4"/>'
 };
-const PARTS = [["legs","脚"],["back","背中"],["chest","胸"],["shoulder","肩"],["arms","腕"],["core","体幹"]];
+const PARTS = [["legs","Legs"],["back","Back"],["chest","Chest"],["shoulder","Shoulders"],["arms","Arms"],["core","Core"]];
 const EX = [
-  ["squat","Squat","legs","BB",50],["frontsquat","Front Squat","legs","BB",40],["legpress","Leg Press","legs","M",80],
-  ["rdl","Romanian Deadlift","legs","BB",50],["bulgarian","Bulgarian Split Squat","legs","DB",10],["lunge","Walking Lunge","legs","DB",10],
-  ["legcurl","Leg Curl","legs","M",30],["legext","Leg Extension","legs","M",30],["calf","Calf Raise","legs","M",40],
-  ["deadlift","Deadlift","back","BB",60],["latpull","Lat Pulldown","back","C",40],["pullup","Pull Up","back","BW",0],
-  ["row","Barbell Row","back","BB",40],["cablerow","Seated Cable Row","back","C",40],["dbrow","Dumbbell Row","back","DB",16],
-  ["tbar","T-Bar Row","back","BB",30],["facepull","Face Pull","back","C",15],["backext","Back Extension","back","BW",0],
-  ["bench","Bench Press","chest","BB",40],["incline","Incline Bench Press","chest","BB",30],["dbpress","Dumbbell Press","chest","DB",16],
-  ["incdb","Incline DB Press","chest","DB",14],["cablefly","Cable Fly","chest","C",10],["pecdeck","Pec Deck","chest","M",30],
-  ["chestpress","Chest Press","chest","M",40],["dips","Dips","chest","BW",0],["pushup","Push Up","chest","BW",0],
-  ["ohp","Overhead Press","shoulder","BB",30],["dbohp","DB Shoulder Press","shoulder","DB",12],["lateral","Lateral Raise","shoulder","DB",6],
-  ["reardelt","Rear Delt Fly","shoulder","DB",6],["upright","Upright Row","shoulder","BB",20],["shrug","Shrug","shoulder","DB",20],
-  ["bbcurl","Barbell Curl","arms","BB",20],["curl","Dumbbell Curl","arms","DB",10],["hammer","Hammer Curl","arms","DB",10],
-  ["preacher","Preacher Curl","arms","M",20],["pushdown","Triceps Pushdown","arms","C",20],["skull","Skull Crusher","arms","BB",20],
-  ["ohext","Overhead Extension","arms","DB",12],
-  ["legraise","Hanging Leg Raise","core","BW",0],["cablecrunch","Cable Crunch","core","C",25],["abwheel","Ab Wheel","core","BW",0],
-  ["rustwist","Russian Twist","core","DB",8],["woodchop","Cable Woodchop","core","C",15]
-].map(([id,n,p,q,w]) => ({id,n,p,q,w,i:ICON[id] || ICON[q]}));
+  ["squat","Squat","legs","BB",50,"squat"],["legpress","Leg Press","legs","M",80,"legm"],["rdl","Romanian Deadlift","legs","BB",50,"hinge"],
+  ["bulgarian","Bulgarian Split Squat","legs","DB",10,"squat"],["legcurl","Leg Curl","legs","M",30,"legm"],["legext","Leg Extension","legs","M",30,"legm"],
+  ["deadlift","Deadlift","back","BB",60,"hinge"],["latpull","Lat Pulldown","back","C",40,"pullv"],["pullup","Pull Up","back","BW",0,"pullv"],
+  ["row","Barbell Row","back","BB",40,"pullh"],["cablerow","Seated Cable Row","back","C",40,"pullh"],["dbrow","Dumbbell Row","back","DB",16,"pullh"],
+  ["bench","Bench Press","chest","BB",40,"pushh"],["incline","Incline Bench Press","chest","BB",30,"pushh"],["dbpress","Dumbbell Press","chest","DB",16,"pushh"],
+  ["chestpress","Chest Press","chest","M",40,"pushh"],["cablefly","Cable Fly","chest","C",10,"fly"],["dips","Dips","chest","BW",0,"pushh"],
+  ["ohp","Overhead Press","shoulder","BB",30,"pushv"],["dbohp","DB Shoulder Press","shoulder","DB",12,"pushv"],["lateral","Lateral Raise","shoulder","DB",6,"raise"],
+  ["facepull","Face Pull","shoulder","C",15,"pullh"],
+  ["bbcurl","Barbell Curl","arms","BB",20,"curl"],["curl","Dumbbell Curl","arms","DB",10,"curl"],["hammer","Hammer Curl","arms","DB",10,"curl"],
+  ["pushdown","Triceps Pushdown","arms","C",20,"tri"],["skull","Skull Crusher","arms","BB",20,"tri"],
+  ["legraise","Hanging Leg Raise","core","BW",0,"core"],["cablecrunch","Cable Crunch","core","C",25,"core"],["abwheel","Ab Wheel","core","BW",0,"core"],
+  ["frontsquat","Front Squat","legs","BB",40,"squat",1],["lunge","Walking Lunge","legs","DB",10,"squat",1],["calf","Calf Raise","legs","M",40,"legm",1],
+  ["tbar","T-Bar Row","back","BB",30,"pullh",1],["backext","Back Extension","back","BW",0,"hinge",1],["incdb","Incline DB Press","chest","DB",14,"pushh",1],
+  ["pecdeck","Pec Deck","chest","M",30,"fly",1],["pushup","Push Up","chest","BW",0,"pushh",1],["reardelt","Rear Delt Fly","shoulder","DB",6,"pullh",1],
+  ["upright","Upright Row","shoulder","BB",20,"raise",1],["shrug","Shrug","shoulder","DB",20,"raise",1],["preacher","Preacher Curl","arms","M",20,"curl",1],
+  ["ohext","Overhead Extension","arms","DB",12,"tri",1],["rustwist","Russian Twist","core","DB",8,"core",1],["woodchop","Cable Woodchop","core","C",15,"core",1]
+].map(([id,n,p,q,w,g,o]) => ({id,n,p,q,w,g,o:!!o,i:ICON[id] || ICON[q]}));
 const byId = id => EX.find(e => e.id === id);
 const stepOf = id => byId(id).q === "DB" ? 1 : 2.5;
-const maxOf = id => byId(id).q === "DB" ? 60 : byId(id).q === "BW" ? 60 : 300;
-const BASE = ["squat","bench","deadlift","latpull","ohp"];      // 測定に使う5種目
+const maxOf = id => byId(id).q === "DB" || byId(id).q === "BW" ? 60 : 300;
+const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lifts of the strength test
+
+/* ============ cues and tips ============
+   CUE[id] = [one-line focus shown during WORK, [tips shown during REST]]
+   Rest tips rotate through: this exercise's tips + its movement-pattern tips + a few general ones. */
+const CUE = {
+  squat:["Brace, sit between your hips, spread the floor.",["Big breath into the belly before you descend. Hold it past the sticking point.","Bar stays over mid-foot for the whole rep.","Break at the hips and knees together.","Hit the same depth every rep: hip crease to knee level or below.","Pull the bar down into your back to lock the upper body.","Out of the bottom, lead with the chest. Hips follow.","Screw your feet into the floor to switch on the glutes.","Elbows under the bar, not behind it."]],
+  deadlift:["Push the floor away. Bar stays against your legs.",["Bar over mid-foot, about an inch from the shins, before you grip.","Take the slack out of the bar until it clicks, then push.","Think leg press against the floor, not pull with the back.","Shoulders slightly in front of the bar at the start.","Hips and shoulders rise at the same speed.","Stand tall at the top: hips through, ribs down, no lean back.","Lower by sending hips back first. Bend the knees once the bar passes them.","When tired, reset your brace on the floor before each rep."]],
+  bench:["Shoulder blades back and down. Bar to the lower chest.",["Eyes under the bar at setup. Feet flat and pulled back.","Try to bend the bar in half. It switches on the lats.","Touch the lower chest, then press back toward your face.","Wrists straight, knuckles to the ceiling.","Push yourself away from the bar, into the bench.","Leg drive: push the floor away toward your head.","No bounce. Light touch, then press.","Keep your butt on the bench."]],
+  latpull:["Shoulders down first, then elbows to your back pockets.",["Lean back slightly and bring the bar to the upper chest.","Grip just outside shoulder width.","Don't let the weight yank your shoulders up. Control the top.","A thumbless grip can help you feel lats instead of forearms.","Stop when the elbows reach your sides. Further is just arms.","Stay tall. No rocking back for momentum.","Keep the spine neutral. Don't over-arch to finish the rep."]],
+  ohp:["Glutes tight, ribs down, press straight up.",["Start with the bar on your collarbone, elbows slightly in front.","Tuck the chin, then push your head through once the bar passes.","Grip just outside the shoulders.","Shrug up at the top to finish.","Exhale and pull the ribs down. Don't turn it into a standing incline.","Knees locked. Legs stay out of it.","Whole body rigid before the first rep: legs, core, upper back."]],
+  row:["Flat back, pull to the lower ribs, pause.",["Hinge to about 45° and stay there.","The bar travels to the belly button or lower ribs.","Squeeze the shoulder blades together at the top.","If your torso rises each rep, the weight is too heavy.","Don't jerk the second half. Same speed all the way.","Knees soft, weight on mid-foot."]],
+  pullup:["Dead hang, shoulders down, chest to the bar.",["Start every rep from a full hang.","Cross your ankles and squeeze the glutes to stop the swing.","Chin over the bar without craning the neck.","Lower for three seconds.","When reps run out, do slow negatives or just hang."]],
+  rdl:["Hips back, soft knees, bar skims the thighs.",["Stop when the hips stop moving back, usually around mid-shin.","Feel the hamstrings stretch, not the lower back.","Knees slightly bent and fixed at that angle.","Drive the hips forward to stand. Squeeze the glutes."]],
+  legpress:["Whole foot on the plate, knees track the toes.",["Lower until the knees reach about 90° without the hips rolling off the pad.","Push through the whole foot, not the toes.","Lower back stays glued to the seat.","Don't slam the knees into lockout.","Feet higher hits glutes and hamstrings; lower hits quads."]],
+  bulgarian:["Drop straight down. Front leg does the work.",["Front foot far enough forward that the heel stays down.","The back leg is only a kickstand.","A slight forward lean puts more on the glute.","Find your balance point before the first rep."]],
+  legcurl:["Hips down, curl all the way, lower slowly.",["Tighten the glutes before you pull so the hips stay on the pad.","Don't drive the knees into the pad.","Pull toes toward shins for a stronger curl."]],
+  legext:["Squeeze the quads hard at the top.",["Hold the handles and keep your back against the pad.","Lift smoothly. Don't kick.","Line the knee up with the machine's pivot."]],
+  cablerow:["Tall chest, pull to the navel, shoulders down.",["Reach forward for a full stretch without rounding the lower back.","Don't lean back past vertical.","Elbows brush your sides."]],
+  dbrow:["Pull the dumbbell to your hip, not your chest.",["Flat back, shoulders square to the floor.","Don't twist the torso to cheat it up.","Let the arm hang long at the bottom."]],
+  incline:["Bar to the upper chest, elbows under the bar.",["Set the bench at 30–45°. Steeper becomes a shoulder press.","Keep the shoulder blades pinned, even at lockout."]],
+  dbpress:["Dumbbells over elbows. Press up and slightly together.",["Lower until the dumbbells are level with the chest.","Don't clang them at the top. Keep the tension.","Kick them up with your knees to get into position."]],
+  chestpress:["Handles at mid-chest. Shoulder blades back.",["Set the seat so the handles line up with the lower chest.","Don't let the shoulders roll forward at lockout."]],
+  cablefly:["Slight elbow bend. Sweep the hands together.",["Step forward so the cables pull slightly behind you.","Stagger your stance for balance."]],
+  dips:["Lean forward, elbows back, shoulders down.",["Lower until the upper arms are about parallel to the floor.","Don't let the shoulders shrug up to your ears.","Stop short if the front of the shoulder pinches."]],
+  dbohp:["Start at ear level. Press up and slightly in.",["Sit tall with the ribs down. Don't arch.","Elbows slightly in front of the body, not straight out to the sides."]],
+  lateral:["Lead with the elbows. Stop at shoulder height.",["Go lighter than you think. Momentum ruins this one.","Push the dumbbells out toward the walls, not up.","Keep the thumb level with or slightly above the pinky.","Raise slightly in front of your body, not straight out to the side.","Lower under control. Don't let them crash down."]],
+  facepull:["Pull to your eyebrows. Elbows high, thumbs back.",["Finish like a double-biceps pose.","Light weight, pause at the end.","Keep the neck in line with the spine."]],
+  bbcurl:["Elbows at your sides. Curl without leaning back.",["Stand against a wall if you catch yourself swinging."]],
+  curl:["Elbows still. Turn the pinky up as you curl.",["Alternate arms to keep each rep strict.","Two to three seconds up, three to four down."]],
+  hammer:["Thumbs up, elbows still.",["Curl across the body for more forearm and brachialis."]],
+  pushdown:["Elbows pinned. Push down to full lockout.",["Keep your head behind the bar and the shoulders down.","Don't swing from the lower back."]],
+  skull:["Lower just behind the forehead. Elbows stay narrow.",["Tilt the upper arms slightly back to keep tension on the triceps.","Move slowly near the face."]],
+  legraise:["Tilt the pelvis up. Don't just swing the legs.",["Bend the knees if you start to swing.","Pause for a beat at the top."]],
+  cablecrunch:["Round the spine. Bring the ribs to the hips.",["Hips stay still. Don't sit back.","Hold the rope beside your head; the arms don't move."]],
+  abwheel:["Ribs down, glutes tight. Roll only as far as the back stays flat.",["Pull back with the abs, not the arms.","Shorter range with a flat back beats a long sag."]],
+  frontsquat:["Elbows high, torso upright.",["The bar rests on the shoulders, not in the hands.","If the elbows drop, the bar rolls. Drive them up out of the bottom."]],
+  lunge:["Long step, tall torso, front heel down.",["The back knee kisses the floor softly.","Push through the front heel to step through."]],
+  calf:["Full stretch at the bottom. Pause at the top.",["Two seconds up, two seconds down. No bouncing.","Press through the big toe."]],
+  tbar:["Chest up. Pull to the sternum.",["Keep the hinge angle fixed from first rep to last."]],
+  backext:["Hinge at the hips. Stop when the body is straight.",["Squeeze the glutes to come up. Don't hyperextend.","Pad just below the hip crease."]],
+  incdb:["30° incline. Dumbbells to the upper chest.",["Elbows under the wrists the whole way."]],
+  pecdeck:["Elbows slightly bent. Squeeze and hold.",["Seat height: hands level with mid-chest."]],
+  pushup:["One straight line. Elbows at 45°. Chest to the floor.",["Squeeze glutes and abs so the hips don't sag.","Hands under the shoulders, fingers spread."]],
+  reardelt:["Hinge forward. Sweep the arms wide.",["Light weight. Lead with the elbows, not the hands."]],
+  upright:["Elbows lead. Stop at chest height.",["A wider grip is kinder to the shoulders."]],
+  shrug:["Straight up to the ears, pause, down slowly.",["Don't roll the shoulders."]],
+  preacher:["Armpits on the pad. Full stretch at the bottom.",["Don't bounce out of the bottom."]],
+  ohext:["Elbows close to the head. Full stretch behind.",["Ribs down. Don't arch to get the weight up."]],
+  rustwist:["Rotate the ribs, not just the arms.",["Eyes follow the weight."]],
+  woodchop:["Pivot the back foot. Arms stay long.",["The power comes from the hips, not the arms."]]
+};
+const GTIPS = {
+  squat:["Knees track over the toes. Don't let them cave in.","Keep the whole foot planted: big toe, little toe, heel.","Sit between your hips, not behind them.","Drive up by pushing the floor apart.","Keep the chest proud so the load stays over mid-foot."],
+  hinge:["Hips go back, not down. Feel the hamstrings load.","Keep the weight close. It should brush your legs.","Neutral spine from tailbone to skull. Eyes on the floor a few steps ahead.","Finish by squeezing the glutes, not by leaning back.","Lats on: squeeze oranges in your armpits."],
+  pushh:["Shoulder blades pinched back and down for the whole set.","Elbows 45–70° from your sides, not flared to 90°.","Wrists stacked directly over the elbows.","Lower under control, press with intent.","Keep your feet driving into the floor."],
+  pushv:["Squeeze the glutes and keep the ribs down. No leaning back.","Forearms vertical at the bottom.","Finish with your biceps by your ears.","Press in a straight line. Move your head, not the weight."],
+  pullv:["Start each rep by pulling the shoulder blades down.","Chest up to meet the bar. Don't curl forward.","Full stretch at the top. No half reps.","Hands are hooks. Pull with the elbows.","Set the shoulders first; the elbows follow."],
+  pullh:["Pull the elbow back, not the hand up.","Pause one beat at the squeeze.","Torso stays still. No rocking for momentum.","Let the shoulder blade stretch forward at the bottom.","Keep the neck long. Don't shrug into the pull."],
+  legm:["Pause at the top of every rep for one second.","Lower slower than you lift.","Keep the hips glued to the pad.","Full range: all the way stretched, all the way squeezed."],
+  curl:["Elbows pinned to your ribs from start to finish.","No swinging. If the hips move, the weight is too heavy.","Squeeze at the top, then lower for a slow three count.","Fully straighten the arm at the bottom.","Wrists straight. Don't let them curl back."],
+  tri:["Upper arms stay still. Only the forearms move.","Lock out fully and squeeze for a beat.","Elbows tucked in, pointing forward, not out.","Control the stretch at the top."],
+  raise:["Lead with the elbows, not the hands.","Lower slowly. The way down counts.","Keep the shoulders away from the ears until the top.","Stop before momentum takes over."],
+  core:["Ribs down, pelvis tucked. Move from the abs, not the hips.","Exhale hard as you crunch.","Slow is harder. Go slow.","Don't pull with the neck or arms.","Stop the set when the lower back takes over."],
+  fly:["Hug a big tree: a slight, fixed bend in the elbows.","Squeeze the chest for a beat when the hands meet.","Open only as far as the shoulders stay comfortable.","Chest up, shoulders back."]
+};
+const GENERAL = [
+  "Exhale through the hard part of the rep. Inhale on the way down.",
+  "When form slips, slow down. Don't cut the range.",
+  "Brace your abs before each rep, as if about to take a punch.",
+  "Control the lowering phase. Two seconds down beats dropping it.",
+  "Shake out your hands and drop your shoulders. Tension you don't need costs energy.",
+  "In through the nose, long exhale through the mouth. Bring the heart rate down.",
+  "Same range of motion on the last rep as on the first.",
+  "Pick one cue for the next set. One, not five.",
+  "Grip hard. A tight grip switches on the whole chain.",
+  "If this feels easy, add the smallest plate next session, not today.",
+  "Set your feet before you touch the weight.",
+  "Sip water now, not mid-set."
+];
+function seeded(arr, seed){
+  let s = 0; for (const c of seed) s = (s*31 + c.charCodeAt(0)) >>> 0;
+  const a = arr.slice();
+  for (let i = a.length-1; i > 0; i--){ s = (s*1664525 + 1013904223) >>> 0; const j = s % (i+1); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+const pools = {};
+function poolOf(id){
+  if (pools[id]) return pools[id];
+  const e = byId(id), own = [...CUE[id][1], ...(GTIPS[e.g] || [])];
+  return pools[id] = seeded([...own, ...seeded(GENERAL, id + "g").slice(0, Math.max(4, 14 - own.length))], id);
+}
+function nextTip(id){
+  const k = store.get("tipi", {}), p = poolOf(id), i = (k[id] || 0) % p.length;
+  k[id] = i + 1; store.set("tipi", k);
+  return p[i];
+}
+
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try { const v = JSON.parse(localStorage.getItem("sets." + k)); return v ?? d; } catch(e){ return d; } },
@@ -271,107 +401,135 @@ const store = {
 };
 const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
 const fromYmd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
-const md = s => { const d = fromYmd(s); return (d.getMonth()+1) + "." + d.getDate(); };
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const md = s => { const d = fromYmd(s); return MON[d.getMonth()] + " " + d.getDate(); };
 const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
 const kg = w => Number.isInteger(w) ? String(w) : w.toFixed(1);
-const wt = w => w > 0 ? kg(w) + " kg" : "自重";
-const wtH = w => w > 0 ? kg(w) + "<small>kg</small>" : "自重";
+const wt = w => w > 0 ? kg(w) + " kg" : "Bodyweight";
+const wtH = w => w > 0 ? kg(w) + "<small>kg</small>" : "BW";
 const daysBetween = (a, b) => Math.round((fromYmd(b) - fromYmd(a)) / 864e5);
+const pl = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
-/* ============ 状態 ============ */
+/* ============ state ============ */
 let plan = store.get("plan", {sel:["deadlift","latpull","bench","squat"], sets:10, work:40, rest:20, change:60, prep:10});
 plan.sel = plan.sel.filter(byId);
 let lastW = store.get("lastW", {});
 let logs = store.get("log", []);
 let tests = store.get("tests", []);
-let part = "legs";
-const W = id => lastW[id] ?? byId(id).w;
+function lastLogWeight(id){
+  for (let i = logs.length-1; i >= 0; i--){ const it = logs[i].items.find(x => x.id === id); if (it) return it.weight; }
+  return null;
+}
+// starting weight = what you set last time, else what you last lifted, else a default
+const W = id => {
+  const v = lastW[id] ?? lastLogWeight(id);
+  return v == null || (v === 0 && byId(id).q !== "BW") ? byId(id).w : v;
+};
 const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
 
-/* ============ 重さのホイール ============ */
-function wheel(key, v, step, max){
-  const major = step === 1 ? 5 : 4;
+/* ============ weight sheet ============
+   One big control at a time: a ruler you flick, fine-step buttons, and one-tap shortcuts. */
+const PX = 14;
+let SH = null;
+function openSheet(o){
+  SH = {...o};
+  const major = o.step === 1 ? 5 : 4;
   let h = "";
-  for (let i = 0; i <= max/step; i++) h += i % major ? "<i></i>" : `<i class="M" data-l="${i*step}"></i>`;
-  return `<div class="wheel"><div class="wtrack" data-k="${key}" data-step="${step}" data-v="${v}"><b class="sp"></b>${h}<b class="sp"></b></div></div>`;
+  for (let i = 0; i <= o.max/o.step; i++) h += i % major ? "<i></i>" : `<i class="M" data-l="${i*o.step}"></i>`;
+  $("sh-name").textContent = o.name; $("sh-sub").textContent = o.sub || "";
+  $("sh-wheel").innerHTML = `<div class="wheel"><div class="wtrack" id="sh-tr"><b class="sp"></b>${h}<b class="sp"></b></div></div>`;
+  $("sh-fine").innerHTML = [-2,-1,1,2].map(k => `<button data-d="${k*o.step}">${k > 0 ? "+" : "−"}${kg(Math.abs(k*o.step))}</button>`).join("");
+  $("sh-q").innerHTML = (o.quick || []).map(q => `<button data-v="${q.v}"><small>${q.l}</small>${q.v > 0 ? kg(q.v) + " kg" : "BW"}</button>`).join("");
+  $("sheet").classList.add("on");
+  const tr = $("sh-tr");
+  tr.scrollLeft = o.v / o.step * PX;
+  shShow();
+  tr.onscroll = () => {
+    const v = Math.max(0, Math.min(o.max, Math.round(tr.scrollLeft / PX) * o.step));
+    if (v !== SH.v) { SH.v = v; shShow(); }
+  };
 }
-function bindWheels(root, cb){
-  root.querySelectorAll(".wtrack").forEach(tr => {
-    const step = Number(tr.dataset.step);
-    tr.scrollLeft = Number(tr.dataset.v) / step * 10;
-    tr.onscroll = () => {
-      const v = Math.round(tr.scrollLeft / 10) * step;
-      if (v !== Number(tr.dataset.v)) { tr.dataset.v = v; cb(tr.dataset.k, v); }
-    };
-  });
+function shShow(){ $("sh-v").innerHTML = SH.v > 0 ? kg(SH.v) + "<small>kg</small>" : "BW"; }
+function shSet(v, smooth){
+  v = Math.max(0, Math.min(SH.max, v)); SH.v = v; shShow();
+  $("sh-tr").scrollTo({left: v / SH.step * PX, behavior: smooth ? "smooth" : "auto"});
 }
+$("sh-fine").onclick = e => { const b = e.target.closest("button"); if (b) shSet(SH.v + Number(b.dataset.d), false); };
+$("sh-q").onclick = e => { const b = e.target.closest("button"); if (b) shSet(Number(b.dataset.v), true); };
+function closeSheet(){ if (!SH) return; const s = SH; SH = null; $("sheet").classList.remove("on"); s.done(s.v); }
+$("sh-ok").onclick = closeSheet; $("sh-bg").onclick = closeSheet;
 
-/* ============ 設計画面 ============ */
-let saveT = null;
+/* ============ TRAIN ============ */
+const CONF = [["sets","SETS","",1,1,30],["work","WORK","s",5,10,180],["rest","REST","s",5,5,180],["change","SWITCH","s",10,10,300]];
 function renderPlan(){
   const d = new Date();
-  $("today").textContent = (d.getMonth()+1) + "." + d.getDate() + " " + "日月火水木金土"[d.getDay()];
+  $("today").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " · " + MON[d.getMonth()] + " " + d.getDate();
+  $("conf").innerHTML = CONF.map(([k,l,u,st]) => `<div><div class="l">${l}</div><div class="v num">${plan[k]}<small>${u}</small></div>
+    <div class="b"><button data-c="${k}" data-d="${-st}">−</button><button data-c="${k}" data-d="${st}">+</button></div></div>`).join("");
+  renderWeights();
+  const tile = e => { const k = plan.sel.indexOf(e.id);
+    return `<button class="ex${k>=0?" on":""}" data-id="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`; };
+  $("grid").innerHTML = PARTS.map(([k,l]) => `<div class="gh">${l}</div><div class="grid">${EX.filter(e => e.p === k && !e.o).map(tile).join("")}</div>`).join("")
+    + `<div class="gh">Other</div><div class="grid">${EX.filter(e => e.o).map(tile).join("")}</div>`;
   const lt = tests[tests.length-1], since = lt ? daysBetween(lt.date, ymd(d)) : null;
   $("mcard").className = "mcard" + (!lt || since >= 28 ? " due" : "");
-  $("mcard").innerHTML = `<div><b>測定 ― 体の強さを測る</b><small>${!lt ? "まだ測っていません。最初に一度、基準をつくる（約15分）"
-    : since >= 28 ? "前回 " + md(lt.date) + " から " + since + " 日。測り直す時期です"
-    : "前回 " + md(lt.date) + " ・ 次は " + (28 - since) + " 日後"}</small></div><span class="go">›</span>`;
-  $("chips").innerHTML = PARTS.map(([k,l]) => {
-    const n = plan.sel.filter(id => byId(id).p === k).length;
-    return `<button class="${k===part?"on":""}" data-p="${k}">${l}${n?`<em>${n}</em>`:""}</button>`;
-  }).join("");
-  $("grid").innerHTML = EX.filter(e => e.p === part).map(e => {
-    const k = plan.sel.indexOf(e.id);
-    return `<button class="ex${k>=0?" on":""}" data-id="${e.id}">${k>=0?`<b>${k+1}</b>`:""}<svg viewBox="0 0 24 24">${e.i}</svg><span>${e.n}</span></button>`;
-  }).join("");
-  $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
-    const prev = lastLogWeight(id), e1 = e1rmOf(id);
-    const sub = [prev == null ? null : "前回 " + wt(prev), e1 ? "目安 " + wt(suggest(id, e1)) : null].filter(Boolean).join(" ・ ") || "はじめて";
-    return `<div class="wrow"><div class="wh"><div class="nm">${k+1}. ${byId(id).n}<small>${sub}</small></div>
-      <div class="wv num" id="wv-${id}">${wtH(W(id))}</div></div>${wheel(id, W(id), stepOf(id), maxOf(id))}</div>`;
-  }).join("") : `<div class="empty">上から種目を選ぶ</div>`;
-  bindWheels($("weights"), (id, v) => {
-    lastW[id] = v; $("wv-" + id).innerHTML = wtH(v);
-    clearTimeout(saveT); saveT = setTimeout(savePlan, 300);
-  });
-  const C = [["sets","セット数","回",1,1,30],["work","トレーニング","秒",5,10,180],["rest","休み","秒",5,5,180],["change","種目の切り替え","秒",10,10,300]];
-  $("conf").innerHTML = C.map(([k,l,u,st]) => `<div class="row"><div class="nm">${l}</div>
-    <div class="step"><button data-c="${k}" data-d="${-st}">−</button><span class="v num">${plan[k]}<small>${u}</small></span><button data-c="${k}" data-d="${st}">+</button></div></div>`).join("");
-  $("conf").dataset.lim = JSON.stringify(Object.fromEntries(C.map(c => [c[0],[c[4],c[5]]])));
+  $("mcard").innerHTML = `<div><b>Measure your strength</b><small>${!lt ? "Not measured yet. Set your baseline once (about 15 min)."
+    : since >= 28 ? "Last test " + md(lt.date) + ", " + since + " days ago. Time to retest."
+    : "Last test " + md(lt.date) + " · next in " + pl(28 - since, "day")}</small></div><span class="go">›</span>`;
   $("total").textContent = plan.sel.length ? mmss(totalSec()) : "";
   $("start").disabled = !plan.sel.length;
+}
+function renderWeights(){
+  $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
+    const prev = lastLogWeight(id);
+    return `<div class="row"><div class="nm">${k+1}. ${byId(id).n}<small>${prev == null ? "First time" : "Last " + wt(prev)}</small></div>
+      <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
+      <button class="wv num" data-edit="${id}">${wtH(W(id))}</button>
+      <button class="pm" data-w="${id}" data-d="${stepOf(id)}">+</button></div></div>`;
+  }).join("") : `<div class="empty">Pick exercises below.</div>`;
 }
 function totalSec(){
   const n = plan.sel.length, s = plan.sets;
   return plan.prep + n*s*plan.work + n*(s-1)*plan.rest + (n-1)*plan.change;
 }
-function lastLogWeight(id){
-  for (let i = logs.length-1; i >= 0; i--){ const it = logs[i].items.find(x => x.id === id); if (it) return it.weight; }
-  return null;
-}
-$("chips").onclick = e => { const b = e.target.closest("button"); if (b){ part = b.dataset.p; renderPlan(); } };
+const suggest = (id, e) => Math.max(stepOf(id), Math.round(e*0.5/stepOf(id)) * stepOf(id));
+$("weights").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.w){
+    const id = b.dataset.w; lastW[id] = Math.max(0, Math.min(maxOf(id), W(id) + Number(b.dataset.d)));
+    savePlan(); renderWeights();
+  } else if (b.dataset.edit){
+    const id = b.dataset.edit, prev = lastLogWeight(id), e1 = e1rmOf(id), quick = [];
+    if (prev != null) quick.push({l:"LAST", v:prev});
+    if (e1) quick.push({l:"50% 1RM", v:suggest(id, e1)});
+    if (byId(id).q === "BW") quick.push({l:"NONE", v:0});
+    openSheet({name:byId(id).n, sub:"per set", v:W(id), step:stepOf(id), max:maxOf(id), quick,
+      done:v => { lastW[id] = v; savePlan(); renderWeights(); }});
+  }
+};
 $("grid").onclick = e => {
   const b = e.target.closest(".ex"); if (!b) return;
-  const id = b.dataset.id, k = plan.sel.indexOf(id);
+  const id = b.dataset.id, k = plan.sel.indexOf(id), before = b.getBoundingClientRect().top;
   if (k >= 0) plan.sel.splice(k,1); else plan.sel.push(id);
   savePlan(); renderPlan();
+  // the weight list above just grew or shrank: keep the tapped tile under the finger
+  const nb = $("grid").querySelector(`[data-id="${id}"]`);
+  $("plan").scrollTop += nb.getBoundingClientRect().top - before;
 };
 $("conf").onclick = e => {
   const b = e.target.closest("button[data-c]"); if (!b) return;
-  const lim = JSON.parse($("conf").dataset.lim)[b.dataset.c];
-  plan[b.dataset.c] = Math.max(lim[0], Math.min(lim[1], plan[b.dataset.c] + Number(b.dataset.d)));
+  const c = CONF.find(x => x[0] === b.dataset.c);
+  plan[c[0]] = Math.max(c[4], Math.min(c[5], plan[c[0]] + Number(b.dataset.d)));
   savePlan(); renderPlan();
 };
 
-/* ============ 測定 ============
-   推定1RM = 重さ ×（1 + 回数/30）（Epleyの式。10回以下で精度が保たれる）
-   インターバルの重さの目安は推定1RMの50%。40秒×10セットを20秒休みで回せる強度として置いた。 */
+/* ============ strength test ============
+   estimated 1RM = weight × (1 + reps/30)  (Epley; reliable up to about 10 reps) */
 const epley = (w, r) => r > 0 && w > 0 ? w * (1 + r/30) : 0;
 function e1rmOf(id){
   for (let i = tests.length-1; i >= 0; i--){ const l = tests[i].lifts.find(x => x.id === id); if (l) return l.e; }
   return 0;
 }
-const suggest = (id, e) => Math.max(stepOf(id), Math.round(e*0.5/stepOf(id)) * stepOf(id));
 let M = {};
 function openMeasure(){
   M = {};
@@ -380,70 +538,54 @@ function openMeasure(){
     for (let i = tests.length-1; i >= 0; i--){ const l = tests[i].lifts.find(x => x.id === id); if (l){ w = l.w; break; } }
     M[id] = {w, reps:0};
   });
-  $("m-list").innerHTML = BASE.map(id => `<div class="mrow"><div class="wh"><div class="nm">${byId(id).n}<small>${e1rmOf(id) ? "前回の推定1RM " + Math.round(e1rmOf(id)) + " kg" : "はじめて"}</small></div>
-      <div class="wv num" id="mv-${id}">${wtH(M[id].w)}</div></div>${wheel(id, M[id].w, 2.5, 300)}
-      <div class="reps"><span class="est">推定1RM<b class="num" id="me-${id}">—</b></span>
-      <div class="step"><button data-m="${id}" data-d="-1">−</button><span class="v num" id="mr-${id}">0<small>回</small></span><button data-m="${id}" data-d="1">+</button></div></div></div>`).join("");
+  $("m-list").innerHTML = BASE.map(id => `<div class="mrow"><div class="top2"><div class="nm">${byId(id).n}<small>${e1rmOf(id) ? "Last est. 1RM " + Math.round(e1rmOf(id)) + " kg" : "First time"}</small></div>
+      <span class="est">EST. 1RM<b class="num" id="me-${id}">—</b></span></div>
+      <div class="in"><button class="wv num" data-edit="${id}" id="mv-${id}">${wtH(M[id].w)}</button>
+      <div class="step"><button class="pm" data-m="${id}" data-d="-1">−</button><span class="v num" id="mr-${id}">0<small>reps</small></span><button class="pm" data-m="${id}" data-d="1">+</button></div></div></div>`).join("");
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === "measure"));
-  bindWheels($("m-list"), (id, v) => { M[id].w = v; $("mv-" + id).innerHTML = wtH(v); mEst(id); });
   $("measure").scrollTop = 0;
 }
 function mEst(id){
   const e = epley(M[id].w, M[id].reps);
   $("me-" + id).textContent = e ? Math.round(e) + " kg" : "—";
-  $("mr-" + id).innerHTML = M[id].reps + "<small>回</small>";
+  $("mr-" + id).innerHTML = M[id].reps + "<small>reps</small>";
+  $("mv-" + id).innerHTML = wtH(M[id].w);
 }
 $("m-list").onclick = e => {
-  const b = e.target.closest("button[data-m]"); if (!b) return;
-  const m = M[b.dataset.m]; m.reps = Math.max(0, Math.min(12, m.reps + Number(b.dataset.d))); mEst(b.dataset.m);
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.m){ const m = M[b.dataset.m]; m.reps = Math.max(0, Math.min(12, m.reps + Number(b.dataset.d))); mEst(b.dataset.m); }
+  else if (b.dataset.edit){ const id = b.dataset.edit;
+    openSheet({name:byId(id).n, sub:"test set", v:M[id].w, step:2.5, max:300, quick:[], done:v => { M[id].w = v; mEst(id); }}); }
 };
 $("mcard").onclick = openMeasure;
 $("m-x").onclick = () => show("plan");
 $("m-save").onclick = () => {
   const lifts = BASE.filter(id => epley(M[id].w, M[id].reps)).map(id => ({id, w:M[id].w, reps:M[id].reps, e:Math.round(epley(M[id].w, M[id].reps)*10)/10}));
-  if (!lifts.length) { alert("1種目以上、重さと回数を入れてください。"); return; }
+  if (!lifts.length) { alert("Enter weight and reps for at least one lift."); return; }
   tests.push({id:Date.now(), date:ymd(new Date()), lifts}); store.set("tests", tests);
-  lifts.forEach(l => { lastW[l.id] = suggest(l.id, l.e); }); savePlan();
   show("log");
 };
 
-/* ============ 音 ============
-   画面を消しても鳴り続けるよう、合図を1本の音声ファイルに焼いて <audio> で再生する。
-   時計は audio.currentTime そのもの。
-   音色は昔の机の置き時計：チック、チック、チック、チック、ピーン。 */
-const SR = 32000;
+/* ============ sound ============
+   The cues are rendered into one audio file and played through <audio>, so they keep sounding
+   with the screen off. The clock is audio.currentTime itself.
+   Four plain ticks, then one clear bell. Nothing layered. */
+const SR = 32000, TAU = 2*Math.PI;
 function add(buf, t0, dur, fn){
   const s = Math.round(t0*SR), n = Math.round(dur*SR);
   for (let i = 0; i < n; i++){ const k = s + i; if (k >= 0 && k < buf.length) buf[k] += fn(i/SR); }
 }
-// 秒針：金属の爪が歯車を叩く硬い一打 ＋ 真鍮の小さな筐体がわずかに鳴る余韻
-function tickS(buf, t0, vol, tune){
-  const k = tune || 1, TAU = 2*Math.PI;
-  const strike = (at, v) => add(buf, at, 0.07, t =>
-    v * Math.min(1, t/0.0003) * (
-      (Math.random()*2 - 1) * Math.exp(-t*1500) * 0.45
-      + Math.sin(TAU*4300*k*t) * Math.exp(-t*420)
-      + 0.55*Math.sin(TAU*6250*k*t) * Math.exp(-t*600)
-      + 0.5*Math.sin(TAU*2700*k*t) * Math.exp(-t*250)
-      + 0.14*Math.sin(TAU*1180*k*t) * Math.exp(-t*85)));
-  strike(t0 - 0.013, vol*0.28); strike(t0, vol);
+// tick: a single short, dry tap. One tone, fast decay, no noise.
+const tickS = (b, t0) => add(b, t0, 0.06, t => 0.85 * Math.min(1, t/0.0008) * Math.sin(TAU*1050*t) * Math.exp(-t*130));
+// bell: one pure note that rings out, with a faint octave for brightness.
+function ping(b, t0, f, vol, dur){
+  add(b, t0, dur, t => vol * Math.min(1, t/0.003) * Math.min(1, (dur - t)/0.15)
+    * (Math.sin(TAU*f*t) * Math.exp(-t*2.0) + 0.18*Math.sin(TAU*2*f*t) * Math.exp(-t*5)));
 }
-// ベル：叩いた瞬間だけ倍音が立ち、すぐに澄んだ一音だけが長く残る。わずかなうなりで揺らぐ
-function ping(buf, t0, f, vol, dur){
-  const TAU = 2*Math.PI;
-  add(buf, t0, dur, t => {
-    const v = Math.sin(TAU*f*t) * Math.exp(-t*1.7)
-            + 0.45*Math.sin(TAU*(f+1.3)*t) * Math.exp(-t*1.9)
-            + 0.32*Math.sin(TAU*f*2.756*t) * Math.exp(-t*15)
-            + 0.16*Math.sin(TAU*f*5.404*t) * Math.exp(-t*42)
-            + (Math.random()*2 - 1) * Math.exp(-t*1200) * 0.12;
-    return vol * Math.min(1, t/0.0015) * Math.min(1, (dur - t)/0.12) * v;
-  });
-}
-const go   = (b,t) => ping(b, t, 2093.0, 0.4, 2.2);     // 始まり：高く
-const stop = (b,t) => ping(b, t, 1568.0, 0.42, 2.2);    // 終わり：一段低く
-const fin  = (b,t) => { ping(b, t, 1568.0, 0.3, 2.2); ping(b, t+0.3, 2093.0, 0.28, 2.2); ping(b, t+0.6, 2637.0, 0.26, 2.3); };
-function pips(b, end, from){ for (let k = 4; k >= 1; k--) if (end - k >= from) tickS(b, end - k, 0.62, k % 2 ? 0.97 : 1); }
+const go   = (b,t) => ping(b, t, 1760.0, 0.62, 2.0);     // start: higher
+const stop = (b,t) => ping(b, t, 1318.5, 0.62, 2.0);     // stop: a fourth lower
+const fin  = (b,t) => { ping(b, t, 1318.5, 0.4, 2.0); ping(b, t+0.32, 1760.0, 0.38, 2.0); ping(b, t+0.64, 2637.0, 0.34, 2.2); };
+function pips(b, end, from){ for (let k = 4; k >= 1; k--) if (end - k >= from) tickS(b, end - k); }
 function wav(buf){
   const n = buf.length, v = new DataView(new ArrayBuffer(44 + n*2));
   const str = (o,s) => { for (let i = 0; i < s.length; i++) v.setUint8(o+i, s.charCodeAt(i)); };
@@ -469,7 +611,7 @@ const au = $("au");
 if (navigator.audioSession) { try { navigator.audioSession.type = "playback"; } catch(e){} }
 $("soundtest").onclick = () => { if (R) return; au.src = clip("test",0,0); au.currentTime = 0; au.play().catch(()=>{}); };
 
-/* ============ タイマー ============ */
+/* ============ timer ============ */
 let R = null, tick = null, wake = null;
 function buildSegs(){
   const segs = [{kind:"prep", work:0, rest:plan.prep, ex:0, set:0}];
@@ -489,7 +631,7 @@ document.addEventListener("visibilitychange", () => { if (R && document.visibili
 function startRun(){
   savePlan();
   const {segs, total} = buildSegs();
-  R = {segs, total, i:0, done:{}, t0:Date.now(), paused:false,
+  R = {segs, total, i:0, done:{}, tips:{}, key:"", t0:Date.now(), paused:false,
        items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id)}))};
   $("timer").classList.add("on");
   lock(); load(); setMedia();
@@ -535,22 +677,31 @@ function draw(){
   else { R.done[R.i] = true; phase = g.kind === "last" ? "end" : "rest"; remain = g.work + g.rest - t; }
   T.classList.toggle("work", phase === "work");
   const it = R.items[g.ex], nextSeg = R.segs[R.i+1];
-  const leftInEx = plan.sets - g.set - 1;
   $("t-phase").textContent = {ready:"READY", work:"WORK", rest:"REST", end:"FINISH"}[phase];
-  $("t-left").textContent = "残り " + mmss(R.total - Math.min(R.total, g.at + Math.min(t, g.work + g.rest)));
+  $("t-left").textContent = mmss(R.total - Math.min(R.total, g.at + Math.min(t, g.work + g.rest))) + " left";
   $("t-bar").style.width = Math.min(100, (g.at + t)/R.total*100) + "%";
   $("t-digits").textContent = phase === "end" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
-  if (phase === "rest" || phase === "ready"){
-    const nx = phase === "ready" ? R.items[0] : R.items[nextSeg.ex];
-    const change = phase === "rest" && nextSeg.ex !== g.ex;
-    $("t-ex").textContent = ""; $("t-wt").textContent = "";
-    $("t-rest").innerHTML = (change || phase === "ready")
-      ? `<div class="l">${phase === "ready" ? "最初の種目" : "次の種目"}</div><div class="n" style="font-size:30px">${nx.name}</div><div class="t-next">${wt(nx.weight)} ・ ${plan.sets} セット</div>`
-      : `<div class="l">残りセット</div><div class="n num">${leftInEx}</div><div class="t-next">${it.name} ・ ${wt(it.weight)}</div>`;
-  } else {
-    $("t-ex").textContent = it.name;
-    $("t-wt").textContent = wt(it.weight) + " ・ " + (g.set+1) + " / " + plan.sets + " セット";
-    $("t-rest").innerHTML = "";
+  // the text block is rebuilt only when the phase changes, so a rest tip stays put while you read it
+  const key = R.i + phase;
+  if (key !== R.key){
+    R.key = key;
+    let h;
+    if (phase === "work" || phase === "end"){
+      h = `<div class="t-ex">${it.name}</div><div class="t-wt">${wt(it.weight)} · set ${g.set+1} / ${plan.sets}</div>
+           <div class="t-cue">${CUE[it.id][0]}</div>`;
+    } else if (phase === "ready" || nextSeg.ex !== g.ex){
+      const nx = phase === "ready" ? R.items[0] : R.items[nextSeg.ex];
+      h = `<div class="t-rest"><div class="l">${phase === "ready" ? "FIRST UP" : "NEXT UP"}</div><div class="nx">${nx.name}</div>
+           <div class="sub">${wt(nx.weight)} · ${pl(plan.sets, "set")}</div>
+           <div class="t-tip"><span class="l">FOCUS</span>${CUE[nx.id][0]}</div></div>`;
+    } else {
+      const left = plan.sets - g.set - 1;
+      R.tips[R.i] = R.tips[R.i] || nextTip(it.id);
+      h = `<div class="t-rest"><div class="l">${left === 1 ? "SET LEFT" : "SETS LEFT"}</div><div class="n num">${left}</div>
+           <div class="sub">${it.name} · ${wt(it.weight)}</div>
+           <div class="t-tip">${R.tips[R.i]}</div></div>`;
+    }
+    $("t-info").innerHTML = h;
   }
   let dots = "";
   for (let s = 0; s < plan.sets; s++){
@@ -564,7 +715,7 @@ function draw(){
 $("t-pp").onclick = () => toggle();
 $("t-next").onclick = advance;
 $("t-prev").onclick = () => { if (!R) return; if (au.currentTime < 2 && R.i > 0) R.i--; load(); draw(); };
-$("t-end").onclick = () => { if (confirm("ここで終わりますか？ 終えたセットは記録します。")) finish(); };
+$("t-end").onclick = () => { if (confirm("End here? Finished sets will be saved.")) finish(); };
 
 function finish(){
   if (!R) return;
@@ -579,24 +730,23 @@ function finish(){
   $("timer").classList.remove("on", "work");
   if (!items.length) return;
   logs.push(rec); store.set("log", logs);
-  $("d-cap").textContent = rec.date.replace(/-/g, ".") + " ・ " + mmss(rec.sec);
-  $("d-sub").textContent = items.reduce((a,x) => a + x.sets, 0) + " セット";
+  $("d-cap").textContent = md(rec.date) + " · " + mmss(rec.sec);
+  $("d-sub").textContent = pl(items.reduce((a,x) => a + x.sets, 0), "set");
   $("d-list").innerHTML = items.map(x => `<li><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></li>`).join("");
   $("done").classList.add("on");
 }
 $("start").onclick = startRun;
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
 
-/* ============ コンディション ============
-   考え方（Banisterのフィットネス‐疲労モデルと、そこから派生した急性：慢性負荷比）
-   ・1回の負荷   = Σ セット数 ×（秒/40）×（重さ ÷ その種目の基準の重さ）
-                   基準の重さ = 測定があれば推定1RMの50%、なければ最初に記録した重さ
-   ・急性負荷 A  = 直近およそ7日の負荷（指数移動平均、時定数7日）＝ いま体に入っている刺激
-   ・慢性負荷 C  = 直近およそ28日の負荷（時定数28日）＝ 体が慣れている量。維持に必要な線
-   ・スコア      =（A ÷ C − 1）× 100。 0が維持、プラスは積み増し、マイナスは刺激不足
-   ・−25 は 3〜4日空けた水準（各部位を週2回という頻度の目安を割り始める）
-     −50 は 約1週間空けた水準
-   ・最初の1回は「これを週3回やるのが普段」とみなして0から始める */
+/* ============ condition ============
+   Built on Banister's fitness–fatigue model and the acute:chronic workload ratio derived from it.
+   · session load = Σ sets × (seconds/40) × (weight ÷ your reference weight for that lift)
+                    reference = 50% of estimated 1RM if tested, otherwise the first weight you logged
+   · acute A      = load of roughly the last 7 days (exponential average, 7-day time constant)
+   · chronic C    = load of roughly the last 28 days (28-day time constant): what your body is used to
+   · score        = (A ÷ C − 1) × 100.  0 = maintaining, plus = building, minus = under-stimulated
+   · −25 is about 3–4 days off (the twice-a-week-per-muscle guideline starts to slip); −50 is about a week off
+   · the first session is treated as "this, three times a week, is normal", so the line starts at 0 */
 const WARN = -25, BAD = -50, HOT = 50;
 function refW(id){
   const e = e1rmOf(id); if (e) return e*0.5;
@@ -626,24 +776,24 @@ function condition(){
 function renderCond(){
   const c = condition();
   if (!c){
-    $("cond").innerHTML = `<div class="score"><b class="num">0</b><span style="color:var(--mid)">まだ記録なし</span></div>
-      <div class="warn" style="color:var(--mid)">最初の1回を終えると、ここに線が立ちます。0が「維持」。上が積み増し、下が刺激不足です。</div>`;
+    $("cond").innerHTML = `<div class="score"><b class="num">0</b><span style="color:var(--mid)">No sessions yet</span></div>
+      <div class="warn" style="color:var(--mid)">Finish one session and the line starts here. 0 is maintaining. Above is building, below is slipping.</div>`;
     return;
   }
   const now = c.hist[c.hist.length-1].s, r = Math.round(now);
-  const word = now >= HOT ? "詰めすぎ" : now > 5 ? "積み上げている" : now >= WARN ? "維持している" : now >= BAD ? "そろそろ行く" : "落ちている";
+  const word = now >= HOT ? "Overreaching" : now > 5 ? "Building" : now >= WARN ? "Maintaining" : now >= BAD ? "Time to go" : "Slipping";
   const lastDay = [...c.hist].reverse().find(h => h.L > 0), gap = daysBetween(lastDay.date, ymd(new Date()));
   let msg;
   if (now < WARN){
     let n = 0; for (let i = c.hist.length-1; i >= 0 && c.hist[i].s < WARN; i--) n++;
-    msg = `ラインを割って ${n} 日目。最後のトレーニングから ${gap} 日。${now < BAD ? "今日行く。" : "今日か明日に行く。"}`;
+    msg = `Below the line for ${pl(n, "day")}. Last session ${pl(gap, "day")} ago. ${now < BAD ? "Go today." : "Go today or tomorrow."}`;
   } else if (now >= HOT){
-    msg = "普段より大きく詰めています。1日空けて回復させる。";
+    msg = "Well above your normal load. Take a day to recover.";
   } else {
     const k = c.fut.findIndex(s => s < WARN);
-    msg = k < 0 ? "このまま休んでも10日はラインの上です。" : k === 0 ? "明日にはラインを割ります。今日か明日に行く。" : `このまま休むと あと ${k+1} 日でラインを割ります。`;
+    msg = k < 0 ? "You stay above the line for 10 days even if you rest." : k === 0 ? "You cross the line tomorrow. Go today or tomorrow." : `If you rest, you cross the line in ${pl(k+1, "day")}.`;
   }
-  // 折れ線：直近28日 ＋ 何もしなかった場合の先7日（点線）
+  // last 28 days, plus the next 7 if you do nothing (dotted)
   const past = c.hist.slice(-28), fut = c.fut.slice(0, 7), n = 34;
   const Wd = 335, H = 150, x = i => (i/n*Wd).toFixed(1), y = s => (56 - Math.max(-80, Math.min(46, s))*1.14).toFixed(1);
   const off = 28 - past.length;
@@ -655,16 +805,16 @@ function renderCond(){
       <rect x="0" y="${y(WARN)}" width="${Wd}" height="${(H - y(WARN)).toFixed(1)}" fill="#fff" opacity=".06"/>
       <line x1="0" x2="${Wd}" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-width="1"/>
       <line x1="0" x2="${Wd}" y1="${y(WARN)}" y2="${y(WARN)}" stroke="#777" stroke-width="1" stroke-dasharray="3 4"/>
-      <text x="0" y="${y(0) - 5}" font-size="9" fill="#8a8a8a">0 維持</text>
-      <text x="0" y="${Number(y(WARN)) + 12}" font-size="9" fill="#8a8a8a">${WARN} ここを割る前に行く</text>
-      <text x="${Wd}" y="10" font-size="9" fill="#8a8a8a" text-anchor="end">＋ 積み増し</text>
-      <text x="${Wd}" y="${H - 3}" font-size="9" fill="#8a8a8a" text-anchor="end">− 刺激不足</text>
+      <text x="0" y="${y(0) - 5}" font-size="9" fill="#8a8a8a">0 maintain</text>
+      <text x="0" y="${Number(y(WARN)) + 12}" font-size="9" fill="#8a8a8a">${WARN} go before you cross this</text>
+      <text x="${Wd}" y="10" font-size="9" fill="#8a8a8a" text-anchor="end">+ building</text>
+      <text x="${Wd}" y="${H - 3}" font-size="9" fill="#8a8a8a" text-anchor="end">− slipping</text>
       <polyline points="${fp}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
       ${past.length > 1 ? `<polyline points="${pp}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
       <circle cx="${x(27)}" cy="${y(now)}" r="4.5" fill="#fff"/>
     </svg>
-    <div class="note">白い線が直近${past.length}日、点線は今日から何もしなかった場合。<br>
-      直近7日の負荷を、体が慣れている28日の負荷と比べた値です。筋力は2〜3週間は大きく落ちませんが、各部位を週2回という目安を割り始める3〜4日目に線を引いています。</div>`;
+    <div class="note">White: the last ${pl(past.length, "day")}. Dotted: what happens if you do nothing from today.<br>
+      Your last 7 days of load compared with the 28 days your body is used to. Strength barely drops for 2–3 weeks; the line sits at 3–4 days off, where training each muscle twice a week starts to slip.</div>`;
 }
 function renderParts(){
   const from = new Date(); from.setDate(from.getDate() - 6); const f = ymd(from);
@@ -672,11 +822,11 @@ function renderParts(){
   const MAX = 20;
   $("parts").innerHTML = PARTS.map(([k,l]) => { const n = sets[k] || 0;
     return `<div class="pbar"><span>${l}</span><div class="tr"><i style="width:${Math.min(100, n/MAX*100)}%"></i><u style="left:20%"></u><u style="left:50%"></u></div><span class="n num">${n}</span></div>`;
-  }).join("") + `<div class="legend"><span style="left:20%">4 維持</span><span style="left:50%">10 伸ばす</span></div>
-    <div class="note">週10セット以上で筋肉は増えやすく、およそ3分の1の量でも維持できるという研究に沿った目印です。40秒のインターバル1本を1セットと数えています。</div>`;
+  }).join("") + `<div class="legend"><span style="left:20%">4 maintain</span><span style="left:50%">10 grow</span></div>
+    <div class="note">Muscle grows best at 10+ sets a week, and about a third of that is enough to hold it. One 40-second interval counts as one set.</div>`;
 }
 function renderStrength(){
-  if (!tests.length){ $("strength").innerHTML = `<div class="empty">まだ測っていません。TRAIN の「測定」から。</div>`; return; }
+  if (!tests.length){ $("strength").innerHTML = `<div class="empty">Not measured yet. Run the strength test from TRAIN.</div>`; return; }
   const totals = tests.map((t, i) => BASE.reduce((a,id) => {
     for (let k = i; k >= 0; k--){ const l = tests[k].lifts.find(x => x.id === id); if (l) return a + l.e; } return a; }, 0));
   const cur = totals[totals.length-1], prev = totals.length > 1 ? totals[totals.length-2] : null, d = prev == null ? null : Math.round(cur - prev);
@@ -688,27 +838,28 @@ function renderStrength(){
     chart = `<svg class="chart" viewBox="0 0 335 70"><polyline points="${pts.join(" ")}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3" fill="#fff"/>`).join("")}</svg>`;
   }
-  $("strength").innerHTML = `<div class="score"><b class="num" style="font-size:52px">${Math.round(cur)}</b><span>kg ${d == null ? "" : d > 0 ? "▲ +" + d : d < 0 ? "▼ −" + Math.abs(d) : "— ±0"}</span></div>
-    <div class="warn" style="color:var(--mid)">5種目の推定1RMの合計 ・ ${md(lt.date)} 測定 ・ ${since >= 28 ? "測り直す時期です" : "次は " + (28 - since) + " 日後"}</div>${chart}` +
+  const dl = v => v == null ? "first test" : v > 0 ? "▲ +" + v : v < 0 ? "▼ −" + Math.abs(v) : "— ±0";
+  $("strength").innerHTML = `<div class="score"><b class="num" style="font-size:52px">${Math.round(cur)}</b><span>kg ${d == null ? "" : dl(d)}</span></div>
+    <div class="warn" style="color:var(--mid)">Sum of estimated 1RMs · tested ${md(lt.date)} · ${since >= 28 ? "time to retest" : "next in " + pl(28 - since, "day")}</div>${chart}` +
     BASE.map(id => { const hist = tests.map(t => t.lifts.find(x => x.id === id)).filter(Boolean); if (!hist.length) return "";
       const c = hist[hist.length-1], dd = hist.length > 1 ? Math.round((c.e - hist[hist.length-2].e)*10)/10 : null;
-      return `<div class="row"><div class="nm">${byId(id).n}<small>${wt(c.w)} × ${c.reps} 回</small></div>
-        <div class="r num">${Math.round(c.e)} kg<small>${dd == null ? "初回" : dd > 0 ? "▲ +" + dd : dd < 0 ? "▼ −" + Math.abs(dd) : "— ±0"}</small></div></div>`; }).join("");
+      return `<div class="row"><div class="nm">${byId(id).n}<small>${wt(c.w)} × ${c.reps}</small></div>
+        <div class="r num">${Math.round(c.e)} kg<small>${dl(dd)}</small></div></div>`; }).join("");
 }
 function renderRecent(){
   const rs = logs.slice(-6).reverse();
-  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} ・ ${r.items.reduce((a,x) => a + x.sets, 0)} セット
-      <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">消す</button></div>`).join("")
-    : `<div class="empty">まだありません</div>`;
+  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
+      <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
+    : `<div class="empty">Nothing yet.</div>`;
 }
 function renderLog(){ renderCond(); renderParts(); renderStrength(); renderRecent(); }
 $("recent").onclick = e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
-  if (!confirm("この記録を消しますか？ 元に戻せません。")) return;
+  if (!confirm("Delete this session? This cannot be undone.")) return;
   logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog();
 };
 
-/* ============ 画面切替 ============ */
+/* ============ navigation ============ */
 function show(s){
   document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === s));
   document.querySelectorAll("nav.tabs button").forEach(x => x.classList.toggle("on", x.dataset.s === s));
