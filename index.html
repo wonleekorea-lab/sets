@@ -881,8 +881,8 @@ function renderPlan(){
   else if (st.top == null) $("lvl").innerHTML = `<div><b>Strength ${Math.round(st.total)} kg</b><small>Add bodyweight</small></div><span class="go">›</span>`;
   else {
     const nx = nextStage(st.top), pv = prevStageT(st.top);
-    $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>TOP ${pct(st.top)}%</b>
-      <small>${nx ? "Next TOP " + nx[0] + "%" : "Top of the ladder"}${gt != null && gt < st.top - .5 ? " · Goal " + md(profile.goal.to) + " TOP " + pct(gt) + "%" : ""}</small>
+    $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>${posL(st.top)}</b>
+      <small>${nx ? "次は " + nx[1] : "番付の頂点"}${gt != null && rankOf(gt) !== rankOf(st.top) ? " · " + md(profile.goal.to) + " までに " + rankOf(gt)[1] : ""}</small>
       ${nx ? `<div class="xp"><i style="width:${Math.round((pv - st.top)/(pv - nx[0])*100)}%"></i></div>` : ""}</div><span class="go">›</span>`;
   }
   const dn = roundDone();
@@ -1064,20 +1064,28 @@ function ratioAt(id, top){
   for (let i = 0; i < 4; i++) if (top > ANCH[i+1]) return s[i] + (s[i+1] - s[i])*(ANCH[i] - top)/(ANCH[i] - ANCH[i+1]);
   return s[4]*(1 + .2*(5 - top)/4);
 }
-// the ladder: [top %, what it means, the lift that shows it]
+/* The ladder is the sumo banzuke: ten ranks on that one scale, each split into ten "枚目" (10 → 1, then promotion).
+   [reached at top %, rank, what it means, the lift that shows it] */
 const STAGES = [
-  [95,"スタート地点",null],
-  [80,"初心者を抜ける","squat"],
-  [65,"ベンチプレスで自分の体重","bench"],
-  [50,"鍛えている人の真ん中。デッドリフトは体重の2倍","deadlift"],
-  [35,"ジムで強い側に入る","squat"],
-  [20,"何年も続けた人の強さ","bench"],
-  [10,"ジムで指折り","deadlift"],
-  [5,"競技者の水準","deadlift"]
+  [100,"序ノ口","土俵に上がった",null],
+  [80,"序二段","初心者を抜ける","squat"],
+  [70,"三段目","型が身についた","bench"],
+  [60,"幕下","ベンチプレスで自分の体重を超える","bench"],
+  [50,"十両","ここから関取。鍛えている人の真ん中","deadlift"],
+  [35,"前頭","幕内。ジムで強い側","squat"],
+  [25,"小結","三役。誰が見ても強い","bench"],
+  [18,"関脇","何年も続けた人の強さ","squat"],
+  [10,"大関","ジムで指折り","deadlift"],
+  [5,"横綱","競技者の水準","deadlift"]
 ];
-const stageJp = st => isF() && st[0] === 65 ? "基礎ができあがる" : isF() && st[0] === 50 ? "鍛えている人の真ん中" : st[1];
+const stageJp = st => isF() && st[0] === 60 ? "押す力の基礎ができた" : st[2];
 const nextStage = top => STAGES.find(st => st[0] < top - 1e-9) || null;
-const prevStageT = top => { const r = STAGES.filter(st => st[0] >= top - 1e-9); return r.length ? r[r.length-1][0] : 100; };
+const rankOf = top => { const r = STAGES.filter(st => st[0] >= top - 1e-9); return r[r.length-1] || STAGES[0]; };
+const prevStageT = top => rankOf(top)[0];
+// 枚目 inside the rank: 10 at entry, 1 just before promotion
+function maiOf(top){ const r = rankOf(top), n = nextStage(top); if (!n) return 0;
+  return Math.max(1, Math.min(10, 10 - Math.floor((r[0] - top)/(r[0] - n[0])*10))); }
+const posL = top => rankOf(top)[1] + (maiOf(top) ? " " + maiOf(top) + "枚目" : "");
 const pct = t => Math.max(1, Math.round(t));
 /* Training moves the position, not only tests. A finished 40-second set is about 13 controlled reps;
    at failure that is 70% of 1RM (Epley). Sets stop short of failure, so W ÷ 0.70 is a floor. */
@@ -1133,7 +1141,7 @@ function diagnose(st){
   const up = avg(["bench","ohp","latpull"]), lo = avg(["squat","deadlift"]);
   const push = avg(["bench","ohp"]), pull = top("latpull");
   const best = st.rows.reduce((a,r) => r.top < a.top ? r : a), weak = st.rows.reduce((a,r) => r.top > a.top ? r : a), L = [];
-  L.push(`いちばん強いのは ${byId(best.id).n}（上位${pct(best.top)}%）。伸びしろがいちばん大きいのは ${byId(weak.id).n}（上位${pct(weak.top)}%）。`);
+  L.push(`いちばん強いのは ${byId(best.id).n}（${rankOf(best.top)[1]}）。伸びしろがいちばん大きいのは ${byId(weak.id).n}（${rankOf(weak.top)[1]}）。`);
   if (up != null && lo != null){
     if (lo > up + 8) L.push("下半身が上半身より遅れている。毎回、脚から始める。");
     else if (up > lo + 8) L.push("上半身が下半身より遅れている。押す・引くの重さを毎回1段ずつ。");
@@ -1147,21 +1155,20 @@ function diagnose(st){
 }
 function openResult(){
   const t = tests[tests.length-1], st = status(), bw = profile.bw, gl = profile.goal, gt = goalTop();
-  const who = isF() ? "of women who lift" : "of men who lift";
   let h = `<span class="cap">${md(t.date)}${bw ? " · bodyweight " + kg(bw) + " kg" : ""}</span>
-    <section style="margin-top:12px">${st.top != null ? `<div class="lv">TOP ${pct(st.top)}%</div>` : ""}
-    <div class="warn" style="color:var(--mid)">${st.top != null ? who : "Total 1RM " + Math.round(st.total) + " kg · add bodyweight to see where you stand"}</div></section>`;
+    <section style="margin-top:12px">${st.top != null ? `<div class="lv">${rankOf(st.top)[1]}</div>` : ""}
+    <div class="warn" style="color:var(--mid)">${st.top != null ? (maiOf(st.top) ? maiOf(st.top) + "枚目 · 次は " + nextStage(st.top)[1] : "番付の頂点") : "Total 1RM " + Math.round(st.total) + " kg · add bodyweight to see where you stand"}</div></section>`;
   if (st.top != null){
     // the ladder, highest stage on top, with you and your goal placed on it
-    const rows = STAGES.map(sg => ({t:sg[0], h:`<div class="lad${st.top <= sg[0] + 1e-9 ? " ok" : ""}"><b class="num">TOP ${sg[0]}%</b><small>${stageJp(sg)}${sg[2] ? " · " + byId(sg[2]).n + " " + kg(roundTo(ratioAt(sg[2], sg[0])*bw, 2.5)) + " kg" : ""}</small></div>`}));
-    rows.push({t:st.top - .001, h:`<div class="lad you"><b class="num">YOU · TOP ${pct(st.top)}%</b></div>`});
-    if (gt != null && gt < st.top - .5) rows.push({t:gt - .002, h:`<div class="lad goal"><b class="num">GOAL · ${md(gl.to)} · TOP ${pct(gt)}%</b></div>`});
-    h += `<section><span class="cap">Ladder</span>${rows.sort((a,b) => a.t - b.t).map(r => r.h).join("")}</section>`;
+    const rows = STAGES.map(sg => ({t:sg[0], h:`<div class="lad${st.top <= sg[0] + 1e-9 ? " ok" : ""}"><b>${sg[1]}</b><small>${stageJp(sg)}${sg[3] ? " · " + byId(sg[3]).n + " " + kg(roundTo(ratioAt(sg[3], sg[0])*bw, 2.5)) + " kg" : ""}</small></div>`}));
+    rows.push({t:st.top - .001, h:`<div class="lad you"><b>YOU · ${posL(st.top)}</b></div>`});
+    if (gt != null && gt < st.top - .5) rows.push({t:gt - .002, h:`<div class="lad goal"><b>GOAL · ${md(gl.to)} · ${rankOf(gt)[1]}</b></div>`});
+    h += `<section><span class="cap">番付</span>${rows.sort((a,b) => a.t - b.t).map(r => r.h).join("")}</section>`;
   }
   h += `<section><span class="cap">The five lifts</span>` + st.rows.map(r => {
     const l = t.lifts.find(x => x.id === r.id);
     return `<div class="mrow"><div class="top2"><div class="nm">${byId(r.id).n}<small>${l ? wt(l.w) + " × " + l.reps : ""}</small></div>
-      <div class="r num">${Math.round(r.e)}${gl && gl.g[r.id] ? " → " + kg(gl.g[r.id]) : ""} kg<small>${r.top != null ? "TOP " + pct(r.top) + "%" : "est. 1RM"}</small></div></div>
+      <div class="r num">${Math.round(r.e)}${gl && gl.g[r.id] ? " → " + kg(gl.g[r.id]) : ""} kg<small>${r.top != null ? rankOf(r.top)[1] : "est. 1RM"}</small></div></div>
       ${r.top != null ? `<div class="xp"><i style="width:${Math.round(100 - r.top)}%"></i></div>` : ""}</div>`; }).join("") + `</section>`;
   h += diagnose(st);
   // what to lift: every exercise, grouped like the TRAIN grid
@@ -1407,7 +1414,8 @@ function renderGain(){
   let h = "";
   if (a.top != null && b.top != null && a.top < b.top - .005){
     const up = STAGES.filter(sg => sg[0] < b.top - 1e-9 && sg[0] >= a.top - 1e-9).pop();
-    h += `<div class="gain${up ? " up" : ""}"><span>${up ? stageJp(up) : "Position"}</span><b class="num">${up ? "REACHED · TOP " + up[0] + "%" : "TOP " + b.top.toFixed(1) + "% → " + a.top.toFixed(1) + "%"}</b></div>`;
+    if (up) h += `<div class="gain up"><span>${stageJp(up)}</span><b>昇進 · ${up[1]}</b></div>`;
+    else if (posL(a.top) !== posL(b.top)) h += `<div class="gain"><span>番付</span><b>${posL(b.top)} → ${posL(a.top)}</b></div>`;
   }
   h += a.rows.map(r => { const o = b.rows.find(x => x.id === r.id); if (!o || r.e <= o.e + 0.05) return "";
     return `<div class="gain"><span>${byId(r.id).n} · est. max</span><b class="num">${o.e.toFixed(1)} → ${r.e.toFixed(1)} kg</b></div>`; }).join("");
