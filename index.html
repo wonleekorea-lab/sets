@@ -168,6 +168,9 @@ button.wv:active{background:#fff;color:#000}
 .tw b{font-size:17px;font-weight:800;text-align:right}
 .tw small{grid-column:1/-1;font-size:10.5px;color:var(--mid);margin-top:-2px}
 .btns{display:flex;gap:8px;margin-top:12px}
+.fgt{margin-top:12px}
+.fgt summary{font-size:12px;color:var(--mid);font-weight:700;letter-spacing:.04em;cursor:pointer;padding:6px 0}
+.fgt .note{margin-top:6px}
 .in-t{display:block;width:100%;height:44px;margin-top:8px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#111;color:#fff;
   font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
 .btns button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.14em}
@@ -1632,6 +1635,42 @@ async function signIn(email, password){
   const j = await r.json();
   store.set("auth", {access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id, email: j.user.email || email});
 }
+/* Forgot the password: same path as SOKUGAN. Email a sign-in link, then PASTE the link here.
+   Tapping the link on iOS opens Safari, whose storage is separate from the home-screen app,
+   so the login would land in the wrong place. Pasting finishes the login inside the app. */
+async function sendLink(email){
+  const r = await sb("/auth/v1/otp", {method: "POST", body: JSON.stringify({email, create_user: false,
+    email_redirect_to: "https://wonleekorea-lab.github.io/sets/"})});
+  if (!r.ok) throw new Error(r.status === 429 ? "Too many emails. Wait a few minutes." : "Could not send the email (" + r.status + ").");
+}
+function linkParams(str){
+  const out = {}, t = String(str || "");
+  for (const part of [t.split("#")[1] || "", t.split("#")[0].split("?")[1] || ""])
+    for (const [k, v] of new URLSearchParams(part)) if (!(k in out)) out[k] = v;
+  return out;
+}
+function saveTokens(access, refreshTok){
+  const pl = JSON.parse(atob(access.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
+  if (!pl.sub) throw new Error("This link has no login in it.");
+  store.set("auth", {access_token: access, refresh_token: refreshTok || "", user_id: pl.sub, email: pl.email || ""});
+}
+async function signInWithLink(raw){
+  const q = linkParams(raw);
+  if (q.error_description || q.error) throw new Error(decodeURIComponent(q.error_description || q.error).replace(/\+/g, " "));
+  if (q.access_token) return saveTokens(q.access_token, q.refresh_token);
+  if (q.token_hash || q.token){
+    const r = await sb("/auth/v1/verify", {method: "POST", body: JSON.stringify({type: q.type || "magiclink", token_hash: q.token_hash || q.token})});
+    if (!r.ok) throw new Error("The link has expired or was already used. Send a new one.");
+    const j = await r.json(); return saveTokens(j.access_token, j.refresh_token);
+  }
+  throw new Error("Paste the whole link from the email.");
+}
+// once signed in, set a password you will remember (it changes SOKUGAN's too: same account)
+async function setPassword(pw){
+  let r = await sb("/auth/v1/user", {method: "PUT", body: JSON.stringify({password: pw})});
+  if (r.status === 401 && await refresh()) r = await sb("/auth/v1/user", {method: "PUT", body: JSON.stringify({password: pw})});
+  if (!r.ok){ let d = ""; try { d = (await r.json()).msg || ""; } catch(e){} throw new Error("Could not set the password" + (d ? ": " + d : ".")); }
+}
 async function refresh(){
   const a = auth(); if (!a || !a.refresh_token) return false;
   const r = await sb("/auth/v1/token?grant_type=refresh_token", {method: "POST", body: JSON.stringify({refresh_token: a.refresh_token})});
@@ -1698,9 +1737,20 @@ function cloudCard(){
   if (!a) return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="nm">Cloud sync<small>Sign in with your SOKUGAN email and password. Your sessions and tests are kept in the cloud, merged across phones, and can be read for analysis.</small></div>
     <input class="in-t" id="c-em" type="email" autocomplete="username" placeholder="Email" style="margin-top:12px">
     <input class="in-t" id="c-pw" type="password" autocomplete="current-password" placeholder="Password">
-    <div class="btns"><button id="c-in">SIGN IN</button></div><div class="note" id="c-msg"></div></div>`;
+    <div class="btns"><button id="c-in">SIGN IN</button></div><div class="note" id="c-msg"></div>
+    <details class="fgt"><summary>Forgot the password?</summary>
+      <div class="note">1. Enter your email above and tap SEND LINK.<br>2. In the email, <b>long-press the link and copy it</b> (don't tap it: it would open Safari, not this app).<br>3. Paste it here and tap SIGN IN WITH LINK. Then set a new password below the sync status.</div>
+      <div class="btns"><button id="c-send">SEND LINK</button></div>
+      <input class="in-t" id="c-link" type="url" autocomplete="off" placeholder="Paste the link from the email">
+      <div class="btns"><button id="c-lin">SIGN IN WITH LINK</button></div>
+    </details></div>`;
   return `<div class="mrow" style="border-top:1px solid var(--line)"><div class="top2"><div class="nm">Cloud sync<small>${a.email || "Signed in"}</small></div><span class="est" id="c-st">${cloudLine()}</span></div>
-    <div class="btns"><button id="c-now">SYNC NOW</button><button id="c-out">SIGN OUT</button></div></div>`;
+    <div class="btns"><button id="c-now">SYNC NOW</button><button id="c-out">SIGN OUT</button></div>
+    <details class="fgt"${store.get("needPw", false) ? " open" : ""}><summary>Set a new password</summary>
+      <div class="note">Letters and numbers, 8 or more. It is also SOKUGAN's password (same account).</div>
+      <input class="in-t" id="c-npw" type="password" autocomplete="new-password" placeholder="New password">
+      <div class="btns"><button id="c-set">SET PASSWORD</button></div><div class="note" id="c-pmsg"></div>
+    </details></div>`;
 }
 function paintCloud(){ const el = $("c-st"); if (el) el.textContent = cloudLine(); }
 function bindCloud(){
@@ -1713,6 +1763,25 @@ function bindCloud(){
     catch(e){ $("c-msg").textContent = e.message; }
   };
   if ($("c-now")) $("c-now").onclick = () => syncNow();
+  if ($("c-send")) $("c-send").onclick = async () => {
+    const em = $("c-em").value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { $("c-msg").textContent = "Enter your email above first."; return; }
+    $("c-msg").textContent = "Sending…";
+    try { await sendLink(em); $("c-msg").textContent = "Sent to " + em + ". Copy the link in the email and paste it below."; }
+    catch(e){ $("c-msg").textContent = e.message; }
+  };
+  if ($("c-lin")) $("c-lin").onclick = async () => {
+    $("c-msg").textContent = "Signing in…";
+    try { await signInWithLink($("c-link").value.trim()); store.set("needPw", true); renderData(); await syncNow(); renderLog(); }
+    catch(e){ $("c-msg").textContent = e.message; }
+  };
+  if ($("c-set")) $("c-set").onclick = async () => {
+    const pw = $("c-npw").value;
+    if (!/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/.test(pw)) { $("c-pmsg").textContent = "Use letters and numbers, 8 or more."; return; }
+    $("c-pmsg").textContent = "Setting…";
+    try { await setPassword(pw); $("c-npw").value = ""; store.remove("needPw"); $("c-pmsg").textContent = "Done. Use this password in SETS and SOKUGAN."; }
+    catch(e){ $("c-pmsg").textContent = e.message; }
+  };
   if ($("c-out")) $("c-out").onclick = () => { if (!confirm("Sign out of cloud sync? Records stay on this phone.")) return; store.remove("auth"); cloud.status = "signedout"; renderData(); };
 }
 // sync when the app opens, when it comes back to the front, and when the network returns
@@ -1727,6 +1796,10 @@ function show(s){
 }
 document.querySelector("nav.tabs").onclick = e => { const b = e.target.closest("button"); if (b) show(b.dataset.s); };
 renderPlan();
+try {
+  const q = linkParams(location.href);
+  if (q.access_token){ saveTokens(q.access_token, q.refresh_token); store.set("needPw", true); history.replaceState(null, "", location.pathname); }
+} catch(e){}
 syncNow();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");
 </script>
