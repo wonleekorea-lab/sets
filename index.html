@@ -18,7 +18,8 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
   font-family:-apple-system,"SF Pro Display","Helvetica Neue","Hiragino Sans",sans-serif;
   -webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+html{touch-action:manipulation}   /* iOS ignores user-scalable=no; without this, quick double taps on +/− get eaten as zoom */
 .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
 .cap{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mid);font-weight:600}
 
@@ -133,7 +134,24 @@ button.wv:active{background:#fff;color:#000}
   font-size:13px;font-style:normal;font-weight:600;color:var(--mid);font-variant-numeric:tabular-nums}
 
 /* ---------- strength test ---------- */
-#measure{z-index:15;background:#000}
+#measure,#result{z-index:15;background:#000;padding-bottom:calc(var(--sb) + 110px)}
+#measure .startbar,#result .startbar{bottom:0;padding-bottom:calc(var(--sb) + 14px)}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{height:36px;padding:0 12px;font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--mid)}
+.seg button.on{background:#fff;color:#000}
+.lv{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.lvbar{position:relative;height:6px;margin:10px 0 4px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
+.lvbar i{background:#262626;border-radius:3px}
+.lvbar i.on{background:#fff}
+.lvbar u{position:absolute;top:-4px;width:2px;height:14px;background:#fff;border-radius:1px}
+.lvl{display:grid;grid-template-columns:repeat(5,1fr);font-size:9px;color:var(--mid);letter-spacing:.04em}
+.lvl span:not(:first-child){text-align:center}
+.tw{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.tw b{font-size:17px;font-weight:800;text-align:right}
+.tw small{grid-column:1/-1;font-size:10.5px;color:var(--mid);margin-top:-2px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);font-size:12px;font-weight:800;letter-spacing:.14em}
+.btns button:active{background:#fff;color:#000}
 .lead{font-size:13px;line-height:1.7;color:#cfcfcf;margin:0 0 20px}
 .x{font-size:26px;color:var(--mid);width:40px;height:40px;text-align:right;font-weight:300}
 .mrow{padding:14px 0;border-bottom:1px solid var(--line)}
@@ -271,15 +289,24 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <section><span class="cap">Sets in the last 7 days</span><div id="parts"></div></section>
   <section><span class="cap">Strength</span><div id="strength"></div></section>
   <section><span class="cap">Recent sessions</span><div id="recent"></div></section>
+  <section><span class="cap">Backup &amp; sync</span><div id="data"></div></section>
 </div>
 
 <!-- STRENGTH TEST -->
 <div class="screen" id="measure">
   <header class="top"><h1>Strength test</h1><button class="x" id="m-x">×</button></header>
   <p class="lead">Sets your baseline. Repeat every 4 weeks with the same five lifts.<br>
-    After warming up, do <b>one set with a weight you can lift 3–10 times</b>, to your limit. Enter the weight and reps; the app estimates your one-rep max. Rest 3 minutes between lifts. Leave reps at 0 to skip a lift.</p>
+    After warming up, do <b>one set with a weight you can lift 3–10 times</b>, to your limit. Enter the weight and reps; the app estimates your one-rep max. Rest 3 minutes between lifts. Leave reps at 0 to skip a lift. What you enter is kept as you go.</p>
+  <div class="mrow" id="m-body"></div>
   <div id="m-list"></div>
-  <div class="startbar"><button class="cta" id="m-save">SAVE</button></div>
+  <div class="startbar"><button class="cta" id="m-save">SEE MY STRENGTH</button></div>
+</div>
+
+<!-- STRENGTH RESULT -->
+<div class="screen" id="result">
+  <header class="top"><h1>Your strength</h1><button class="x" id="r-x">×</button></header>
+  <div id="r-body"></div>
+  <div class="startbar"><button class="cta" id="r-ok">DONE</button></div>
 </div>
 
 <nav class="tabs"><button class="on" data-s="plan">TRAIN</button><button data-s="log">LOG</button></nav>
@@ -521,8 +548,11 @@ const FINAL =["止まったら2呼吸。また動く","ピーンまで終わら�
 const $ = id => document.getElementById(id);
 const store = {
   get(k, d){ try { const v = JSON.parse(localStorage.getItem("sets." + k)); return v ?? d; } catch(e){ return d; } },
-  set(k, v){ localStorage.setItem("sets." + k, JSON.stringify(v)); }
+  set(k, v){ localStorage.setItem("sets." + k, JSON.stringify(v)); },
+  remove(k){ localStorage.removeItem("sets." + k); }
 };
+// ask the browser not to clear this app's storage under pressure
+try { navigator.storage?.persist?.(); } catch(e){}
 function seeded(arr, seed){
   let s = 7; for (const c of seed) s = (s*31 + c.charCodeAt(0)) >>> 0;
   const a = arr.slice();
@@ -582,21 +612,47 @@ if (store.get("autoDay", "") !== today() || !plan.sel.length){
 /* ============ weight suggestion ============
    Starts from last session and adds a step when it went fine.
    GOOD → +1 step, EASY → +2 steps, HARD or unfinished → same weight.
-   No history: 62% of the tested 1RM (about 12 reps in 40 s), otherwise a default. */
+   A strength test newer than the last session resets the suggestion to 62% of the estimated 1RM
+   (a 40-second set is about 10–12 reps, which is about 62–67% of 1RM). Otherwise a default. */
 function lastItem(id){
-  for (let i = logs.length-1; i >= 0; i--){ const it = logs[i].items.find(x => x.id === id); if (it) return it; }
+  for (let i = logs.length-1; i >= 0; i--){ const it = logs[i].items.find(x => x.id === id); if (it) return {...it, date:logs[i].date}; }
   return null;
 }
-const lastLogWeight = id => { const it = lastItem(id); return it ? it.weight : null; };
-function e1rmOf(id){
-  for (let i = tests.length-1; i >= 0; i--){ const l = tests[i].lifts.find(x => x.id === id); if (l) return l.e; }
-  return 0;
+function testOf(id){
+  for (let i = tests.length-1; i >= 0; i--){ const l = tests[i].lifts.find(x => x.id === id); if (l) return {...l, date:tests[i].date}; }
+  return null;
 }
+const e1rmOf = id => { const t = testOf(id); return t ? t.e : 0; };
+/* Every other exercise is estimated from the tested lift it resembles most.
+   Ratios are typical 1RM ratios for trained lifters; dumbbell ratios are per dumbbell.
+   Machines differ between gyms, so these are a starting point that the first session corrects. */
+const DERIVE = {
+  frontsquat:["squat",.8], legpress:["squat",1.6], bulgarian:["squat",.22], lunge:["squat",.2],
+  legext:["squat",.5], legcurl:["squat",.4], calf:["squat",.8],
+  rdl:["deadlift",.75], shrug:["deadlift",.3],
+  incline:["bench",.8], dbpress:["bench",.37], incdb:["bench",.32], chestpress:["bench",1], cablefly:["bench",.25],
+  pecdeck:["bench",.6], row:["bench",.75], tbar:["bench",.7],
+  bbcurl:["bench",.45], curl:["bench",.2], hammer:["bench",.22], preacher:["bench",.4],
+  pushdown:["bench",.4], skull:["bench",.4], ohext:["bench",.3],
+  cablerow:["latpull",1], dbrow:["latpull",.42], facepull:["latpull",.35], cablecrunch:["latpull",.6],
+  woodchop:["latpull",.3], rustwist:["latpull",.15],
+  dbohp:["ohp",.4], lateral:["ohp",.2], reardelt:["ohp",.18], upright:["ohp",.75]
+};
+// estimated 1RM for any exercise: {e, date, from}
+function est(id){
+  const t = testOf(id); if (t) return {e:t.e, date:t.date, from:id};
+  const d = DERIVE[id]; if (!d) return null;
+  const b = testOf(d[0]); return b ? {e:b.e*d[1], date:b.date, from:d[0]} : null;
+}
+const PCT = 0.62;
 const roundTo = (v, s) => Math.max(s, Math.round(v/s) * s);
+const fromTest = id => { const r = est(id), it = lastItem(id); return r && byId(id).q !== "BW" && (!it || r.date >= it.date) ? r : null; };
 function target(id){
   const e = byId(id), st = stepOf(id), it = lastItem(id);
   if (e.q === "BW") return it ? it.weight : 0;
-  if (!it){ const r = e1rmOf(id); return r ? roundTo(r*0.62, st) : e.w; }
+  const r = fromTest(id);
+  if (r) return Math.min(maxOf(id), roundTo(r.e*PCT, st));
+  if (!it) return e.w;
   const done = it.planned ? it.sets >= it.planned : true;
   const add = !done || it.feel === -1 ? 0 : it.feel === 1 ? 2 : 1;
   return Math.min(maxOf(id), it.weight + add*st);
@@ -631,7 +687,7 @@ const PX = 12;
 let SH = null;
 function openSheet(o){
   SH = {...o, pos: o.v / o.step * PX, vel: 0, raf: 0, last: o.v};
-  const major = o.step === 1 ? 5 : 4;
+  const major = o.step === 0.5 ? 10 : o.step === 1 ? 5 : 4;
   let h = "";
   for (let i = 0; i <= o.max/o.step; i++) h += i % major ? "<i></i>" : `<i class="M" data-l="${i*o.step}"></i>`;
   $("sh-strip").innerHTML = h;
@@ -679,7 +735,7 @@ function coast(){
   let drag = null;
   dial.addEventListener("pointerdown", e => {
     if (!SH) return;
-    initAudio(); cancelAnimationFrame(SH.raf);
+    initAudio(); cancelAnimationFrame(SH.raf); SH.goal = null;
     dial.setPointerCapture(e.pointerId);
     drag = {x:e.clientX, pos:SH.pos, hist:[[performance.now(), e.clientX]]};
   });
@@ -698,12 +754,13 @@ function coast(){
   };
   dial.addEventListener("pointerup", up); dial.addEventListener("pointercancel", up);
 })();
-function shSet(v){ initAudio(); animateTo(Math.max(0, Math.min(SH.max, v)) / SH.step * PX); }
-$("sh-fine").onclick = e => { const b = e.target.closest("button"); if (b) shSet(SH.v + Number(b.dataset.d)); };
+function shSet(v){ initAudio(); v = Math.max(0, Math.min(SH.max, v)); SH.goal = v; animateTo(v / SH.step * PX); }
+$("sh-fine").onclick = e => { const b = e.target.closest("button"); if (b) shSet((SH.goal ?? SH.v) + Number(b.dataset.d)); };
 $("sh-q").onclick = e => { const b = e.target.closest("button"); if (b) shSet(Number(b.dataset.v)); };
 function closeSheet(){
   if (!SH) return; cancelAnimationFrame(SH.raf);
-  const s = SH, v = Math.max(0, Math.min(s.max, Math.round(s.pos / PX) * s.step)); SH = null;
+  // a tapped value wins even if DONE comes before the dial finishes moving
+  const s = SH, v = s.goal ?? Math.max(0, Math.min(s.max, Math.round(s.pos / PX) * s.step)); SH = null;
   $("sheet").classList.remove("on"); s.done(v);
 }
 $("sh-ok").onclick = closeSheet; $("sh-bg").onclick = closeSheet;
@@ -746,7 +803,7 @@ function renderPlan(){
     + `<div class="gh">Other</div><div class="grid">${EX.filter(e => e.o).map(tile).join("")}</div>`;
   const lt = tests[tests.length-1], since = lt ? daysBetween(lt.date, today()) : null;
   $("mcard").className = "mcard" + (!lt || since >= 28 ? " due" : "");
-  $("mcard").innerHTML = `<div><b>Measure your strength</b><small>${!lt ? "Not measured yet. Set your baseline once (about 15 min)."
+  $("mcard").innerHTML = `<div><b>${lt ? "Your strength · training weights" : "Measure your strength"}</b><small>${!lt ? "Not measured yet. Set your baseline once (about 15 min)."
     : since >= 28 ? "Last test " + md(lt.date) + ", " + since + " days ago. Time to retest."
     : "Last test " + md(lt.date) + " · next in " + pl(28 - since, "day")}</small></div><span class="go">›</span>`;
   $("total").textContent = plan.sel.length ? mmss(totalSec()) : "";
@@ -756,7 +813,7 @@ const sameSel = p => p.ex.length === plan.sel.length && p.ex.every((id, i) => pl
 function renderWeights(){
   $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
     const it = lastItem(id), v = W(id);
-    const sub = !it ? (e1rmOf(id) ? "From your test" : "First time")
+    const sub = fromTest(id) ? "From your strength test" : !it ? "First time"
       : "Last " + wt(it.weight) + (v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : it.feel === -1 ? " · was hard" : "");
     return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}<small>${sub}</small></div>
       <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
@@ -826,41 +883,116 @@ $("conf").onclick = e => {
 /* ============ strength test ============
    estimated 1RM = weight × (1 + reps/30)  (Epley; reliable up to about 10 reps) */
 const epley = (w, r) => r > 0 && w > 0 ? w * (1 + r/30) : 0;
-let M = {};
+const MAXREPS = 20;
+/* The test is kept as a draft on every tap, so leaving the screen, a reload or the app being
+   closed loses nothing. The draft is today's; it becomes a saved test with SEE MY STRENGTH.
+   Saving twice on one day replaces that day's test instead of adding a second one. */
+let M = null;
+let profile = store.get("profile", {bw:0, sex:"M"});
+const saveDraft = () => store.set("mdraft", {date:today(), lifts:M});
 function openMeasure(){
-  M = {};
-  BASE.forEach(id => {
-    let w = byId(id).w;
-    for (let i = tests.length-1; i >= 0; i--){ const l = tests[i].lifts.find(x => x.id === id); if (l){ w = l.w; break; } }
-    M[id] = {w, reps:0};
-  });
-  $("m-list").innerHTML = BASE.map(id => `<div class="mrow"><div class="top2"><div class="nm">${byId(id).n}<small>${e1rmOf(id) ? "Last est. 1RM " + Math.round(e1rmOf(id)) + " kg" : "First time"}</small></div>
-      <span class="est">EST. 1RM<b class="num" id="me-${id}">—</b></span></div>
-      <div class="in"><button class="wv num" data-edit="${id}" id="mv-${id}">${wtH(M[id].w)}</button>
-      <div class="step"><button class="pm" data-m="${id}" data-d="-1">−</button><span class="v num" id="mr-${id}">0<small>reps</small></span><button class="pm" data-m="${id}" data-d="1">+</button></div></div></div>`).join("");
-  document.querySelectorAll(".screen").forEach(x => x.classList.toggle("on", x.id === "measure"));
+  const d = store.get("mdraft", null);
+  const todays = tests.find(t => t.date === today());
+  if (d && d.date === today()) M = d.lifts;
+  else {
+    M = {};
+    BASE.forEach(id => {
+      const l = todays && todays.lifts.find(x => x.id === id), t = testOf(id);
+      M[id] = l ? {w:l.w, reps:l.reps} : {w: t ? t.w : byId(id).w, reps:0};
+    });
+  }
+  renderMeasure();
+  show("measure");
   $("measure").scrollTop = 0;
+}
+function renderMeasure(){
+  $("m-body").innerHTML = `<div class="top2"><div class="nm">Bodyweight<small>For your level. Optional.</small></div>
+      <div class="seg" id="m-sex"><button data-s="M" class="${profile.sex === "M" ? "on" : ""}">MEN</button><button data-s="F" class="${profile.sex === "F" ? "on" : ""}">WOMEN</button></div></div>
+    <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) + "<small>kg</small>" : "—"}</button></div>`;
+  $("m-list").innerHTML = BASE.map(id => { const t = testOf(id);
+    return `<div class="mrow"><div class="top2"><div class="nm">${byId(id).n}<small>${t ? "Last " + md(t.date) + ": " + wt(t.w) + " × " + t.reps + " → 1RM " + Math.round(t.e) + " kg" : "First time"}</small></div>
+      <span class="est">EST. 1RM<b class="num" id="me-${id}">—</b></span></div>
+      <div class="in"><button class="wv num" data-edit="${id}" id="mv-${id}"></button>
+      <div class="step"><button class="pm" data-m="${id}" data-d="-1">−</button><span class="v num" id="mr-${id}"></span><button class="pm" data-m="${id}" data-d="1">+</button></div></div></div>`; }).join("");
+  BASE.forEach(mEst);
 }
 function mEst(id){
   const e = epley(M[id].w, M[id].reps);
-  $("me-" + id).textContent = e ? Math.round(e) + " kg" : "—";
+  $("me-" + id).textContent = e ? Math.round(e) + " kg" + (M[id].reps > 12 ? "?" : "") : "—";
   $("mr-" + id).innerHTML = M[id].reps + "<small>reps</small>";
   $("mv-" + id).innerHTML = wtH(M[id].w);
 }
 $("m-list").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
-  if (b.dataset.m){ const m = M[b.dataset.m]; m.reps = Math.max(0, Math.min(12, m.reps + Number(b.dataset.d))); mEst(b.dataset.m); }
+  if (b.dataset.m){ const m = M[b.dataset.m]; m.reps = Math.max(0, Math.min(MAXREPS, m.reps + Number(b.dataset.d))); saveDraft(); mEst(b.dataset.m); }
   else if (b.dataset.edit){ const id = b.dataset.edit;
-    openSheet({name:byId(id).n, sub:"test set", v:M[id].w, step:2.5, max:300, quick:[], done:v => { M[id].w = v; mEst(id); }}); }
+    openSheet({name:byId(id).n, sub:"test set", v:M[id].w, step:2.5, max:300, quick:[], done:v => { M[id].w = v; saveDraft(); mEst(id); }}); }
 };
-$("mcard").onclick = openMeasure;
+$("m-body").onclick = e => {
+  const s = e.target.closest("[data-s]");
+  if (s){ profile.sex = s.dataset.s; store.set("profile", profile); renderMeasure(); return; }
+  if (e.target.closest("#m-bw")) openSheet({name:"Bodyweight", sub:"kg", v:profile.bw || 65, step:0.5, max:200, quick:[],
+    done:v => { profile.bw = v; store.set("profile", profile); renderMeasure(); }});
+};
+$("mcard").onclick = () => tests.length ? openResult() : openMeasure();
 $("m-x").onclick = () => show("plan");
 $("m-save").onclick = () => {
   const lifts = BASE.filter(id => epley(M[id].w, M[id].reps)).map(id => ({id, w:M[id].w, reps:M[id].reps, e:Math.round(epley(M[id].w, M[id].reps)*10)/10}));
   if (!lifts.length) { alert("Enter weight and reps for at least one lift."); return; }
-  tests.push({id:Date.now(), date:today(), lifts}); store.set("tests", tests);
-  show("log");
+  const old = tests.find(t => t.date === today());
+  const rec = {id: old ? old.id : Date.now(), date:today(), bw:profile.bw || 0, lifts, u:Date.now()};
+  tests = tests.filter(t => t.date !== today()).concat(rec);
+  store.set("tests", tests); store.remove("mdraft");
+  openResult();
 };
+
+/* ============ strength result ============
+   Level = estimated 1RM ÷ bodyweight against common strength standards (Strength Level / ExRx style tables).
+   Thresholds are where each level starts: Beginner, Novice, Intermediate, Advanced, Elite. */
+const LEVELS = ["Beginner","Novice","Intermediate","Advanced","Elite"];
+const STD = {
+  M:{squat:[.75,1.25,1.5,2.25,2.75], bench:[.5,.75,1.25,1.75,2], deadlift:[1,1.5,2,2.5,3], ohp:[.35,.55,.8,1.05,1.35], latpull:[.5,.75,1,1.25,1.5]},
+  F:{squat:[.5,.75,1.25,1.5,2], bench:[.25,.5,.75,1,1.5], deadlift:[.5,1,1.25,1.75,2.5], ohp:[.2,.35,.5,.75,1], latpull:[.3,.5,.7,.9,1.2]}
+};
+function levelOf(id, ratio){
+  const s = STD[profile.sex === "F" ? "F" : "M"][id]; let k = 0;
+  for (let i = 0; i < 5; i++) if (ratio >= s[i]) k = i;
+  // position 0..1 across the five bands, for the marker
+  const lo = s[k], hi = k < 4 ? s[k+1] : s[4]*1.2, pos = (k + Math.max(0, Math.min(1, (ratio - lo)/(hi - lo || 1))))/5;
+  return {k, pos: ratio < s[0] ? ratio/s[0]/5 : pos};
+}
+function openResult(){
+  const t = tests[tests.length-1], bw = t.bw || profile.bw;
+  const rows = BASE.map(id => t.lifts.find(x => x.id === id)).filter(Boolean);
+  const lv = bw ? rows.map(l => ({l, r:l.e/bw, v:levelOf(l.id, l.e/bw)})) : [];
+  const ks = lv.map(x => x.v.k).sort((a,b) => a-b), overall = ks.length ? ks[Math.floor((ks.length-1)/2)] : null;
+  const total = rows.reduce((a,l) => a + l.e, 0);
+  let h = `<span class="cap">${md(t.date)}${bw ? " · bodyweight " + kg(bw) + " kg" : ""}</span>
+    <section style="margin-top:12px">${overall != null ? `<div class="lv">${LEVELS[overall]}</div>` : ""}
+    <div class="warn" style="color:var(--mid)">Total 1RM ${Math.round(total)} kg${bw ? " · " + (total/bw).toFixed(1) + "× bodyweight" : " · add bodyweight to see your level"}</div></section>`;
+  h += `<section><span class="cap">The five lifts</span>` + rows.map(l => {
+    const x = lv.find(y => y.l === l);
+    return `<div class="mrow"><div class="top2"><div class="nm">${byId(l.id).n}<small>${wt(l.w)} × ${l.reps}</small></div>
+      <div class="r num">${Math.round(l.e)} kg<small>${x ? x.r.toFixed(2) + "× BW · " + LEVELS[x.v.k] : "est. 1RM"}</small></div></div>
+      ${x ? `<div class="lvbar">${LEVELS.map((_, i) => `<i class="${i <= x.v.k ? "on" : ""}"></i>`).join("")}<u style="left:calc(${(x.v.pos*100).toFixed(1)}% - 1px)"></u></div>
+      <div class="lvl">${LEVELS.map(s => `<span>${s}</span>`).join("")}</div>` : ""}</div>`; }).join("") + `</section>`;
+  // what to lift: every exercise, grouped like the TRAIN grid
+  h += `<section><span class="cap">Train at</span>
+    <div class="note" style="margin:0 0 6px">A 40-second set is about 10–12 reps, about ${Math.round(PCT*100)}% of your one-rep max. These are now your suggested weights; after each session EASY / GOOD / HARD moves them. Untested exercises are estimated from the closest tested lift; machines vary by gym, so adjust on day one.</div>`;
+  const line = e => { const r = est(e.id); if (!r) return "";
+    const w = Math.min(maxOf(e.id), roundTo(r.e*PCT, stepOf(e.id)));
+    return `<div class="tw"><span class="nm">${e.n}</span><b class="num">${kg(w)}<small style="font-size:11px;color:var(--mid)"> kg${e.q === "DB" ? " ×2" : ""}</small></b>
+      <small>${r.from === e.id ? "tested" : "from " + byId(r.from).n}</small></div>`; };
+  h += PARTS.map(([k,l]) => { const s = EX.filter(e => e.p === k && !e.o).map(line).join(""); return s ? `<div class="gh">${l}</div>${s}` : ""; }).join("")
+    + `<div class="gh">Other</div>` + EX.filter(e => e.o).map(line).join("") + `</section>`;
+  h += `<div class="btns"><button id="r-retest">RETEST</button></div>`;
+  $("r-body").innerHTML = h;
+  show("result");
+  $("result").scrollTop = 0;
+}
+$("r-body").onclick = e => { if (e.target.closest("#r-retest")) openMeasure(); };
+$("r-x").onclick = () => show("plan");
+$("r-ok").onclick = () => show("plan");
 
 /* ============ sound ============
    Cues are rendered into one audio file per segment and played through <audio>, so they keep
@@ -1090,7 +1222,7 @@ function finish(){
     let n = 0; for (let s = 0; s < plan.sets; s++) if (R.done[1 + e*plan.sets + s]) n++;
     return {...x, sets:n, planned:plan.sets, feel:0};
   }).filter(x => x.sets > 0);
-  const rec = {id:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, items};
+  const rec = {id:Date.now(), u:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, items};
   const prog = R.prog;
   R = null;
   $("timer").classList.remove("on", "work", "final", "brief");
@@ -1110,7 +1242,7 @@ function finish(){
 $("d-list").onclick = e => {
   const b = e.target.closest(".feel button"); if (!b) return;
   const f = b.parentElement; f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
-  doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); store.set("log", logs);
+  doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); doneRec.u = Date.now(); store.set("log", logs);
 };
 $("start").onclick = () => { initAudio(); startRun(); };
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
@@ -1126,7 +1258,7 @@ $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
    · the first session is treated as "this, three times a week, is normal", so the line starts at 0 */
 const WARN = -25, BAD = -50, HOT = 50;
 function refW(id){
-  const e = e1rmOf(id); if (e) return e*0.62;
+  const r = est(id); if (r) return r.e*PCT;
   for (const r of logs){ const it = r.items.find(x => x.id === id); if (it) return it.weight; }
   return 0;
 }
@@ -1214,13 +1346,13 @@ function renderStrength(){
     chart = `<svg class="chart" viewBox="0 0 335 70"><polyline points="${pts.join(" ")}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
       ${pts.map(p => `<circle cx="${p.split(",")[0]}" cy="${p.split(",")[1]}" r="3" fill="#fff"/>`).join("")}</svg>`;
   }
-  const dl = v => v == null ? "first test" : v > 0 ? "▲ +" + v : v < 0 ? "▼ −" + Math.abs(v) : "— ±0";
-  $("strength").innerHTML = `<div class="score"><b class="num" style="font-size:52px">${Math.round(cur)}</b><span>kg ${d == null ? "" : dl(d)}</span></div>
+  const dl = v => v == null ? "first test" : v > 0 ? "▲ +" + v : v < 0 ? "▼ −" + Math.abs(v) : "— ±0";  $("strength").innerHTML = `<div class="score"><b class="num" style="font-size:52px">${Math.round(cur)}</b><span>kg ${d == null ? "" : dl(d)}</span></div>
     <div class="warn" style="color:var(--mid)">Sum of estimated 1RMs · tested ${md(lt.date)} · ${since >= 28 ? "time to retest" : "next in " + pl(28 - since, "day")}</div>${chart}` +
     BASE.map(id => { const hist = tests.map(t => t.lifts.find(x => x.id === id)).filter(Boolean); if (!hist.length) return "";
       const c = hist[hist.length-1], dd = hist.length > 1 ? Math.round((c.e - hist[hist.length-2].e)*10)/10 : null;
       return `<div class="row"><div class="nm">${byId(id).n}<small>${wt(c.w)} × ${c.reps}</small></div>
-        <div class="r num">${Math.round(c.e)} kg<small>${dl(dd)}</small></div></div>`; }).join("");
+        <div class="r num">${Math.round(c.e)} kg<small>${dl(dd)}</small></div></div>`; }).join("")
+    + `<button class="link" id="st-open">LEVEL &amp; TRAINING WEIGHTS ›</button>`;
 }
 function renderRecent(){
   const rs = logs.slice(-6).reverse();
@@ -1228,12 +1360,65 @@ function renderRecent(){
       <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
     : `<div class="empty">Nothing yet.</div>`;
 }
-function renderLog(){ renderCond(); renderParts(); renderStrength(); renderRecent(); }
+$("strength").onclick = e => { if (e.target.closest("#st-open")) openResult(); };
+function renderLog(){ renderCond(); renderParts(); renderStrength(); renderRecent(); renderData(); }
 $("recent").onclick = e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
   if (!confirm("Delete this session? This cannot be undone.")) return;
+  const del = store.get("del", []); del.push(Number(b.dataset.del)); store.set("del", del);   // remembered, so a later sync doesn't bring it back
   logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog();
 };
+
+/* ============ backup & sync ============
+   Everything lives on this phone (localStorage). BACKUP writes one JSON file through the share sheet
+   (save it to iCloud Drive / Files, or AirDrop it). RESTORE reads such a file and MERGES it:
+   records are matched by id, the newer edit wins, deleted ids stay deleted. Merging both ways
+   between two devices leaves both with the same data, so the same file format can later be
+   pushed to a server for automatic sync without changing the data. */
+const SCHEMA = 1;
+function snapshot(){
+  return {app:"SETS", schema:SCHEMA, exported:new Date().toISOString(),
+    data:{log:logs, tests, del:store.get("del", []), profile, lastProg:store.get("lastProg", null)}};
+}
+function mergeById(a, b, del){
+  const m = new Map();
+  [...a, ...b].forEach(r => { if (del.has(r.id)) return; const o = m.get(r.id); if (!o || (r.u || 0) > (o.u || 0)) m.set(r.id, r); });
+  return [...m.values()].sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : x.id - y.id);
+}
+function importSnap(s){
+  if (!s || s.app !== "SETS" || !s.data) throw new Error("Not a SETS backup file.");
+  const d = s.data, del = new Set([...store.get("del", []), ...(d.del || [])]);
+  const nl = mergeById(logs, d.log || [], del), nt = mergeById(tests, d.tests || [], del);
+  const added = nl.length - logs.length, addedT = nt.length - tests.length;
+  logs = nl; tests = nt;
+  store.set("log", logs); store.set("tests", tests); store.set("del", [...del]);
+  if (!profile.bw && d.profile && d.profile.bw) { profile = d.profile; store.set("profile", profile); }
+  if (!store.get("lastProg", null) && d.lastProg) store.set("lastProg", d.lastProg);
+  return {added, addedT};
+}
+async function backup(){
+  const name = "sets-backup-" + today() + ".json", json = JSON.stringify(snapshot());
+  const file = new File([json], name, {type:"application/json"});
+  try {
+    if (navigator.canShare && navigator.canShare({files:[file]})) await navigator.share({files:[file], title:name});
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = name; a.click(); }
+    store.set("lastBackup", today()); renderData();
+  } catch(e){ /* share sheet dismissed */ }
+}
+function renderData(){
+  const lb = store.get("lastBackup", null);
+  $("data").innerHTML = `<div class="note" style="margin:0">Saved on this phone: ${pl(logs.length, "session")} · ${pl(tests.length, "strength test")}.
+    Last backup: ${lb ? md(lb) : "never"}. Back up to iCloud Drive once a week; restore merges, it never overwrites.</div>
+    <div class="btns"><button id="bk">BACKUP</button><button id="rs">RESTORE</button></div>
+    <input type="file" id="rs-f" accept="application/json,.json" hidden>`;
+  $("bk").onclick = backup;
+  $("rs").onclick = () => $("rs-f").click();
+  $("rs-f").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { const r = importSnap(JSON.parse(await f.text())); alert(`Merged. ${pl(r.added, "new session")}, ${pl(r.addedT, "new test")}.`); renderLog(); }
+    catch(err){ alert(err.message || "Could not read the file."); }
+  };
+}
 
 /* ============ navigation ============ */
 function show(s){
