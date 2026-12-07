@@ -883,7 +883,7 @@ $("conf").onclick = e => {
 /* ============ strength test ============
    estimated 1RM = weight × (1 + reps/30)  (Epley; reliable up to about 10 reps) */
 const epley = (w, r) => r > 0 && w > 0 ? w * (1 + r/30) : 0;
-const MAXREPS = 20;
+const MAXREPS = 30;
 /* The test is kept as a draft on every tap, so leaving the screen, a reload or the app being
    closed loses nothing. The draft is today's; it becomes a saved test with SEE MY STRENGTH.
    Saving twice on one day replaces that day's test instead of adding a second one. */
