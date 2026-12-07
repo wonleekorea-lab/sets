@@ -47,7 +47,8 @@ nav.tabs button.on{color:var(--fg)}
 .week small{display:block;font-size:11px;color:var(--mid);margin-top:2px}
 
 /* ---------- plan ---------- */
-.progs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.progs{display:grid;grid-template-columns:1fr;gap:8px}
+.prog.dn{opacity:.4}
 .prog{position:relative;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 14px 11px}
 .prog b span{font-weight:600;font-size:13px;opacity:.6;margin-left:8px}
 .prog small u{text-decoration:none;font-weight:800;color:#fff}
@@ -479,26 +480,18 @@ const maxOf = id => byId(id).q === "DB" || byId(id).q === "BW" ? 60 : 300;
 const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lifts of the strength test
 
 /* ============ quests ============
-   One choice a day, by mood: which part to go after, or how to play (heavy / long / quick).
-   The quest sets the exercises (heaviest first, push and pull alternating) and how the sets run.
-   Chest / Back / Legs rotate; NEXT marks the one done longest ago. */
-const MODES = {
-  std:   {sets:4, work:40, rest:90,  f:1,    extra:60},
-  heavy: {sets:4, work:25, rest:150, f:1.25, extra:20},   // 5–6 reps at ≈78% of 1RM
-  long:  {sets:5, work:40, rest:90,  f:1,    extra:60},
-  light: {sets:3, work:40, rest:90,  f:.9,   extra:60}
-};
+   Three full-body sessions of about 40 minutes. Each has one leg / hinge lift, one push, one pull and one small
+   muscle, heaviest first. Together they hit each muscle about 8–12 hard sets a week and train all five tested
+   lifts, so every session can move the level. Squat and bench (the weakest against the standards) come twice.
+   A round is A, B and C in any order; pick any one that is left. When all three are done, the next round starts. */
+const MODES = {std:{sets:4, work:40, rest:90, f:1, extra:60}};
 const PROGRAMS = [
-  {id:"chest", n:"Chest", mode:"std",   ex:["bench","incline","cablerow","lateral"]},
-  {id:"back",  n:"Back",  mode:"std",   ex:["latpull","cablerow","dbrow","curl"]},
-  {id:"legs",  n:"Legs",  mode:"std",   ex:["squat","legpress","rdl","legcurl"]},
-  {id:"heavy", n:"Heavy", mode:"heavy", ex:["squat","bench","deadlift"]},
-  {id:"long",  n:"Long",  mode:"long",  ex:["squat","bench","latpull","ohp","cablerow"]},
-  {id:"quick", n:"Quick", mode:"light", ex:["bench","latpull","squat"]}
+  {id:"A", n:"Squat",    ex:["squat","bench","cablerow","lateral"]},
+  {id:"B", n:"Deadlift", ex:["deadlift","ohp","latpull","curl"]},
+  {id:"C", n:"Bench",    ex:["bench","legpress","dbrow","pushdown"]}
 ];
-const ROT = ["chest","back","legs"];
 const progById = id => PROGRAMS.find(p => p.id === id);
-const mode = () => MODES[plan.mode] || MODES.std;
+const mode = () => MODES.std;
 const fx = () => mode().extra;
 const exFor = p => p.ex.slice();
 
@@ -686,12 +679,15 @@ let tests = store.get("tests", []);
 const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
 
 // what to do today: the next program in the cycle, picked automatically once a day
-function nextProg(){
-  const last = id => { for (let i = logs.length-1; i >= 0; i--) if (logs[i].prog === id) return logs[i].date; return ""; };
-  return ROT.slice().sort((a, b) => last(a) < last(b) ? -1 : last(a) > last(b) ? 1 : 0)[0];
+// the quests done in the current round
+function roundDone(){
+  let d = new Set();
+  logs.forEach(r => { if (progById(r.prog)) { d.add(r.prog); if (d.size === PROGRAMS.length) d = new Set(); } });
+  return d;
 }
+function nextProg(){ const d = roundDone(); return (PROGRAMS.find(p => !d.has(p.id)) || PROGRAMS[0]).id; }
 function pickQuest(p){
-  plan.prog = p.id; plan.mode = p.mode; plan.sel = exFor(p);
+  plan.prog = p.id; plan.mode = "std"; plan.sel = exFor(p);
   const m = mode(); Object.assign(plan, {sets:m.sets, work:m.work, rest:m.rest});
   Object.keys(lastW).forEach(k => { if (lastW[k] && lastW[k].d === today()) delete lastW[k]; });   // weights follow the quest
 }
@@ -879,18 +875,14 @@ function renderPlan(){
   $("today").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " · " + MON[d.getMonth()] + " " + d.getDate();
   const w = weekState();
   $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b>${w.streak ? `<small>${pl(w.streak, "week")} streak</small>` : ""}</div><div class="d">${dotsH(w.n)}</div>`;
-  const nx = nextProg(), st = status();
-  if (!st) $("lvl").innerHTML = "";
-  else if (!st.bw) $("lvl").innerHTML = `<div><b>Strength ${Math.round(st.total)} kg</b></div><span class="go">›</span>`;
-  else {
-    const n = st.near;
-    $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>Level · ${LEVELS[st.k]}</b>
-      <small>${n ? `${byId(n.id).n} +${kg(Math.max(.5, Math.ceil((n.next - n.e)*2)/2))} kg → ${LEVELS[n.k+1]}` : "Top level"}</small>
-      ${n ? `<div class="xp"><i style="width:${Math.round((n.pos*5 - n.k)*100)}%"></i></div>` : ""}</div><span class="go">›</span>`;
-  }
-  $("progs").innerHTML = PROGRAMS.map(p => { const m = MODES[p.mode];
-    return `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}" data-p="${p.id}">
-    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}</b><small>${byId(p.ex[0]).n} · ${Math.round(questSec(p.ex.length, m)/60)} min</small></button>`; }).join("");
+  ensureGoal();
+  const lv = lvNow();
+  $("lvl").innerHTML = !lv ? "" : `<div style="flex:1;min-width:0"><b>Lv ${lv.lv.toFixed(1)}</b>
+      <small>${lv.p >= 1 ? "Goal cleared · retest for the next" : `Goal ${md(profile.goal.to)} · Lv ${LVMAX.toFixed(1)} · pace Lv ${lv.pace.toFixed(1)}`}</small>
+      <div class="xp"><i style="width:${Math.round(lv.frac*100)}%"></i></div></div><span class="go">›</span>`;
+  const dn = roundDone();
+  $("progs").innerHTML = PROGRAMS.map(p => `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}${dn.has(p.id) ? " dn" : ""}" data-p="${p.id}">
+    ${dn.has(p.id) ? "<em>DONE</em>" : ""}<b>${p.id} · ${p.n}</b><small>${p.ex.map(id => byId(id).n).join(" · ")}</small></button>`).join("");
   $("mix").className = "mix" + (plan.mix ? " on" : "");
   $("mix").innerHTML = `<div><b>Play over music</b></div><span>${plan.mix ? "ON" : "OFF"}</span>`;
   $("conf").innerHTML = CONF.map(([k,l,u,st]) => `<div><div class="l">${l}</div><div class="v num">${plan[k]}<small>${u}</small></div>
@@ -1039,7 +1031,7 @@ $("m-save").onclick = () => {
   const old = tests.find(t => t.date === today());
   const rec = {id: old ? old.id : Date.now(), date:today(), bw:profile.bw || 0, lifts, u:Date.now()};
   tests = tests.filter(t => t.date !== today()).concat(rec);
-  store.set("tests", tests); store.remove("mdraft"); scheduleSync();
+  store.set("tests", tests); store.remove("mdraft"); ensureGoal(); scheduleSync();
   openResult();
 };
 
@@ -1062,12 +1054,47 @@ function levelOf(id, ratio){
    Finishing every set of a lift at weight W (and not marking it HARD) shows you can do about 10–12 reps
    with W, so your one-rep max is at least W ÷ 0.62. GOOD adds a step next time, so the bar creeps toward
    the next level session by session. The weakest lift against the standards is the BOSS. */
+/* A finished 40-second set is about 13 controlled reps; at failure that is 70% of 1RM (Epley).
+   Sets are not taken to failure, so W ÷ 0.70 is a floor, not a guess on the high side. */
+const INF = 0.70;
 function curE(id){
   const t = testOf(id); if (!t) return 0;
   let e = t.e;
   logs.forEach(r => { if (r.date >= t.date) r.items.forEach(x => {
-    if (x.id === id && x.sets >= (x.planned || x.sets) && x.feel !== -1) e = Math.max(e, x.weight/(PCT*(x.f || 1))); }); });
+    if (x.id === id && x.sets >= (x.planned || x.sets) && x.feel !== -1) e = Math.max(e, x.weight/(INF*(x.f || 1))); }); });
   return e;
+}
+/* ============ the 6-month goal ============
+   Set from a strength test: each lift's estimated 1RM × a rate that fits its level
+   (Beginner / Novice +25%, Intermediate +12%, higher +6%), rounded up to 2.5 kg, due in 182 days.
+   Level runs from Lv 1.0 to Lv 10.0 in steps of 0.5: the average share of the way from start to goal
+   across the lifts. Training moves it (see curE); a retest after the goal is cleared or due sets the next one. */
+const LVMAX = 10, HALF = (LVMAX - 1) * 2;
+function goalFrom(t){
+  const bw = t.bw || profile.bw, s = {}, g = {};
+  t.lifts.forEach(l => { if (!BASE.includes(l.id)) return;
+    const k = bw ? levelOf(l.id, l.e/bw).k : 1, rate = k <= 1 ? 1.25 : k === 2 ? 1.12 : 1.06;
+    s[l.id] = l.e; g[l.id] = Math.ceil(l.e*rate/2.5)*2.5; });
+  const to = fromYmd(t.date); to.setDate(to.getDate() + 182);
+  return {from:t.date, to:ymd(to), s, g};
+}
+function goalP(gl){
+  const ids = Object.keys(gl.g); if (!ids.length) return 0;
+  return ids.reduce((a, id) => a + Math.max(0, Math.min(1, (curE(id) - gl.s[id]) / (gl.g[id] - gl.s[id] || 1))), 0) / ids.length;
+}
+function ensureGoal(){
+  const t = tests[tests.length-1]; if (!t) return;
+  const gl = profile.goal;
+  // the goal is derived from the test, so every phone makes the same one; no timestamp needed
+  if (!gl || t.date === gl.from || (t.date > gl.from && (today() > gl.to || goalP(gl) >= 1))){
+    const n = goalFrom(t);
+    if (JSON.stringify(n) !== JSON.stringify(gl)) { profile.goal = n; store.set("profile", profile); }
+  }
+}
+function lvNow(){
+  const gl = profile.goal; if (!gl) return null;
+  const p = goalP(gl), x = p * HALF, el = Math.max(0, Math.min(1, daysBetween(gl.from, today()) / Math.max(1, daysBetween(gl.from, gl.to))));
+  return {p, lv:1 + Math.floor(x)/2, frac: p >= 1 ? 1 : x - Math.floor(x), pace:1 + Math.floor(el*HALF)/2};
 }
 function status(){
   const bw = profile.bw, S = STD[profile.sex === "F" ? "F" : "M"];
@@ -1100,7 +1127,7 @@ function diagnose(st){
   }
   if (push != null && pull != null && Math.abs(push - pull) > 0.08)
     L.push(push > pull ? "押す力に比べて引く力が弱い。背中の種目は軽くせず、寄せて1拍止める。" : "引く力に比べて押す力が弱い。ベンチとプレスは、下ろす2秒を守って重さを追う。");
-  L.push(st.k <= 1 ? "今は、通うだけで毎回重くできる時期。週3回 A→B→C を回し、GOOD なら次回 +1段。これがいちばん速い。"
+  L.push(st.k <= 1 ? "今は、通うだけで毎回重くできる時期。週3回、A・B・C を好きな順に1周。GOOD なら次回 +1段。これがいちばん速い。"
     : st.k === 2 ? "伸びが緩やかになる時期。週3回を切らさず、最終セットの+60秒をやり切ることが効く。"
     : "上級の域。伸びは月単位。睡眠とタンパク質（体重×1.6g）、週10セット以上を守る。");
   if (st.near) L.push(`次のレベルアップにいちばん近いのは ${byId(st.near.id).n}。あと ${kg(Math.max(.5, Math.ceil((st.near.next - st.near.e)*2)/2))} kg で ${LEVELS[st.near.k+1]}。`);
@@ -1115,6 +1142,9 @@ function openResult(){
   let h = `<span class="cap">${md(t.date)}${bw ? " · bodyweight " + kg(bw) + " kg" : ""}</span>
     <section style="margin-top:12px">${overall != null ? `<div class="lv">${LEVELS[overall]}</div>` : ""}
     <div class="warn" style="color:var(--mid)">Total 1RM ${Math.round(total)} kg${bw ? " · " + (total/bw).toFixed(1) + "× bodyweight" : " · add bodyweight to see your level"}</div></section>`;
+  const gl = profile.goal, lvn = lvNow();
+  if (gl && lvn) h += `<section><span class="cap">Goal · ${md(gl.to)} · Lv ${lvn.lv.toFixed(1)} → ${LVMAX.toFixed(1)}</span>` + BASE.filter(id => gl.g[id]).map(id =>
+    `<div class="tw"><span class="nm">${byId(id).n}</span><b class="num">${Math.round(curE(id))} → ${kg(gl.g[id])}<small style="font-size:11px;color:var(--mid)"> kg</small></b></div>`).join("") + `</section>`;
   h += `<section><span class="cap">The five lifts</span>` + rows.map(l => {
     const x = lv.find(y => y.l === l);
     return `<div class="mrow"><div class="top2"><div class="nm">${byId(l.id).n}<small>${wt(l.w)} × ${l.reps}</small></div>
@@ -1360,12 +1390,14 @@ $("t-pp").onclick = () => toggle();
 
 let doneRec = null, doneBefore = null;
 function renderGain(){
-  const a = status();
-  $("d-gain").innerHTML = !a || !doneBefore ? "" : a.rows.map(r => {
+  const a = status(), lv = lvNow();
+  const lvUp = lv && doneBefore && doneBefore.lv && lv.lv > doneBefore.lv.lv
+    ? `<div class="gain up"><span>Level</span><b class="num">LEVEL UP · Lv ${doneBefore.lv.lv.toFixed(1)} → ${lv.lv.toFixed(1)}</b></div>` : "";
+  $("d-gain").innerHTML = lvUp + (!a || !doneBefore ? "" : a.rows.map(r => {
     const b = doneBefore.rows.find(x => x.id === r.id); if (!b || r.e <= b.e + 0.05) return "";
     const up = a.bw && r.k > b.k;
-    return `<div class="gain${up ? " up" : ""}"><span>${byId(r.id).n} · est. max</span><b class="num">${up ? "LEVEL UP · " + LEVELS[r.k] : b.e.toFixed(1) + " → " + r.e.toFixed(1) + " kg"}</b></div>`;
-  }).join("");
+    return `<div class="gain"><span>${byId(r.id).n} · est. max</span><b class="num">${b.e.toFixed(1)} → ${r.e.toFixed(1)} kg${up ? " · " + LEVELS[r.k] : ""}</b></div>`;
+  }).join(""));
 }
 function finish(){
   if (!R) return;
@@ -1381,19 +1413,21 @@ function finish(){
   R = null;
   $("timer").classList.remove("on", "work", "final", "brief");
   if (!items.length) return;
-  doneBefore = status();
+  doneBefore = status(); if (doneBefore) doneBefore.lv = lvNow();
   logs.push(rec); store.set("log", logs);
   if (prog && items.length === plan.sel.length) { store.set("lastProg", prog); store.set("lastProgU", Date.now()); }
   scheduleSync();
   doneRec = rec;
   const w = weekState();
-  $("d-cap").textContent = (progById(rec.prog) ? progById(rec.prog).n + " · " : "") + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
+  $("d-cap").textContent = (progById(rec.prog) ? rec.prog + " · " + progById(rec.prog).n + " · " : "") + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
   $("d-wk").innerHTML = dotsH(w.n);
   $("d-wkt").textContent = w.n >= GOAL ? "Week cleared" + (w.streak > 1 ? " · " + w.streak + "-week streak" : "") : "This week " + w.n + " / " + GOAL;
   $("d-list").innerHTML = items.map((x, i) => `<div class="drow"><div class="top2"><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></div>
     ${byId(x.id).q === "BW" ? "" : `<div class="feel" data-i="${i}">${[["EASY",1],["GOOD",0],["HARD",-1]].map(([l,v]) => `<button data-v="${v}" class="${v === 0 ? "on" : ""}">${l}</button>`).join("")}</div>`}</div>`).join("");
   renderGain();
-  $("d-next").innerHTML = "Next time: <b>" + progById(nextProg()).n + "</b>";
+  const nq = progById(nextProg());
+  if (prog && items.length === plan.sel.length) { pickQuest(nq); savePlan(); }
+  $("d-next").innerHTML = "Next: <b>" + nq.id + " · " + nq.n + "</b>";
   $("done").classList.add("on");
 }
 $("d-list").onclick = e => {
@@ -1511,7 +1545,7 @@ function renderStrength(){
 }
 function renderRecent(){
   const rs = logs.slice(-6).reverse();
-  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
+  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? r.prog + " · " + progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
       <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
     : `<div class="empty">Nothing yet.</div>`;
 }
