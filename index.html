@@ -59,6 +59,11 @@ nav.tabs button.on{color:var(--fg)}
 .prog.on{background:#fff;color:#000;border-color:#fff}
 .prog.on small{color:#555}
 
+.modes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.modes button{height:46px;border:1px solid var(--line);border-radius:12px;font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--mid)}
+.modes button.on{background:#fff;color:#000;border-color:#fff}
+#mwhy{font-size:13px;color:#cfcfcf}
+#plan.rec .runonly{display:none}
 .conf{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .conf>div{padding:10px 0 8px;text-align:center}
 .conf>div+div{border-left:1px solid var(--line)}
@@ -342,15 +347,16 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <header class="top"><h1>SETS</h1><span class="cap" id="today"></span></header>
   <div class="week" id="week"></div>
   <button class="mcard lvlc" id="lvl"></button>
-  <section><span class="cap">Program</span><div class="progs" id="progs"></div><div class="hint" id="pwhy"></div></section>
-  <section><span class="cap">Interval</span><div class="conf" id="conf"></div>
-    <div class="hint">The last set of every exercise runs 60 seconds longer. Go until you can't.</div></section>
-  <section><span class="cap">Today's weight</span><div id="weights"></div></section>
-  <section><span class="cap">Exercises · hold a tile for how-to</span><div id="grid"></div></section>
+  <section><span class="cap">Today I want to go</span><div class="modes" id="modes"></div><div class="hint" id="mwhy"></div></section>
+  <section class="runonly"><span class="cap">Quest</span><div class="progs" id="progs"></div><div class="hint" id="pwhy"></div></section>
+  <section class="runonly"><span class="cap">Interval</span><div class="conf" id="conf"></div>
+    <div class="hint" id="fxhint"></div></section>
+  <section class="runonly"><span class="cap">Today's weight</span><div id="weights"></div></section>
+  <section class="runonly"><span class="cap">Exercises · hold a tile for how-to</span><div id="grid"></div></section>
   <section><span class="cap">Sound</span><button class="mix" id="mix"></button>
     <button class="link" id="soundtest">PLAY THE SOUND</button></section>
   <section><span class="cap">Strength test</span><button class="mcard" id="mcard"></button></section>
-  <div class="startbar"><button class="cta" id="start">START<span class="num" id="total"></span></button></div>
+  <div class="startbar"><button class="cta" id="start"><b id="start-l" style="font-weight:800">START</b><span class="num" id="total"></span></button></div>
 </div>
 
 <!-- LOG -->
@@ -471,15 +477,39 @@ const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lift
    Each muscle gets hit 2–3 times a week, which is what the evidence favours for growth.
    Order inside a quest: heaviest technical lift first, then alternate push and pull, arms and shoulders last. */
 const PROGRAMS = [
-  {id:"A", n:"Quest A", t:"Squat + Chest", ex:["squat","bench","latpull","lateral"],
+  {id:"A", n:"Quest A", t:"Squat + Chest", ex:["squat","bench","latpull","lateral"], more:"pushdown",
     why:"脚 → 押す → 引く → 肩。いちばん重いスクワットを元気なうちに。押すと引くを交互にして休ませ合う。"},
-  {id:"B", n:"Quest B", t:"Deadlift + Shoulders", ex:["deadlift","ohp","cablerow","curl"],
+  {id:"B", n:"Quest B", t:"Deadlift + Shoulders", ex:["deadlift","ohp","cablerow","curl"], more:"cablefly",
     why:"デッドリフト → 肩 → 背中 → 腕。背面の重い種目を最初に。腕は最後のごほうび。"},
-  {id:"C", n:"Quest C", t:"Legs + Arms", ex:["legpress","incline","dbrow","pushdown"],
+  {id:"C", n:"Quest C", t:"Legs + Arms", ex:["legpress","incline","dbrow","pushdown"], more:"hammer",
     why:"脚（マシン）→ 胸の上 → 背中 → 腕。腰を休ませる日。追い込みやすい種目でパンプさせる。"}
 ];
 const CYCLE = {A:"B", B:"C", C:"A"};
 const progById = id => PROGRAMS.find(p => p.id === id);
+
+/* ============ day modes ============
+   The game: every day you pick how to play, by how you feel. The quest decides WHAT, the mode decides HOW.
+   · Light    3 exercises × 3 sets at 90% — a short day still counts toward the week
+   · Standard 4 × 4 — the hypertrophy default
+   · Long     5 × 5 — volume day, about an hour
+   · Heavy    4 × 4, 25-second sets (5–6 reps) at 125% of the usual weight (≈ 78% of 1RM), longer rests
+   · Record   one all-out set on the tested lifts to beat your best (the strength test)
+   f = weight factor against the standard 40-second weight; extra = seconds added to each last set */
+const MODES = [
+  {id:"light", n:"Light", ex:3, sets:3, work:40, rest:90, f:.9, extra:60,
+    jp:"軽く済ませる日。3種目 × 3セット、重さは90%。約20分。疲れていても週のカウントは進む。"},
+  {id:"std", n:"Standard", ex:4, sets:4, work:40, rest:90, f:1, extra:60,
+    jp:"いつもの日。4種目 × 4セット。筋肉を大きくする基本。"},
+  {id:"long", n:"Long", ex:5, sets:5, work:40, rest:90, f:1, extra:60,
+    jp:"長くいっぱいやる日。5種目 × 5セット、約1時間。時間と体力がある日に量で攻める。"},
+  {id:"heavy", n:"Heavy", ex:4, sets:4, work:25, rest:150, f:1.25, extra:20,
+    jp:"重いものを挙げる日。重さ125%で25秒（5〜6回）。休憩は150秒。最終セットは+20秒。"},
+  {id:"record", n:"Record", f:1, extra:60,
+    jp:"最高記録を叩く日。測定の種目で、1セットを限界まで。更新するとレベルが上がる。"}
+];
+const mode = () => MODES.find(m => m.id === plan.mode) || MODES[1];
+const fx = () => mode().extra;
+const exFor = p => [...p.ex, p.more].slice(0, mode().ex || 4);
 
 /* ============ cues (Japanese) ============
    One cue per set, glanced at from the floor. Tag says what kind:
@@ -653,7 +683,6 @@ const today = () => ymd(new Date());
    4 sets per exercise (3 + one extended last set), 40 s work, 90 s rest (rests over 60 s grow more muscle;
    past 90 s the gain levels off), 2 min to switch exercises. */
 const DEF = {v:5, sets:4, work:40, rest:90, change:120, prep:20};   // prep: 20 s to read the first card and get set
-const FINAL_EXTRA = 60;
 const GOAL = 3;   // sessions a week
 let plan = store.get("plan", null);
 if (!plan || plan.v !== DEF.v) plan = {...DEF, sel:[], prog:null};
@@ -669,7 +698,9 @@ const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
 function nextProg(){ const l = store.get("lastProg", null); return l && CYCLE[l] ? CYCLE[l] : "A"; }
 if (plan.prog && !progById(plan.prog)) { plan.prog = null; plan.sel = []; }   // programs from an older version
 if (store.get("autoDay", "") !== today() || !plan.sel.length){
-  const p = progById(nextProg()); plan.sel = p.ex.slice(); plan.prog = p.id;
+  // a new day starts on Standard: the mode is today's mood, not a setting
+  plan.mode = "std"; Object.assign(plan, {sets:DEF.sets, work:DEF.work, rest:DEF.rest});
+  const p = progById(nextProg()); plan.sel = exFor(p); plan.prog = p.id;
   store.set("autoDay", today()); savePlan();
 }
 
@@ -719,10 +750,12 @@ function target(id){
   if (!it) return e.w;
   const done = it.planned ? it.sets >= it.planned : true;
   const add = !done || it.feel === -1 ? 0 : it.feel === 1 ? 2 : 1;
-  return Math.min(maxOf(id), it.weight + add*st);
+  // progress from the standard-equivalent weight; a light day never adds weight
+  return Math.min(maxOf(id), roundTo(it.weight/(it.f || 1), st) + ((it.f || 1) < 1 ? 0 : add*st));
 }
 // today's weight: what you set today, otherwise the suggestion
-const W = id => { const o = lastW[id]; return o && typeof o === "object" && o.d === today() ? o.v : target(id); };
+const W = id => { const o = lastW[id]; return o && typeof o === "object" && o.d === today() ? o.v : modeW(id); };
+const modeW = id => { const t = target(id), f = mode().f || 1; return byId(id).q === "BW" || f === 1 ? t : Math.min(maxOf(id), roundTo(t*f, stepOf(id))); };
 const setW = (id, v) => { lastW[id] = {v, d:today()}; savePlan(); };
 
 /* ============ click sound for the dial (Web Audio, low latency) ============ */
@@ -832,7 +865,7 @@ $("sh-ok").onclick = closeSheet; $("sh-bg").onclick = closeSheet;
 /* ============ week (the game) ============ */
 function weekStart(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 function daysIn(ws){ const we = new Date(ws); we.setDate(we.getDate() + 7); const a = ymd(ws), b = ymd(we);
-  return new Set(logs.filter(r => r.date >= a && r.date < b).map(r => r.date)).size; }
+  return new Set([...logs, ...tests].filter(r => r.date >= a && r.date < b).map(r => r.date)).size; }
 function weekState(){
   const ws = weekStart(new Date()), n = daysIn(ws);
   let streak = 0; const w = new Date(ws);
@@ -858,8 +891,13 @@ function renderPlan(){
       <small>${n ? `Next level-up: ${byId(n.id).n} → ${LEVELS[n.k+1]}, ${kg(Math.max(.5, Math.ceil((n.next - n.e)*2)/2))} kg to go` : "Top level on every lift."}<br>Boss (weakest lift): ${byId(st.boss.id).n}</small>
       ${n ? `<div class="xp"><i style="width:${Math.round((n.pos*5 - n.k)*100)}%"></i></div>` : ""}</div><span class="go">›</span>`;
   }
+  const mo = mode(), rec = mo.id === "record";
+  $("plan").classList.toggle("rec", rec);
+  $("modes").innerHTML = MODES.map(m => `<button data-m="${m.id}" class="${m.id === mo.id ? "on" : ""}">${m.n}</button>`).join("");
+  $("mwhy").textContent = mo.jp;
+  $("fxhint").textContent = `The last set of every exercise runs ${fx()} seconds longer. Go until you can't.`;
   $("progs").innerHTML = PROGRAMS.map(p => `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}" data-p="${p.id}">
-    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}<span>${p.t}</span></b><small>${p.ex.map(id => st && st.boss && st.boss.id === id ? "<u>" + byId(id).n + " ★BOSS</u>" : byId(id).n).join(" → ")}</small></button>`).join("");
+    ${p.id === nx ? "<em>NEXT</em>" : ""}<b>${p.n}<span>${p.t}</span></b><small>${exFor(p).map(id => st && st.boss && st.boss.id === id ? "<u>" + byId(id).n + " ★BOSS</u>" : byId(id).n).join(" → ")}</small></button>`).join("");
   const cur = plan.prog && progById(plan.prog);
   $("pwhy").textContent = cur && sameSel(cur) ? "ORDER — " + cur.why : "";
   $("mix").className = "mix" + (plan.mix ? " on" : "");
@@ -878,15 +916,30 @@ function renderPlan(){
   $("mcard").innerHTML = `<div><b>${lt ? "Your strength · training weights" : "Measure your strength"}</b><small>${!lt ? "Not measured yet. Set your baseline once (about 15 min)."
     : since >= 28 ? "Last test " + md(lt.date) + ", " + since + " days ago. Time to retest."
     : "Last test " + md(lt.date) + " · next in " + pl(28 - since, "day")}</small></div><span class="go">›</span>`;
-  $("total").textContent = plan.sel.length ? mmss(totalSec()) : "";
-  $("start").disabled = !plan.sel.length;
+  $("start-l").textContent = rec ? "RECORD ATTEMPT" : "START";
+  $("total").textContent = rec ? "" : plan.sel.length ? mmss(totalSec()) : "";
+  $("start").disabled = !rec && !plan.sel.length;
 }
-const sameSel = p => p.ex.length === plan.sel.length && p.ex.every((id, i) => plan.sel[i] === id);
+const sameSel = p => { const x = exFor(p); return x.length === plan.sel.length && x.every((id, i) => plan.sel[i] === id); };
+// picking a mode resets sets / time / exercises to that mode, and drops today's manual weights
+$("modes").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const cur = plan.prog && progById(plan.prog), keep = cur && sameSel(cur) ? cur : null;
+  plan.mode = b.dataset.m;
+  const m = mode();
+  if (m.id !== "record"){
+    Object.assign(plan, {sets:m.sets, work:m.work, rest:m.rest});
+    const p = keep || (plan.sel.length ? null : progById(nextProg()));
+    if (p){ plan.sel = exFor(p); plan.prog = p.id; }
+  }
+  Object.keys(lastW).forEach(k => { if (lastW[k] && lastW[k].d === today()) delete lastW[k]; });
+  savePlan(); renderPlan();
+};
 function renderWeights(){
   $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
     const it = lastItem(id), v = W(id);
     const sub = fromTest(id) ? "From your strength test" : !it ? "First time"
-      : "Last " + wt(it.weight) + (v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : it.feel === -1 ? " · was hard" : "");
+      : "Last " + wt(it.weight) + ((it.f || 1) !== 1 ? (it.f > 1 ? " on a heavy day" : " on a light day") : mode().f !== 1 ? "" : v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : it.feel === -1 ? " · was hard" : "");
     return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}<small>${sub}</small></div>
       <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
       <button class="wv num" data-edit="${id}">${wtH(v)}</button>
@@ -895,11 +948,11 @@ function renderWeights(){
 }
 function totalSec(){
   const n = plan.sel.length, s = plan.sets;
-  return plan.prep + n*(s*plan.work + FINAL_EXTRA) + n*(s-1)*plan.rest + (n-1)*plan.change;
+  return plan.prep + n*(s*plan.work + fx()) + n*(s-1)*plan.rest + (n-1)*plan.change;
 }
 $("progs").onclick = e => {
   const b = e.target.closest(".prog"); if (!b) return;
-  const p = progById(b.dataset.p); plan.sel = p.ex.slice(); plan.prog = p.id; savePlan(); renderPlan();
+  const p = progById(b.dataset.p); plan.sel = exFor(p); plan.prog = p.id; savePlan(); renderPlan();
 };
 $("weights").onclick = e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -1042,7 +1095,7 @@ function curE(id){
   const t = testOf(id); if (!t) return 0;
   let e = t.e;
   logs.forEach(r => { if (r.date >= t.date) r.items.forEach(x => {
-    if (x.id === id && x.sets >= (x.planned || x.sets) && x.feel !== -1) e = Math.max(e, x.weight/PCT); }); });
+    if (x.id === id && x.sets >= (x.planned || x.sets) && x.feel !== -1) e = Math.max(e, x.weight/(PCT*(x.f || 1))); }); });
   return e;
 }
 function status(){
@@ -1212,7 +1265,7 @@ function buildSegs(){
   plan.sel.forEach((id, e) => {
     for (let s = 0; s < plan.sets; s++){
       const last = s === plan.sets-1, lastEx = e === n-1;
-      segs.push({kind: last ? (lastEx ? "lastfinal" : "final") : "cycle", work: plan.work + (last ? FINAL_EXTRA : 0),
+      segs.push({kind: last ? (lastEx ? "lastfinal" : "final") : "cycle", work: plan.work + (last ? fx() : 0),
         rest: last ? (lastEx ? 0 : plan.change) : plan.rest, ex:e, set:s});
     }
   });
@@ -1234,7 +1287,7 @@ function startRun(){
   savePlan(); setSession();
   const {segs, total} = buildSegs(), st0 = status();
   R = {boss: st0 && st0.boss ? st0.boss.id : null, segs, total, i:0, done:{}, cues:{}, key:"", t0:Date.now(), paused:false, prog:plan.prog, mix: plan.mix && !!ac,
-       items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id)}))};
+       items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id), f:mode().f || 1}))};
   $("timer").classList.add("on");
   if (R.mix) { R.s0 = ac.currentTime + 0.08; load(); } else { load(); setMedia(); }
   lock();
@@ -1312,7 +1365,7 @@ function draw(){
            <div class="t-meta" style="margin-top:6px">${wt(nx.weight)} · ${pl(plan.sets, "set")}${HOW[nx.id] ? " · " + HOW[nx.id][1] : ""}</div>${howH(nx.id) || cueH(cueFor(ni))}`;
     } else {
       const ni = R.i + 1, left = plan.sets - g.set - 1, nf = isFinal(R.segs[ni]);
-      h = `<div class="t-meta">${nf ? "NEXT: LAST SET · +" + FINAL_EXTRA + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
+      h = `<div class="t-meta">${nf ? "NEXT: LAST SET · +" + fx() + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
     }
     $("t-info").innerHTML = h;
   }
@@ -1352,7 +1405,7 @@ function finish(){
     let n = 0; for (let s = 0; s < plan.sets; s++) if (R.done[1 + e*plan.sets + s]) n++;
     return {...x, sets:n, planned:plan.sets, feel:0};
   }).filter(x => x.sets > 0);
-  const rec = {id:Date.now(), u:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, items};
+  const rec = {id:Date.now(), u:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, mode:plan.mode || "std", items};
   const prog = R.prog;
   R = null;
   $("timer").classList.remove("on", "work", "final", "brief");
@@ -1362,7 +1415,7 @@ function finish(){
   if (prog && items.length === plan.sel.length) store.set("lastProg", prog);
   doneRec = rec;
   const w = weekState();
-  $("d-cap").textContent = md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
+  $("d-cap").textContent = mode().n + " · " + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
   $("d-wk").innerHTML = dotsH(w.n);
   $("d-wkt").textContent = w.n >= GOAL ? "Week cleared" + (w.streak > 1 ? " · " + w.streak + "-week streak" : "") : "This week " + w.n + " / " + GOAL;
   $("d-list").innerHTML = items.map((x, i) => `<div class="drow"><div class="top2"><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></div>
@@ -1376,7 +1429,7 @@ $("d-list").onclick = e => {
   const f = b.parentElement; f.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b));
   doneRec.items[Number(f.dataset.i)].feel = Number(b.dataset.v); doneRec.u = Date.now(); store.set("log", logs); renderGain();
 };
-$("start").onclick = () => { initAudio(); startRun(); };
+$("start").onclick = () => { initAudio(); if (mode().id === "record") openMeasure(); else startRun(); };
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
 
 /* ============ condition ============
@@ -1488,7 +1541,7 @@ function renderStrength(){
 }
 function renderRecent(){
   const rs = logs.slice(-6).reverse();
-  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
+  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? progById(r.prog).n + " · " : ""}${r.mode && r.mode !== "std" ? (MODES.find(m => m.id === r.mode) || {n:""}).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
       <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
     : `<div class="empty">Nothing yet.</div>`;
 }
