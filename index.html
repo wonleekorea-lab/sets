@@ -65,7 +65,7 @@ nav.tabs button.on{color:var(--fg)}
 .modes button.on{background:#fff;color:#000;border-color:#fff}
 #mwhy{font-size:13px;color:#cfcfcf}
 #plan.rec .runonly{display:none}
-.conf{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.conf{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .conf>div{padding:10px 0 8px;text-align:center}
 .conf>div+div{border-left:1px solid var(--line)}
 .conf .l{font-size:9.5px;letter-spacing:.12em;color:var(--mid);font-weight:700}
@@ -281,7 +281,6 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
 .info-x{display:block;text-align:center;font-size:10px;letter-spacing:.2em;font-weight:800;color:#999;margin-top:10px}
 /* the same card during the countdown before an exercise */
-#timer.brief .t-digits{font-size:92px}
 #timer .how{max-width:335px;text-align:left;margin-top:14px}
 #timer .how-a{font-size:14px;opacity:.65;margin-top:0;text-align:center}
 #timer .how li{font-size:19px;font-weight:800}
@@ -291,6 +290,44 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 .mix small{display:block;font-size:11px;color:var(--mid);margin-top:3px;line-height:1.45}
 .mix span{flex:none;font-size:11px;font-weight:800;letter-spacing:.14em;border:1.5px solid var(--mid);color:var(--mid);border-radius:12px;padding:4px 10px}
 .mix.on span{background:#fff;border-color:#fff;color:#000}
+
+/* ---------- timer: exercise + weight always on screen, READY screen, swap ---------- */
+.t-ex{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;padding:8px 0 10px;border-bottom:1px solid rgba(128,128,128,.28)}
+.t-ex b{font-size:17px;font-weight:700;line-height:1.2;min-width:0;text-align:left}
+.t-ex button{flex:none;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.t-ex button small{font-size:12px;font-weight:700;opacity:.6;margin-left:3px;letter-spacing:0}
+#timer.wait .t-digits{display:none}
+#timer.wait .t-ctl button.main{width:132px;height:132px}
+.t-ctl .main b{color:#000;font-size:17px;font-weight:800;letter-spacing:.2em;margin-right:-.2em}
+#t-swap{visibility:hidden}
+#timer.wait #t-swap{visibility:visible}
+.sw{margin-top:14px}
+.sw button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:13px 0;
+  border-top:1px solid rgba(128,128,128,.28)}
+.sw button b{font-size:17px;font-weight:700}
+.sw button span{font-size:14px;font-weight:700;color:#666;flex:none}
+
+/* ---------- Japanese text: lighter weights, proportional kana, a little air ---------- */
+.t-cue,.t-tag,.t-fin,.t-part,.how-a,.how li,.info-h small,.lad small,.diag,.gain.up span{
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-feature-settings:"palt";letter-spacing:.05em}
+.t-cue{font-size:24px;font-weight:600;line-height:1.5;text-wrap:balance;margin-top:12px}
+.t-tag{font-weight:600;letter-spacing:.24em;padding:4px 8px 4px 12px}
+.t-fin{font-size:14px;font-weight:400}
+.t-part{font-size:13px;font-weight:400;opacity:.6;margin-top:6px}
+.how-a{font-size:14px;font-weight:400;line-height:1.7}
+.how li{font-size:16px;font-weight:400;line-height:1.6}
+#timer .how li{font-size:17px;font-weight:400}
+.info-h small,.lad small{font-weight:400}
+.diag{font-weight:400;line-height:1.9}
+
+/* ---------- body ---------- */
+section:empty{display:none}
+.bodyrow{display:flex;width:100%;align-items:flex-end;gap:2px}
+.bodyrow div{flex:1;min-width:0;text-align:center}
+.bodyrow svg{display:block;width:100%;height:auto}
+.bodyrow b{display:block;font-size:12px;font-weight:800;margin-top:8px}
+.bodyrow small{display:block;font-size:10px;font-weight:700;color:var(--mid);letter-spacing:.12em;margin-top:3px;text-transform:uppercase}
+.bodyrow .far{opacity:.5}
 
 /* ---------- landscape phone (e.g. 812×375) ----------
    Keep the notch out of the way, cap the reading width, and lay the timer out side by side:
@@ -310,19 +347,21 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   .grid{grid-template-columns:repeat(4,1fr)}
 
   #timer.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);column-gap:28px;
-    grid-template-rows:auto auto minmax(0,1fr) auto auto;
-    grid-template-areas:"bar bar" "head head" "num info" "dots info" "ctl info";
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto;
+    grid-template-areas:"bar bar" "head head" "ex ex" "num info" "dots info" "ctl info";
     padding:calc(var(--st) + 10px) calc(var(--sr) + 22px) calc(var(--sb) + 10px) calc(var(--sl) + 22px)}
   #timer .bar{grid-area:bar}
   .t-head{grid-area:head;margin-top:8px}
+  .t-ex{grid-area:ex;margin-top:4px;padding:4px 0 6px}
   .t-mid{display:contents}
-  .t-digits,#timer.brief .t-digits{grid-area:num;align-self:center;justify-self:center;font-size:min(42vh,24vw)}
+  .t-digits{grid-area:num;align-self:center;justify-self:center;font-size:min(42vh,24vw)}
   #t-info{grid-area:info;align-self:center;justify-content:center;max-height:100%;overflow-y:auto;padding:6px 0}
   .dots{grid-area:dots;margin:4px 0 10px}
   .t-ctl{grid-area:ctl;justify-content:center;gap:28px}
   .t-ctl button{width:48px;height:48px}
   .t-ctl button.main{width:64px;height:64px}
-  .t-ctl button[style*="hidden"]{display:none}
+  #timer:not(.wait) #t-swap{display:none}
+  #timer.wait .t-ctl button.main{width:96px;height:96px}
   .t-meta{margin-top:8px}
   .t-tag{margin-top:12px}
   .t-cue{font-size:24px}
@@ -369,7 +408,8 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 
 <!-- LOG -->
 <div class="screen" id="log">
-  <header class="top"><h1>LOG</h1><span class="cap">Condition</span></header>
+  <header class="top"><h1>LOG</h1></header>
+  <section id="body"></section>
   <section id="cond"></section>
   <section><span class="cap">Sets · 7 days</span><div id="parts"></div></section>
   <section><span class="cap">Strength</span><div id="strength"></div></section>
@@ -399,6 +439,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 <div id="timer">
   <div class="bar"><i id="t-bar"></i></div>
   <div class="t-head"><span class="t-phase" id="t-phase"></span><span class="t-left num" id="t-left"></span></div>
+  <div class="t-ex"><b id="t-exn"></b><button class="num" id="t-exw"></button></div>
   <div class="t-mid">
     <div class="t-digits num" id="t-digits"></div>
     <div id="t-info" style="display:flex;flex-direction:column;align-items:center"></div>
@@ -407,7 +448,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
   <div class="t-ctl">
     <button id="t-end"><span class="txt">HOLD<br>END</span></button>
     <button class="main" id="t-pp"></button>
-    <button style="visibility:hidden"></button>
+    <button id="t-swap"><span class="txt">SWAP</span></button>
   </div>
 </div>
 
@@ -480,150 +521,170 @@ const maxOf = id => byId(id).q === "DB" || byId(id).q === "BW" ? 60 : 300;
 const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lifts of the strength test
 
 /* ============ quests ============
-   Three full-body sessions of about 40 minutes. Each has one leg / hinge lift, one push, one pull and one small
-   muscle, heaviest first. Together they hit each muscle about 8–12 hard sets a week and train all five tested
-   lifts, so every session can move the level. Squat and bench (the weakest against the standards) come twice.
+   Three full-body sessions of about 30 minutes, weighted toward the upper body (chest, back, shoulders), where
+   change shows first. Each has one heavy leg or hinge lift, a press, a pull and one small upper-body muscle.
+   Per round: legs 12 sets, upper body 33. All five tested lifts are trained; squat and bench come twice.
    A round is A, B and C in any order; pick any one that is left. When all three are done, the next round starts. */
 const MODES = {std:{sets:4, work:40, rest:90, f:1, extra:60}};
 const PROGRAMS = [
-  {id:"A", n:"Squat",    ex:["squat","bench","cablerow","legcurl"]},
-  {id:"B", n:"Deadlift", ex:["deadlift","ohp","latpull","cablecrunch"]},
+  {id:"A", n:"Squat",    ex:["squat","bench","latpull","lateral"]},
+  {id:"B", n:"Deadlift", ex:["deadlift","ohp","cablerow","cablefly"]},
   {id:"C", n:"Bench",    ex:["bench","squat","dbrow","lateral"]}
 ];
 const progById = id => PROGRAMS.find(p => p.id === id);
 const mode = () => MODES.std;
+/* Sets and rest follow the size of the muscle. SETS and REST on the TRAIN screen are the values for the heavy lifts.
+   L  heavy leg and hinge lifts:        all sets, full rest (90 s)
+   M  upper-body compound lifts:        all sets, rest − 15 s (75 s)
+   S  single-joint and small muscles:   one set fewer, half the rest (45 s); they recover faster */
+const BIGS = ["squat","frontsquat","deadlift","rdl","legpress","bulgarian","lunge"];
+const SMALLG = ["raise","curl","tri","core","fly"], SMALLS = ["legcurl","legext","calf","facepull","reardelt","backext"];
+const cls = id => BIGS.includes(id) ? "L" : SMALLG.includes(byId(id).g) || SMALLS.includes(id) ? "S" : "M";
+const r5 = v => Math.max(30, Math.round(v/5)*5);
+const setsOf = id => cls(id) === "S" ? Math.max(2, plan.sets - 1) : plan.sets;
+const restOf = id => ({L:plan.rest, M:r5(plan.rest - 15), S:r5(plan.rest/2)})[cls(id)];
 /* The last set runs longer, to the limit, except on heavy barbell squats and hinges: form breaks
    before the muscle does there, so those stay a normal set. */
 const NOLIMIT = ["squat","frontsquat","deadlift","rdl"];
 const fx = id => id && NOLIMIT.includes(id) ? 0 : mode().extra;
 const exFor = p => p.ex.slice();
-
+const PREP = 10, SWITCH = 60;   // countdown after the round START button / assumed time to move to the next station
+const exSec = id => PREP + setsOf(id)*plan.work + fx(id) + (setsOf(id) - 1)*restOf(id);
+/* What to do instead when the station is taken: same target, different equipment. Listed for the quest lifts;
+   anything else falls back to the same movement, then the same muscle group. */
+const ALT = {
+  squat:["legpress","frontsquat","bulgarian","lunge","legext"], deadlift:["rdl","backext","legpress","legcurl"],
+  bench:["dbpress","chestpress","incline","dips","pushup"], ohp:["dbohp","upright","lateral"],
+  latpull:["pullup","cablerow","dbrow","row"], cablerow:["dbrow","row","tbar","latpull"], dbrow:["cablerow","row","tbar","latpull"],
+  lateral:["dbohp","upright","facepull","reardelt"], cablefly:["pecdeck","dbpress","incdb","pushup","chestpress"]
+};
 /* ============ cues (Japanese) ============
    One cue per set, glanced at from the floor. Tag says what kind:
-   目線 = where to look / 意識 = what to think / 効く = where to feel it / 呼吸 = breathing / 形 = position.
+   目線 = where to look / コツ = what to do / 効く所 = where to feel it / 呼吸 = breathing / 姿勢 = position.
+   Written as plain instructions: which part of the body does what. No figures of speech that need decoding.
    Each set takes the next cue from the exercise's own cues + its movement pattern's cues + general ones,
    so cues keep changing and come back roughly once every 14 sets. */
 const CUE = {
-  squat:[["目線","2m先の床を見る。顎は引いたまま"],["呼吸","下りる前に腹へ吸って、止める"],["意識","床を左右に割るように押す"],["効く","お尻と太ももの前が熱くなる"],["形","膝はつま先と同じ向きへ"],["意識","立つときは胸から上がる"],["形","足裏3点で踏む。親指・小指・かかと"]],
-  deadlift:[["目線","3m先の床。首はまっすぐ"],["意識","床を足で押しのける。引っぱらない"],["形","バーはすねと太ももをこすって上がる"],["呼吸","引く前に腹を固めて、止める"],["効く","お尻と太もも裏。腰ではない"],["意識","脇でオレンジを潰して背中を締める"],["形","下ろすときはお尻を後ろへ引く"]],
-  bench:[["目線","バーの真下、天井の一点"],["意識","肩甲骨を寄せて、ポケットへ下げる"],["意識","バーを折り曲げるように握る"],["呼吸","下ろしながら吸い、押して吐く"],["効く","胸の真ん中が伸びて、縮む"],["形","みぞおちの少し上に触れる"],["意識","足で床を頭の方へ押す"]],
-  latpull:[["意識","まず肩を下げる。腕はそのあと"],["意識","肘をズボンの後ろポケットへ"],["目線","バーの少し上を見る"],["効く","脇の下から背中の横が縮む"],["呼吸","引いて吐く。戻して吸う"],["形","胸をバーに近づけにいく"]],
-  ohp:[["意識","お尻を締めて、肋骨をしまう"],["目線","まっすぐ前。バーが過ぎたら頭を前へ"],["呼吸","押す前に吸って止め、上で吐く"],["効く","肩の前と横が熱くなる"],["形","前腕は縦。肘はバーの真下"],["意識","上で腕は耳の横。肩をすくめて終える"]],
-  row:[["形","上体は45°。最後まで角度を変えない"],["意識","肘を後ろへ。手は引っかけるだけ"],["効く","肩甲骨の間がギュッと寄る"],["呼吸","引いて吐く。下ろして吸う"],["目線","1m先の床"],["意識","引ききったら1拍止める"]],
-  pullup:[["意識","ぶら下がりから、まず肩を下げる"],["意識","胸をバーへ持っていく"],["効く","背中の横、脇の下"],["形","足を組みお尻を締めて、揺れを止める"],["呼吸","上がりながら吐く"],["意識","3秒かけて下りる"]],
-  rdl:[["意識","お尻を後ろの壁へ押す"],["効く","太もも裏がピンと伸びる"],["形","膝は軽く曲げて固定"],["目線","2m先の床"],["形","バーは太ももをなでて下りる"],["呼吸","下りて吸い、立って吐く"]],
-  legpress:[["形","足裏全体で押す。つま先ではない"],["意識","膝はつま先の向きへ"],["効く","太ももの前が焼ける"],["形","腰をシートから浮かせない"],["呼吸","下ろして吸い、押して吐く"],["意識","伸ばしきる手前で切り返す"]],
-  bulgarian:[["意識","まっすぐ真下へ沈む"],["効く","前脚のお尻が伸びる"],["形","後ろ脚は支えるだけ"],["目線","前の一点を見て軸を保つ"],["呼吸","下りて吸い、上がって吐く"]],
-  legcurl:[["意識","お尻を締めてから巻き上げる"],["効く","太もも裏が縮みきる"],["形","腰をパッドから浮かせない"],["呼吸","巻いて吐く。戻して吸う"],["意識","戻りは3秒"]],
-  legext:[["効く","上で太ももの前を固める"],["意識","蹴らない。持ち上げる"],["形","背中をシートにつける"],["意識","上で1秒止める"],["呼吸","上げて吐く"]],
-  cablerow:[["形","胸を張って座る"],["意識","へそへ引く。肩は下げたまま"],["効く","背中の真ん中が寄る"],["形","後ろに倒れすぎない"],["呼吸","引いて吐く"]],
-  dbrow:[["意識","ダンベルを腰のポケットへ"],["効く","背中の横が縮む"],["形","体をひねらない。肩は床と平行"],["意識","下では腕を長く伸ばす"],["呼吸","引いて吐く"]],
-  incline:[["形","バーは胸の上部へ"],["効く","鎖骨の下、胸の上が張る"],["意識","肩甲骨は寄せたまま"],["目線","バーの真下の天井"],["呼吸","下ろして吸い、押して吐く"]],
-  dbpress:[["意識","肘の真上にダンベル"],["効く","胸の外側が伸びる"],["形","上でぶつけない"],["意識","押しながら少し内へ寄せる"],["呼吸","下ろして吸う"]],
-  chestpress:[["形","グリップは胸の真ん中の高さ"],["意識","肩を前に出さない"],["効く","胸の中央"],["呼吸","押して吐く"]],
-  cablefly:[["意識","大きな木を抱える"],["効く","手が合わさる瞬間、胸の内側"],["形","肘の角度は固定"],["呼吸","閉じて吐く"]],
-  dips:[["形","少し前傾。肘は後ろへ"],["効く","胸の下側"],["意識","肩をすくめない"],["呼吸","下りて吸い、押して吐く"]],
-  dbohp:[["形","耳の高さから押す"],["意識","肋骨をしまう。反らない"],["効く","肩の前と横"],["呼吸","押して吐く"]],
-  lateral:[["意識","肘から上げる。手ではない"],["意識","ダンベルを左右の壁へ遠ざける"],["効く","肩の横だけが熱い"],["形","肩の高さで止める"],["形","親指は小指と同じか少し上"],["呼吸","上げて吐く。下ろしは2秒"]],
-  facepull:[["意識","眉の高さへ。親指を後ろへ"],["効く","肩の後ろ"],["形","最後はダブルバイセップスのポーズ"],["呼吸","引いて吐く"]],
-  bbcurl:[["形","肘は脇腹に固定"],["効く","力こぶの頂点"],["意識","体を反らさない"],["呼吸","上げて吐く"]],
-  curl:[["意識","小指を上へ回しながら巻く"],["形","肘は動かさない"],["効く","力こぶ"],["意識","下ろしは3秒"]],
-  hammer:[["形","親指を上に。肘は固定"],["効く","前腕と腕の外側"],["呼吸","上げて吐く"]],
-  pushdown:[["形","肘を脇に固定"],["効く","腕の裏。伸ばしきりで固まる"],["意識","下で1秒止める"],["呼吸","押して吐く"]],
-  skull:[["形","肘は狭く。額の少し後ろへ"],["効く","腕の裏が伸びる"],["意識","顔の近くはゆっくり"]],
-  legraise:[["意識","脚を振らず、骨盤を巻き上げる"],["効く","下腹"],["呼吸","上げて吐く"],["意識","上で1拍止める"]],
-  cablecrunch:[["意識","肋骨を骨盤に近づける"],["効く","腹の真ん中"],["形","お尻は動かさない"],["呼吸","丸めて吐き切る"]],
-  abwheel:[["意識","肋骨をしまい、お尻を締める"],["形","腰が反る手前まで"],["効く","腹全体"],["呼吸","戻りながら吐く"]],
-  frontsquat:[["形","肘を高く"],["形","上体を立てたまま"],["効く","太ももの前"]],
-  lunge:[["形","大きく踏み出す"],["意識","前のかかとで押す"],["効く","前脚のお尻"]],
-  calf:[["意識","下で伸ばしきる"],["意識","上で1秒止める"],["効く","ふくらはぎ"]],
-  tbar:[["形","胸を張る"],["意識","みぞおちへ引く"],["効く","背中の真ん中"]],
-  backext:[["意識","お尻で上がる"],["形","体がまっすぐで止める"],["効く","お尻と腰"]],
-  incdb:[["形","30°の角度"],["効く","胸の上部"],["意識","肘は手首の真下"]],
-  pecdeck:[["意識","閉じて1秒絞る"],["効く","胸の内側"],["形","肘は軽く曲げる"]],
-  pushup:[["形","頭からかかとまで一直線"],["形","肘は45°"],["効く","胸"]],
-  reardelt:[["意識","肘から大きく開く"],["効く","肩の後ろ"],["形","軽い重さで"]],
-  upright:[["意識","肘から上げる"],["形","胸の高さまで"],["効く","肩の横"]],
-  shrug:[["意識","耳へまっすぐ上げる"],["意識","上で1秒止める"],["効く","首の付け根"]],
-  preacher:[["形","脇をパッドにつける"],["効く","力こぶの下側"],["意識","下で弾まない"]],
-  ohext:[["形","肘を頭の近くに"],["効く","腕の裏が伸びる"],["意識","反らない"]],
-  rustwist:[["意識","腕でなく肋骨をひねる"],["目線","目は重りを追う"],["効く","脇腹"]],
-  woodchop:[["意識","腰から回す"],["形","腕は長いまま"],["効く","脇腹"]]
+  squat:[["目線","2メートル先の床を見る"],["呼吸","しゃがむ前に大きく吸って、お腹に力を入れる"],["コツ","足の裏全体で床を踏んで立ち上がる"],["効く所","お尻と太ももの前"],["姿勢","膝はつま先と同じ向きに曲げる"],["コツ","立つときは、胸を起こすつもりで"],["姿勢","かかとを浮かせない"]],
+  deadlift:[["目線","少し先の床を見て、首を反らさない"],["コツ","バーを引くより、足で床を押す"],["姿勢","バーは脚に沿わせて上げる"],["呼吸","引く前に吸って、お腹に力を入れる"],["効く所","お尻と太ももの裏。腰が張るなら重すぎる"],["コツ","脇を締めて、バーを体に引きつけておく"],["姿勢","下ろすときは、お尻を後ろへ引く"]],
+  bench:[["目線","天井の同じ一点を見続ける"],["姿勢","胸を張り、肩を耳から遠ざける"],["コツ","バーを強く握る"],["呼吸","下ろしながら吸い、押しながら吐く"],["効く所","胸全体"],["姿勢","バーは乳首のあたりへ下ろす"],["コツ","足を床に踏ん張ったまま押す"]],
+  latpull:[["コツ","先に肩を下げ、それから肘を引く"],["コツ","肘を脇腹へ引き寄せる"],["目線","斜め上を見る"],["効く所","脇の下から背中の外側"],["呼吸","引きながら吐き、戻しながら吸う"],["姿勢","胸を張って、バーを鎖骨へ引く"]],
+  ohp:[["姿勢","お尻とお腹に力を入れ、腰を反らさない"],["目線","まっすぐ前を見る"],["呼吸","押す前に吸い、押し上げてから吐く"],["効く所","肩の前と横"],["姿勢","肘はバーの真下に置く"],["コツ","バーが額を過ぎたら、頭を腕の間に入れる"]],
+  row:[["姿勢","上体は前に倒したまま、起こさない"],["コツ","手ではなく肘で引く"],["効く所","左右の肩甲骨の間"],["呼吸","引きながら吐き、下ろしながら吸う"],["目線","1メートル先の床を見る"],["コツ","引ききった所で一瞬止める"]],
+  pullup:[["コツ","先に肩を下げ、それから体を引き上げる"],["コツ","胸をバーに近づける"],["効く所","脇の下から背中の外側"],["姿勢","足を組んで、体を揺らさない"],["呼吸","上がりながら吐く"],["コツ","3秒かけて下りる"]],
+  rdl:[["コツ","お尻を後ろへ突き出していく"],["効く所","太ももの裏が伸びる"],["姿勢","膝は軽く曲げたまま動かさない"],["目線","2メートル先の床を見る"],["姿勢","バーは太ももに沿わせて下ろす"],["呼吸","下ろしながら吸い、立ちながら吐く"]],
+  legpress:[["姿勢","つま先ではなく、足の裏全体で押す"],["姿勢","膝はつま先と同じ向きに曲げる"],["効く所","太ももの前とお尻"],["姿勢","腰をシートから浮かせない"],["呼吸","下ろしながら吸い、押しながら吐く"],["コツ","膝を伸ばしきる手前で折り返す"]],
+  bulgarian:[["コツ","真下にしゃがむ"],["効く所","前の脚のお尻"],["姿勢","体重は前の脚にかける"],["目線","正面の一点を見て、ふらつきを抑える"],["呼吸","しゃがみながら吸い、立ちながら吐く"]],
+  legcurl:[["コツ","かかとをお尻に近づける"],["効く所","太ももの裏"],["姿勢","腰をパッドから浮かせない"],["呼吸","曲げながら吐き、戻しながら吸う"],["コツ","3秒かけて戻す"]],
+  legext:[["コツ","膝を伸ばしきって1秒止める"],["コツ","勢いをつけず、じわっと上げる"],["姿勢","背中をシートにつけておく"],["効く所","太ももの前"],["呼吸","上げながら吐く"]],
+  cablerow:[["姿勢","胸を張って座る"],["コツ","おへそに向けて引く。肩は上げない"],["効く所","背中の真ん中"],["姿勢","上体を後ろへ倒しすぎない"],["呼吸","引きながら吐く"]],
+  dbrow:[["コツ","ダンベルを腰の横へ引き上げる"],["効く所","背中の外側"],["姿勢","体をひねらず、両肩を水平に保つ"],["コツ","下ろしたら、腕をしっかり伸ばす"],["呼吸","引きながら吐く"]],
+  incline:[["姿勢","バーは鎖骨の少し下へ下ろす"],["効く所","胸の上のほう"],["姿勢","胸を張ったまま押す"],["目線","天井の同じ一点を見続ける"],["呼吸","下ろしながら吸い、押しながら吐く"]],
+  dbpress:[["姿勢","ダンベルは肘の真上に保つ"],["効く所","胸全体。下ろすと外側が伸びる"],["コツ","上でダンベル同士をぶつけない"],["コツ","押しながら、少し内側へ寄せる"],["呼吸","下ろしながら吸う"]],
+  chestpress:[["姿勢","グリップが胸の高さに来るよう、座面を合わせる"],["姿勢","肩を前に突き出さない"],["効く所","胸の真ん中"],["呼吸","押しながら吐く"]],
+  cablefly:[["コツ","太い木の幹に抱きつくように、腕を閉じる"],["効く所","胸の内側"],["姿勢","肘は軽く曲げたまま動かさない"],["呼吸","閉じながら吐く"],["コツ","両手が合わさった所で1秒止める"]],
+  dips:[["姿勢","体を少し前に傾ける"],["効く所","胸の下のほうと二の腕の裏"],["姿勢","肩をすくめない"],["呼吸","下りながら吸い、押しながら吐く"]],
+  dbohp:[["姿勢","耳の高さから押し上げる"],["姿勢","腰を反らさない"],["効く所","肩の前と横"],["呼吸","押しながら吐く"]],
+  lateral:[["コツ","手ではなく、肘を持ち上げる"],["コツ","ダンベルを体から遠くへ運ぶ"],["効く所","肩の横"],["姿勢","肩の高さまで上げたら止める"],["姿勢","肩をすくめない"],["コツ","2秒かけて下ろす"]],
+  facepull:[["コツ","ロープを顔の高さへ引く"],["効く所","肩の後ろ"],["姿勢","引ききったとき、肘は肩より高く"],["呼吸","引きながら吐く"]],
+  bbcurl:[["姿勢","肘は脇腹につけたまま"],["効く所","力こぶ"],["姿勢","上体を反らさない"],["呼吸","上げながら吐く"]],
+  curl:[["コツ","小指を外へひねりながら上げる"],["姿勢","肘の位置を動かさない"],["効く所","力こぶ"],["コツ","3秒かけて下ろす"]],
+  hammer:[["姿勢","親指を上に向けて握り、肘は動かさない"],["効く所","二の腕の外側と前腕"],["呼吸","上げながら吐く"]],
+  pushdown:[["姿勢","肘は脇腹につけたまま"],["効く所","二の腕の裏"],["コツ","肘を伸ばしきって1秒止める"],["呼吸","押しながら吐く"]],
+  skull:[["姿勢","肘を外に開かない"],["効く所","二の腕の裏が伸びる"],["コツ","顔の近くではゆっくり動かす"]],
+  legraise:[["コツ","脚を振り上げず、腰を丸めて持ち上げる"],["効く所","下腹"],["呼吸","上げながら吐く"],["コツ","上で一瞬止める"]],
+  cablecrunch:[["コツ","みぞおちをおへそに近づけるように丸まる"],["効く所","お腹の真ん中"],["姿勢","お尻の位置は動かさない"],["呼吸","丸まりながら息を吐ききる"]],
+  abwheel:[["姿勢","お腹とお尻に力を入れておく"],["姿勢","腰が反る手前で止める"],["効く所","お腹全体"],["呼吸","戻りながら吐く"]],
+  frontsquat:[["姿勢","肘を高く上げておく"],["姿勢","上体を起こしたまましゃがむ"],["効く所","太ももの前"]],
+  lunge:[["姿勢","大きく一歩踏み出す"],["コツ","前の足のかかとで床を押す"],["効く所","前の脚のお尻"]],
+  calf:[["コツ","かかとをしっかり下げる"],["コツ","上がりきった所で1秒止める"],["効く所","ふくらはぎ"]],
+  tbar:[["姿勢","胸を張る"],["コツ","みぞおちへ引く"],["効く所","背中の真ん中"]],
+  backext:[["コツ","お尻の力で上体を起こす"],["姿勢","体が一直線になったら止める"],["効く所","お尻と腰"]],
+  incdb:[["姿勢","ベンチの角度は30度"],["効く所","胸の上のほう"],["姿勢","ダンベルは肘の真上に保つ"]],
+  pecdeck:[["コツ","閉じた所で1秒止める"],["効く所","胸の内側"],["姿勢","肘は軽く曲げたまま"]],
+  pushup:[["姿勢","頭からかかとまで一直線"],["姿勢","脇は軽く開く"],["効く所","胸"]],
+  reardelt:[["コツ","肘を横へ大きく開く"],["効く所","肩の後ろ"],["コツ","軽い重さで丁寧に"]],
+  upright:[["コツ","肘を先に上げる"],["姿勢","胸の高さまで上げる"],["効く所","肩の横"]],
+  shrug:[["コツ","肩を耳へまっすぐ近づける"],["コツ","上で1秒止める"],["効く所","首の付け根"]],
+  preacher:[["姿勢","脇をパッドにつける"],["効く所","力こぶ"],["コツ","下で反動をつけない"]],
+  ohext:[["姿勢","肘を頭の近くに保つ"],["効く所","二の腕の裏が伸びる"],["姿勢","腰を反らさない"]],
+  rustwist:[["コツ","腕ではなく、胸ごとひねる"],["目線","重りを目で追う"],["効く所","脇腹"]],
+  woodchop:[["コツ","腕ではなく、体をひねって引く"],["姿勢","肘は伸ばしたまま"],["効く所","脇腹"]]
 };
 const GCUE = {
-  squat:[["形","膝を内に入れない"],["意識","かかとで床を踏む"],["効く","お尻の下が伸びる深さまで"],["呼吸","下で息を抜かない"],["目線","目線を落とさない"],["意識","毎回同じ深さ"]],
-  hinge:[["意識","下へ、でなく後ろへ"],["形","重りは体の近くを通す"],["形","背中は一枚の板"],["効く","太もも裏のストレッチを感じる"],["意識","最後はお尻を締めて立つ。反らない"],["呼吸","毎回、腹を固め直す"]],
-  pushh:[["意識","肩甲骨を寄せたまま"],["形","肘は脇から45°"],["形","手首の真下に肘"],["意識","下ろしはゆっくり、押すのは速く"],["効く","胸が伸びてから押す"],["呼吸","押す瞬間に強く吐く"]],
-  pushv:[["意識","お尻と腹を固める"],["形","まっすぐ上へ"],["効く","肩が丸く熱くなる"],["呼吸","上で吐き、下で吸う"]],
-  pullv:[["意識","肩を下げてから引く"],["意識","手はフック。肘で引く"],["形","上で伸ばしきる"],["効く","背中の横が縮む"],["呼吸","引いて吐く"]],
-  pullh:[["意識","手でなく肘を後ろへ"],["意識","寄せて1拍"],["形","上体は動かさない"],["効く","肩甲骨の間"],["形","首は長く。すくめない"]],
-  legm:[["意識","上で1秒止める"],["意識","下ろしは上げる倍の時間"],["形","お尻をパッドにつけたまま"],["効く","伸びきって、縮みきる"]],
-  curl:[["形","肘は脇腹から離さない"],["意識","体が揺れたら重すぎ"],["意識","上で絞り、3秒で下ろす"],["形","手首はまっすぐ"]],
-  tri:[["形","上腕は動かさない"],["意識","伸ばしきって1拍"],["形","肘は前を向ける"],["効く","腕の裏がパンパン"]],
-  raise:[["意識","肘が先、手はあと"],["意識","下ろしもトレーニング"],["形","肩を耳から離す"],["意識","反動が出たらそこまで"]],
-  core:[["意識","腹で動く。股関節で動かない"],["呼吸","縮めながら強く吐く"],["意識","ゆっくりほどキツい"],["形","首や腕で引かない"]],
-  fly:[["意識","大きな木を抱く"],["効く","閉じた瞬間に胸を絞る"],["形","肩が楽な範囲で開く"],["形","胸を張ったまま"]]
+  squat:[["姿勢","膝を内側に入れない"],["コツ","かかとに体重を残す"],["姿勢","太ももが床と平行になるまで下ろす"],["呼吸","しゃがんでいる間は息を止める"],["目線","下を向かない"],["コツ","毎回、同じ深さまで"]],
+  hinge:[["コツ","しゃがむのではなく、お尻を後ろへ引く"],["姿勢","重りは体の近くを通す"],["姿勢","背中を丸めない"],["効く所","太ももの裏が伸びる"],["コツ","立ったらお尻に力を入れる。腰は反らさない"],["呼吸","1回ごとに息を吸い直す"]],
+  pushh:[["姿勢","胸を張ったまま押す"],["姿勢","脇は軽く開く。真横には開かない"],["姿勢","手首の真下に肘を置く"],["コツ","ゆっくり下ろして、力強く押す"],["コツ","胸が伸びたのを感じてから押す"],["呼吸","押すときに強く吐く"]],
+  pushv:[["姿勢","お尻とお腹に力を入れる"],["コツ","真上に押す"],["効く所","肩全体"],["呼吸","下ろしながら吸う"]],
+  pullv:[["コツ","先に肩を下げ、それから引く"],["コツ","手ではなく肘で引く"],["コツ","戻すときは、腕をしっかり伸ばす"],["効く所","背中の外側"],["呼吸","引きながら吐く"]],
+  pullh:[["コツ","手ではなく肘を後ろへ引く"],["コツ","引ききった所で一瞬止める"],["姿勢","上体を揺らさない"],["効く所","左右の肩甲骨の間"],["姿勢","肩をすくめない"]],
+  legm:[["コツ","いちばん縮んだ所で1秒止める"],["コツ","上げるより、下ろすほうをゆっくり"],["姿勢","お尻をシートから浮かせない"],["コツ","最後まで伸ばし、最後まで曲げる"]],
+  curl:[["姿勢","肘を脇腹から離さない"],["コツ","体が揺れるなら重すぎる"],["コツ","上で力を込め、3秒かけて下ろす"],["姿勢","手首を曲げない"]],
+  tri:[["姿勢","肘から上は動かさない"],["コツ","肘を伸ばしきって一瞬止める"],["姿勢","肘を外に開かない"],["効く所","二の腕の裏"]],
+  raise:[["コツ","肘を先に上げ、手はあとからついてくる"],["コツ","下ろすときも力を抜かない"],["姿勢","肩をすくめない"],["コツ","反動を使いはじめたら、そこで終わり"]],
+  core:[["コツ","脚ではなく、お腹を縮めて動く"],["呼吸","縮めながら強く吐く"],["コツ","ゆっくり動くほど効く"],["姿勢","首や腕の力で引かない"]],
+  fly:[["コツ","太い木の幹に抱きつくように"],["コツ","閉じた所で胸に力を込める"],["姿勢","肩が痛まない範囲で開く"],["姿勢","胸を張ったまま"]]
 };
 const GENERAL = [
-  ["呼吸","キツい所で吐く。戻りで吸う"],["意識","崩れたら速さを落とす。幅は削らない"],["呼吸","殴られる直前のように腹を固める"],
-  ["意識","下ろしに2秒かける"],["意識","使わない所の力を抜く"],["意識","最後の1回も、1回目と同じ幅"],
-  ["意識","強く握る。全身が締まる"],["形","重りに触る前に足を決める"],["意識","意識は1つだけ"],
-  ["効く","狙う筋肉に手を当てるイメージ"],["呼吸","鼻から吸って、口から長く吐く"],["意識","音を聞いて動く。数えなくていい"]
+  ["呼吸","力を出すときに吐き、戻すときに吸う"],["コツ","きつくなったら、動きの幅ではなく速さを落とす"],["呼吸","お腹に力を入れてから動きはじめる"],
+  ["コツ","2秒かけて下ろす"],["コツ","使わない所の力は抜く"],["コツ","最後の1回も、最初の1回と同じ動きで"],
+  ["コツ","しっかり握る"],["姿勢","重りを持つ前に、足の位置を決める"],["コツ","気をつけることは1つだけでいい"],
+  ["コツ","効かせたい筋肉に意識を向ける"],["呼吸","鼻から吸って、口から長く吐く"],["コツ","回数は数えなくていい。ベルが鳴るまで続ける"]
 ];
 /* ============ how-to cards (Japanese) ============
-   a = why it's worth doing / m = where it works / p = the three points of correct form, in the order you do them.
-   Shown on a long press, and again in the countdown before the exercise so you can rehearse it in your head. */
+   a = what it is for / m = where it works / p = the three steps of correct form, in the order you do them.
+   Shown on a long press, and on the READY screen before the exercise so you can rehearse it in your head. */
 const HOW = {
-  squat:["下半身とお尻を一度に鍛える、脚の王様。","太もも前・お尻・内もも",["足は肩幅、つま先は少し外へ","お尻を後ろに引き、太ももが床と平行まで","かかとで床を押し、胸から立ち上がる"]],
-  legpress:["腰に負担をかけず、脚を限界まで追い込める。","太もも前・お尻",["足はプレートの中央、肩幅に置く","膝が胸に近づくまで下ろす。腰は浮かせない","足裏全体で押し、伸ばしきる手前で切り返す"]],
-  rdl:["太もも裏とお尻を伸ばしながら鍛える。後ろ姿が変わる。","太もも裏・お尻",["膝は軽く曲げて固定","お尻を後ろへ引き、バーは太ももをなでて下ろす","裏が伸びきったら、お尻を締めて立つ"]],
-  bulgarian:["片脚ずつ、お尻に深く効く。左右差も整う。","お尻・太もも前",["後ろ足をベンチに乗せ、前足は大きく前へ","まっすぐ真下へ沈む","前足のかかとで押して上がる"]],
-  legcurl:["太もも裏だけを縮めきれる。","太もも裏",["膝とマシンの軸を合わせる","腰を浮かせず、かかとをお尻へ巻く","戻りは3秒かける"]],
-  legext:["太ももの前だけを焼ける。膝上の形が出る。","太もも前",["膝とマシンの軸を合わせる","蹴らずに持ち上げ、上で1秒止める","ゆっくり下ろす"]],
-  deadlift:["全身の背面を一度に。いちばん重い重量を扱える。","背中・お尻・太もも裏",["バーは足の中央の真上、すねの近く","背中を一枚の板にして、床を足で押す","バーは体をこすって上がり、お尻を締めて立つ"]],
-  latpull:["背中の広がりを作る。逆三角形の土台。","背中の横・腕",["太ももをパッドで固定、肩幅より広く握る","まず肩を下げ、肘を下へ引く","鎖骨の上まで引き、ゆっくり戻す"]],
-  pullup:["自分の体重で背中を鍛える王道。","背中の横・腕",["肩幅より少し広く握る","肩を下げてから、胸をバーへ","3秒かけて下りきる"]],
-  row:["背中の厚みを作る。重く引ける。","背中の中央・背中の横",["上体は45°で固定","へそへ向けて肘を後ろへ引く","寄せて1拍、ゆっくり下ろす"]],
-  cablerow:["背中の真ん中を、安全に追い込める。","背中の中央",["胸を張って座り、膝は軽く曲げる","へそへ引き、肩甲骨を寄せる","戻すとき背中も前へ伸ばす"]],
-  dbrow:["片側ずつ、背中を大きく動かせる。","背中の横",["ベンチに片手片膝。背中は平らに","ダンベルを腰のポケットへ引く","下では腕を長く伸ばす"]],
-  bench:["胸・肩・腕の裏を一度に。上半身の基準。","胸・肩の前・腕の裏",["目はバーの真下。肩甲骨を寄せて下げる","みぞおちの少し上へ下ろす","足で床を押し、まっすぐ押し上げる"]],
-  incline:["胸の上部を作る。正面から見た厚みが変わる。","胸の上部・肩の前",["ベンチは30〜45°","鎖骨の下へ下ろす","肩甲骨を寄せたまま押す"]],
-  dbpress:["可動域が広く、胸を深く伸ばせる。","胸・肩の前",["ダンベルを膝で蹴り上げて構える","胸が伸びるまで、肘を斜め下へ","押しながら少し内へ寄せる"]],
-  chestpress:["軌道が決まっていて、限界まで安全に押せる。","胸",["グリップが胸の真ん中に来るよう座る","肩を前に出さずに押す","ゆっくり戻して胸を伸ばす"]],
-  cablefly:["胸の内側を絞りきれる。","胸",["一歩前に出て、軽く前傾","肘の角度は固定し、大きく弧を描く","手が合わさったら1秒絞る"]],
-  dips:["体重で、胸の下部と腕の裏を鍛える。","胸の下部・腕の裏",["少し前傾し、肘は後ろへ","肩が肘の高さまで下りる","肩をすくめずに押し上げる"]],
-  ohp:["肩を大きくする基本。立って全身で押す。","肩・腕の裏",["バーは鎖骨の上、肘はバーの真下","お尻と腹を固め、顔の前をまっすぐ上へ","バーが頭を越えたら頭を前へ"]],
-  dbohp:["肩を左右別々に、深く動かせる。","肩",["耳の高さで構える","反らずにまっすぐ押し上げる","下ろしはゆっくり"]],
-  lateral:["肩の横を作る。肩幅が広く見える。","肩の横",["軽い重さで、肘を軽く曲げる","肘から、肩の高さまで横へ","2秒かけて下ろす"]],
-  facepull:["肩の後ろを鍛え、姿勢と肩を守る。","肩の後ろ・背中の上",["ロープを目の高さにセット","親指を後ろへ向け、眉の高さへ引く","最後は両腕でガッツポーズの形"]],
-  bbcurl:["力こぶを重く鍛える定番。","力こぶ",["肩幅で握り、肘は脇腹に固定","反動を使わず巻き上げる","3秒かけて下ろす"]],
-  curl:["力こぶの頂点を作る。","力こぶ",["肘を脇腹に固定","小指を上へ回しながら巻き上げる","下ろしは3秒"]],
-  hammer:["腕を太く見せる。前腕と腕の外側。","腕の外側・前腕",["親指を上にして握る","肘を動かさずに巻き上げる","ゆっくり下ろす"]],
-  pushdown:["腕の太さの3分の2は腕の裏。手軽に追い込める。","腕の裏",["肘を脇に固定","下で伸ばしきって1秒","肘から先だけで戻す"]],
-  skull:["腕の裏を伸ばして効かせる。","腕の裏",["肘を天井へ向けて固定","額の少し後ろへ下ろす","肘を開かずに伸ばす"]],
-  legraise:["下腹を鍛える。ぶら下がるだけで背中も伸びる。","下腹",["バーにぶら下がり、揺れを止める","骨盤を巻き上げるように脚を上げる","ゆっくり下ろす"]],
-  cablecrunch:["腹筋に重さをかけて鍛えられる。","腹の真ん中",["ロープを頭の横に固定してひざまずく","肋骨を骨盤へ近づけて丸める","お尻は動かさない"]],
-  abwheel:["腹全体を、最も強く鍛える道具のひとつ。","腹全体",["膝をつき、お尻を締める","腰が反る手前まで転がす","腹で引き戻す"]],
-  frontsquat:["上体を立てたまま、太ももの前に集中できる。","太もも前・お尻",["バーは鎖骨の上、肘を高く","上体を立てたまましゃがむ","かかとで押して立つ"]],
-  lunge:["歩きながら、お尻と脚をまとめて鍛える。","お尻・太もも",["大きく一歩踏み出す","後ろの膝が床に近づくまで沈む","前のかかとで押して次の一歩"]],
-  calf:["ふくらはぎを作る。","ふくらはぎ",["つま先を台に乗せる","下で伸ばしきる","上で1秒止める"]],
-  tbar:["背中の厚みを、重く作れる。","背中の中央",["胸を張り、上体は45°","みぞおちへ引く","寄せて1拍"]],
-  backext:["腰とお尻を守る背中を作る。","お尻・腰",["パッドは腰骨の下","お尻で上体を起こす","体がまっすぐで止める。反らない"]],
-  incdb:["胸の上部を深く伸ばせる。","胸の上部",["ベンチは30°","肘は手首の真下","胸の上が伸びてから押す"]],
-  pecdeck:["胸の内側を、安全に絞りきれる。","胸",["グリップは胸の高さ","肘を軽く曲げたまま閉じる","閉じて1秒絞る"]],
-  pushup:["どこでもできる胸の基本。","胸・腕の裏",["頭からかかとまで一直線","肘は45°で、胸を床へ","床を押しのける"]],
-  reardelt:["肩の後ろを作る。横から見た肩が丸くなる。","肩の後ろ",["前傾して胸を張る","肘から大きく開く","軽い重さで、ゆっくり"]],
-  upright:["肩の横と首の付け根をまとめて。","肩の横・首の付け根",["肩幅で握る","肘から胸の高さまで上げる","肩が痛む手前で止める"]],
-  shrug:["首の付け根を盛り上げる。","首の付け根",["腕は伸ばしたまま","耳へまっすぐ肩を上げる","上で1秒止める"]],
-  preacher:["力こぶの下側を、反動なしで。","力こぶ",["脇をパッドにつける","下で伸ばしきるが、弾まない","上で絞る"]],
-  ohext:["腕の裏の長い筋肉を、伸ばして効かせる。","腕の裏",["ダンベルを両手で頭の後ろへ","肘は頭の近くで固定","伸ばしきって1拍"]],
-  rustwist:["脇腹を鍛え、ひねる力を作る。","脇腹",["上体を少し後ろへ倒す","腕でなく肋骨からひねる","目は重りを追う"]],
-  woodchop:["全身でひねる力を作る。","脇腹・体幹",["ケーブルを斜め上にセット","腕は長いまま、腰から回す","戻りはゆっくり"]]
+  squat:["脚とお尻をまとめて鍛える、下半身の基本種目。","太ももの前・お尻",["足を肩幅に開き、つま先を少し外へ向ける","お尻を後ろへ引きながら、太ももが床と平行になるまでしゃがむ","足の裏全体で床を押して立ち上がる"]],
+  legpress:["腰への負担が少なく、脚をしっかり追い込める。","太ももの前・お尻",["足を肩幅に開いて、プレートの真ん中に置く","腰が浮かない所まで、膝を深く曲げる","足の裏全体で押し、膝を伸ばしきる手前で折り返す"]],
+  rdl:["太ももの裏とお尻を、伸ばしながら鍛える。","太ももの裏・お尻",["膝を軽く曲げ、その角度を保つ","お尻を後ろへ引きながら、バーを太ももに沿って下ろす","太ももの裏が伸びきったら、お尻に力を入れて立つ"]],
+  bulgarian:["片脚ずつ鍛える。お尻によく効き、左右の差も整う。","お尻・太ももの前",["後ろの足をベンチにのせ、前の足は大きく前に出す","真下にしゃがむ","前の足のかかとで床を押して立つ"]],
+  legcurl:["太ももの裏だけを狙って鍛える。","太ももの裏",["膝の位置を、マシンの回転軸に合わせる","腰を浮かせずに、かかとをお尻へ近づける","3秒かけて戻す"]],
+  legext:["太ももの前だけを狙って鍛える。","太ももの前",["膝の位置を、マシンの回転軸に合わせる","勢いをつけずに膝を伸ばし、1秒止める","ゆっくり下ろす"]],
+  deadlift:["体の後ろ側を一度に鍛える。いちばん重い重量を扱える種目。","背中・お尻・太ももの裏",["足の真ん中の上にバーが来るように立つ","背中をまっすぐに保ち、足で床を押して持ち上げる","バーを脚に沿わせて上げ、まっすぐ立つ"]],
+  latpull:["背中の広がりをつくる。逆三角形の体の土台。","背中の外側・腕",["太ももをパッドで固定し、肩幅より広く握る","肩を下げてから、肘を脇腹へ引き寄せる","バーを鎖骨まで引き、ゆっくり戻す"]],
+  pullup:["自分の体重で背中を鍛える。","背中の外側・腕",["肩幅より少し広く握ってぶら下がる","肩を下げてから、胸をバーに近づける","3秒かけて、腕が伸びるまで下りる"]],
+  row:["背中の厚みをつくる。重い重量で引ける。","背中の真ん中・外側",["膝を軽く曲げ、上体を前に倒す","バーをおへそに向けて引く","一瞬止めてから、ゆっくり下ろす"]],
+  cablerow:["背中の真ん中を、座ったまま安全に鍛える。","背中の真ん中",["胸を張って座り、膝を軽く曲げる","おへそに向けて引き、左右の肩甲骨を寄せる","背中が伸びるまで、ゆっくり戻す"]],
+  dbrow:["片側ずつ、背中を大きく動かして鍛える。","背中の外側",["ベンチに片手と片膝をつき、背中を平らにする","ダンベルを腰の横へ引き上げる","腕が伸びるまで下ろす"]],
+  bench:["胸・肩・二の腕をまとめて鍛える、上半身の基本種目。","胸・肩の前・二の腕の裏",["バーの真下に目が来る位置に寝て、胸を張る","バーを乳首のあたりへ下ろす","足を踏ん張り、まっすぐ押し上げる"]],
+  incline:["胸の上のほうを鍛える。正面から見た厚みが出る。","胸の上部・肩の前",["ベンチの角度を30〜45度にする","バーを鎖骨の少し下へ下ろす","胸を張ったまま押し上げる"]],
+  dbpress:["バーより深く下ろせるので、胸がよく伸びる。","胸・肩の前",["ダンベルを膝にのせ、寝ながら胸の横へ運ぶ","胸が伸びる所まで下ろす","少し内側へ寄せながら押し上げる"]],
+  chestpress:["動く方向が決まっているので、安全に追い込める。","胸",["グリップが胸の高さに来るよう、座面を合わせる","肩を前に突き出さずに押す","胸が伸びるまで、ゆっくり戻す"]],
+  cablefly:["胸の内側まで、しっかり縮められる。","胸",["一歩前に出て、上体を少し前に傾ける","肘を軽く曲げたまま、弧を描いて腕を閉じる","両手が合わさった所で1秒止める"]],
+  dips:["自分の体重で、胸の下のほうと二の腕の裏を鍛える。","胸の下部・二の腕の裏",["体を少し前に傾ける","肩が肘の高さに来るまで下りる","肩をすくめずに押し上げる"]],
+  ohp:["肩を大きくする基本種目。立ったまま全身で押す。","肩・二の腕の裏",["バーを鎖骨の上にのせ、肘をバーの真下に置く","お尻とお腹に力を入れ、顔の前を通して真上へ押す","バーが額を過ぎたら、頭を腕の間に入れる"]],
+  dbohp:["左右別々に、肩を大きく動かして鍛える。","肩",["ダンベルを耳の高さに構える","腰を反らさず、真上に押し上げる","ゆっくり下ろす"]],
+  lateral:["肩の横を鍛える。肩幅が広く見えるようになる。","肩の横",["軽めのダンベルを持ち、肘を少し曲げる","肘を先に、肩の高さまで真横へ上げる","2秒かけて下ろす"]],
+  facepull:["肩の後ろを鍛える。姿勢がよくなり、肩を痛めにくくなる。","肩の後ろ・背中の上部",["ロープを顔の高さにセットする","ロープを左右に開きながら、顔へ引き寄せる","肘を肩より高く保ち、ゆっくり戻す"]],
+  bbcurl:["力こぶを重い重量で鍛える。","力こぶ",["肩幅で握り、肘を脇腹につける","反動を使わずに持ち上げる","3秒かけて下ろす"]],
+  curl:["力こぶを鍛える。","力こぶ",["肘を脇腹につける","小指を外へひねりながら持ち上げる","3秒かけて下ろす"]],
+  hammer:["二の腕の外側と前腕を鍛える。腕が太く見える。","二の腕の外側・前腕",["親指を上に向けて握る","肘を動かさずに持ち上げる","ゆっくり下ろす"]],
+  pushdown:["二の腕の裏を鍛える。腕の太さの3分の2はここで決まる。","二の腕の裏",["肘を脇腹につける","肘が伸びきるまで押し下げ、1秒止める","肘の位置を変えずに戻す"]],
+  skull:["二の腕の裏を、伸ばしながら鍛える。","二の腕の裏",["仰向けになり、腕を天井へ伸ばす","肘の位置を変えずに、バーを額の上へ下ろす","肘を開かずに伸ばす"]],
+  legraise:["下腹を鍛える。","下腹",["バーにぶら下がり、体の揺れを止める","腰を丸めながら脚を持ち上げる","ゆっくり下ろす"]],
+  cablecrunch:["重さを足していける腹筋の種目。","お腹の真ん中",["ロープを頭の横で握り、膝をつく","みぞおちをおへそに近づけるように丸まる","お尻の位置は動かさない"]],
+  abwheel:["お腹全体を強く鍛える。","お腹全体",["膝をつき、お腹とお尻に力を入れる","腰が反る手前まで前へ転がす","お腹の力で引き戻す"]],
+  frontsquat:["上体を起こしたまましゃがむので、太ももの前によく効く。","太ももの前・お尻",["バーを鎖骨の上にのせ、肘を高く上げる","上体を起こしたまましゃがむ","足の裏全体で床を押して立つ"]],
+  lunge:["歩きながら、お尻と脚をまとめて鍛える。","お尻・太もも",["大きく一歩踏み出す","後ろの膝が床に近づくまで腰を落とす","前の足のかかとで床を押し、次の一歩へ"]],
+  calf:["ふくらはぎを鍛える。","ふくらはぎ",["つま先を台にのせる","かかとをしっかり下げる","上がりきった所で1秒止める"]],
+  tbar:["背中の厚みを、重い重量でつくる。","背中の真ん中",["胸を張り、上体を前に倒す","みぞおちへ引く","一瞬止めてから下ろす"]],
+  backext:["腰とお尻を鍛える。腰を痛めにくい体になる。","お尻・腰",["パッドを脚の付け根に当てる","お尻の力で上体を起こす","体が一直線になったら止める。反らさない"]],
+  incdb:["胸の上のほうを、深く伸ばして鍛える。","胸の上部",["ベンチの角度を30度にする","ダンベルを肘の真上に保って下ろす","胸の上が伸びたのを感じてから押す"]],
+  pecdeck:["胸の内側を、安全に鍛える。","胸",["グリップが胸の高さに来るよう、座面を合わせる","肘を軽く曲げたまま閉じる","閉じた所で1秒止める"]],
+  pushup:["どこでもできる、胸の基本種目。","胸・二の腕の裏",["頭からかかとまでを一直線にする","脇を軽く開き、胸を床に近づける","床を押して戻る"]],
+  reardelt:["肩の後ろを鍛える。横から見た肩に丸みが出る。","肩の後ろ",["上体を前に倒し、胸を張る","肘を横へ大きく開く","軽い重さで、ゆっくり動かす"]],
+  upright:["肩の横と首の付け根をまとめて鍛える。","肩の横・首の付け根",["肩幅で握る","肘を先に、胸の高さまで引き上げる","肩が痛むなら、そこまで上げない"]],
+  shrug:["首の付け根を鍛える。","首の付け根",["腕は伸ばしたままにする","肩を耳へまっすぐ近づける","上で1秒止める"]],
+  preacher:["反動を使えないので、力こぶだけに効く。","力こぶ",["脇をパッドにつける","腕が伸びるまで下ろす。反動はつけない","上で力を込める"]],
+  ohext:["二の腕の裏を、伸ばしながら鍛える。","二の腕の裏",["ダンベルを両手で持ち、頭の後ろへ下ろす","肘を頭の近くに保つ","肘を伸ばしきって一瞬止める"]],
+  rustwist:["脇腹を鍛える。","脇腹",["座って、上体を少し後ろへ倒す","腕ではなく、胸ごと左右にひねる","重りを目で追う"]],
+  woodchop:["体をひねる力を鍛える。","脇腹",["ケーブルを高い位置にセットする","肘を伸ばしたまま、体をひねって斜め下へ引く","ゆっくり戻す"]]
 };
 const howH = id => { const h = HOW[id]; return h ? `<div class="how"><div class="how-a">${h[0]}</div><ol>${h[2].map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""; };
 
 // the extended last set
-const FINAL =["止まったら2呼吸。また動く","ピーンまで終わらない","フォームが崩れたら、その1回で終わり","最後の数回が筋肉を大きくする","重くなったら速さを落として続ける","あと1回、を3回くり返す"];
+const FINAL = ["止まってもいい。2回呼吸して、また動く","ベルが鳴るまで続ける","フォームが崩れたら、そこで終わりにする","最後の数回が、筋肉をいちばん育てる","重く感じたら、ゆっくりでいいので続ける","あと1回だけ。それを繰り返す"];
 
 const $ = id => document.getElementById(id);
 const store = {
@@ -667,14 +728,13 @@ const today = () => ymd(new Date());
 
 /* ============ state ============
    Defaults for hypertrophy, kept fixed and simple:
-   4 sets per exercise (3 + one extended last set), 40 s work, 90 s rest (rests over 60 s grow more muscle;
-   past 90 s the gain levels off), 2 min to switch exercises. */
-const DEF = {v:5, sets:4, work:40, rest:90, change:120, prep:20};   // prep: 20 s to read the first card and get set
+   4 sets per exercise (3 + one extended last set), 40 s work, 90 s rest for the heavy lifts (rests over 60 s
+   grow more muscle; past 90 s the gain levels off). Smaller muscles get less: see setsOf / restOf. */
+const DEF = {v:5, sets:4, work:40, rest:90};
 const GOAL = 3;   // sessions a week
 let plan = store.get("plan", null);
 if (!plan || plan.v !== DEF.v) plan = {...DEF, sel:[], prog:null};
 plan.sel = (plan.sel || []).filter(byId);
-plan.prep = DEF.prep;
 if (plan.mix === undefined) plan.mix = true;   // play over the user's music by default
 let lastW = store.get("lastW", {});
 let logs = store.get("log", []);
@@ -798,7 +858,7 @@ function render(){
   const v = Math.max(0, Math.min(SH.max, Math.round(SH.pos / PX) * SH.step));
   if (v !== SH.last){ SH.last = v; click(); }
   SH.v = v;
-  $("sh-v").innerHTML = v > 0 ? kg(v) + "<small>kg</small>" : "BW";
+  $("sh-v").innerHTML = v > 0 ? kg(v) + "<small>" + (SH.unit || "kg") + "</small>" : "BW";
 }
 function animateTo(target){
   cancelAnimationFrame(SH.raf);
@@ -873,7 +933,7 @@ function weekState(){
 const dotsH = n => Array.from({length:GOAL}, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
 
 /* ============ TRAIN ============ */
-const CONF = [["sets","SETS","",1,2,8],["work","WORK","s",5,20,90],["rest","REST","s",15,30,180],["change","SWITCH","s",30,60,300]];
+const CONF = [["sets","SETS","",1,2,8],["work","WORK","s",5,20,90],["rest","REST","s",15,30,180]];
 function renderPlan(){
   const d = new Date();
   $("today").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " · " + MON[d.getMonth()] + " " + d.getDate();
@@ -914,14 +974,13 @@ function renderWeights(){
   $("weights").innerHTML = plan.sel.length ? plan.sel.map((id,k) => {
     const it = lastItem(id), v = W(id);
     const sub = !it || fromTest(id) ? "" : "Last " + wt(it.weight) + ((it.f || 1) === mode().f && v > it.weight ? ` → <span class="up">+${kg(v - it.weight)}</span>` : "");
-    return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}${sub ? `<small>${sub}</small>` : ""}</div>
+    return `<div class="row"><div class="nm" data-info="${id}">${k+1}. ${byId(id).n}<small>${pl(setsOf(id), "set")} · rest ${restOf(id)}s</small>${sub ? `<small>${sub}</small>` : ""}</div>
       <div class="step"><button class="pm" data-w="${id}" data-d="${-stepOf(id)}">−</button>
       <button class="wv num" data-edit="${id}">${wtH(v)}</button>
       <button class="pm" data-w="${id}" data-d="${stepOf(id)}">+</button></div></div>`;
   }).join("") : `<div class="empty">Pick a quest.</div>`;
 }
-const totalSec = () => { const n = plan.sel.length, st = plan.sets;
-  return plan.prep + n*st*plan.work + plan.sel.reduce((a, id) => a + fx(id), 0) + n*(st-1)*plan.rest + (n-1)*plan.change; };
+const totalSec = () => plan.sel.reduce((a, id) => a + exSec(id), 0) + Math.max(0, plan.sel.length - 1)*SWITCH;
 $("progs").onclick = e => {
   const b = e.target.closest(".prog"); if (!b) return;
   pickQuest(progById(b.dataset.p)); savePlan(); renderPlan();
@@ -943,10 +1002,9 @@ $("weights").onclick = e => {
 let pressed = false;
 function openInfo(id){
   const e = byId(id), h = HOW[id]; if (!h) return;
-  $("info-c").innerHTML = `<div class="info-h"><svg viewBox="0 0 24 24">${e.i}</svg><div><b>${e.n}</b><small>効く — ${h[1]}</small></div></div>${howH(id)}<span class="info-x">TAP TO CLOSE</span>`;
+  $("info-c").innerHTML = `<div class="info-h"><svg viewBox="0 0 24 24">${e.i}</svg><div><b>${e.n}</b><small>${h[1]}</small></div></div>${howH(id)}<span class="info-x">TAP TO CLOSE</span>`;
   $("info").classList.add("on");
 }
-$("info").onclick = () => $("info").classList.remove("on");
 (() => {
   let t = null, sx = 0, sy = 0, el = null;
   const cancel = () => { clearTimeout(t); t = null; el?.classList.remove("press"); el = null; };
@@ -1003,9 +1061,10 @@ function openMeasure(){
   $("measure").scrollTop = 0;
 }
 function renderMeasure(){
-  $("m-body").innerHTML = `<div class="top2"><div class="nm">Bodyweight</div>
+  $("m-body").innerHTML = `<div class="top2"><div class="nm">Body</div>
       <div class="seg" id="m-sex"><button data-s="M" class="${profile.sex === "M" ? "on" : ""}">MEN</button><button data-s="F" class="${profile.sex === "F" ? "on" : ""}">WOMEN</button></div></div>
-    <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) + "<small>kg</small>" : "—"}</button></div>`;
+    <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) : "—"}<small>kg</small></button>
+      <button class="wv num" id="m-h">${profile.h || "—"}<small>cm</small></button></div>`;
   $("m-list").innerHTML = BASE.map(id => { const t = testOf(id);
     return `<div class="mrow"><div class="top2"><div class="nm">${byId(id).n}<small>${t ? "Last " + md(t.date) + ": " + wt(t.w) + " × " + t.reps + " → 1RM " + Math.round(t.e) + " kg" : "First time"}</small></div>
       <span class="est">EST. 1RM<b class="num" id="me-${id}">—</b></span></div>
@@ -1028,6 +1087,7 @@ $("m-list").onclick = e => {
 $("m-body").onclick = e => {
   const s = e.target.closest("[data-s]");
   if (s){ profile.sex = s.dataset.s; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); return; }
+  if (e.target.closest("#m-h")) return editHeight(renderMeasure);
   if (e.target.closest("#m-bw")) openSheet({name:"Bodyweight", sub:"kg", v:profile.bw || 65, step:0.5, max:200, quick:[],
     done:v => { profile.bw = v; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); }});
 };
@@ -1248,13 +1308,17 @@ const segLen = g => clipBuf(g.kind, g.work, g.rest).length / SR;
 function clipBuf(kind, work, rest){
   const key = ck(kind, work, rest);
   if (clips[key]) return clips[key];
-  const F = (b) => { go2(b, 0); steady(b, 2, work - 5); pips(b, work, 1); };
   let b;
   if (kind === "prep"){ b = new Float32Array(rest*SR); pips(b, rest, 0); }
   else if (kind === "test"){ b = new Float32Array(7*SR); pips(b, 4.3, 0); go(b, 4.3); }
-  else if (kind === "lastfinal"){ b = new Float32Array(Math.round((work+TAIL)*SR)); F(b); fin(b, work); }
-  else if (kind === "final"){ b = new Float32Array((work+rest)*SR); F(b); stop(b, work); pips(b, work+rest, work+1); }
-  else { b = new Float32Array((work+rest)*SR); go(b,0); pips(b, work, 1); stop(b, work); pips(b, work+rest, work+1); }
+  else {
+    // a set: "final" = the extended last set, "last…" = the last set of the session; no rest means it ends on the bell
+    b = new Float32Array(Math.round((work + (rest || TAIL))*SR));
+    if (kind.endsWith("final")){ go2(b, 0); steady(b, 2, work - 5); } else go(b, 0);
+    pips(b, work, 1);
+    if (kind.startsWith("last")) fin(b, work); else stop(b, work);
+    if (rest) pips(b, work + rest, work + 1);
+  }
   return clips[key] = b;
 }
 /* Two ways to sound:
@@ -1283,25 +1347,26 @@ $("soundtest").onclick = () => {
   else { au.src = clip("test",0,0); au.currentTime = 0; au.play().catch(()=>{}); }
 };
 
-/* ============ timer ============ */
+/* ============ timer ============
+   One exercise at a time. Each opens on a READY screen with no clock running: read the card, warm up, load the
+   bar, swap the exercise if the station is taken. The round START button gives a 10-second countdown with the
+   first cue, then the sets run. After the last set the next READY screen waits for you.
+   The exercise and the weight to lift stay on screen the whole time. */
 let R = null, tick = null, wake = null;
-const isFinal = g => g.kind === "final" || g.kind === "lastfinal";
-function buildSegs(){
-  const segs = [{kind:"prep", work:0, rest:plan.prep, ex:0, set:0}], n = plan.sel.length;
-  plan.sel.forEach((id, e) => {
-    for (let s = 0; s < plan.sets; s++){
-      const last = s === plan.sets-1, lastEx = e === n-1;
-      const x = last ? fx(id) : 0;
-      segs.push({kind: last ? (lastEx ? "lastfinal" : x ? "final" : "cycle") : "cycle", work: plan.work + x,
-        rest: last ? (lastEx ? 0 : plan.change) : plan.rest, ex:e, set:s});
-    }
-  });
-  let t = 0; segs.forEach(g => { g.at = t; t += g.work + g.rest; });
-  return {segs, total:t};
+const isFinal = g => g.kind.endsWith("final");
+function exSegs(id, lastEx){
+  const n = setsOf(id), segs = [{kind:"prep", work:0, rest:PREP, set:-1}];
+  for (let s = 0; s < n; s++){
+    const last = s === n-1, x = last ? fx(id) : 0;
+    segs.push({kind:(last && lastEx ? "last" : "") + (x ? "final" : "cycle"), work:plan.work + x, rest:last ? 0 : restOf(id), set:s});
+  }
+  return segs;
 }
+const mkItem = (id, orig) => ({id, name:byId(id).n, weight:W(id), f:mode().f || 1, orig:orig || id});
 function cueFor(i){
-  if (!R.cues[i]){ const g = R.segs[i]; R.cues[i] = {c: nextCue(R.items[g.ex].id), f: isFinal(g) && g.work > plan.work ? nextFinal() : null}; }
-  return R.cues[i];
+  const k = R.ex + ":" + i;
+  if (!R.cues[k]) R.cues[k] = {c: nextCue(R.items[R.ex].id), f: isFinal(R.segs[i]) ? nextFinal() : null};
+  return R.cues[k];
 }
 async function lock(){ try { wake = await navigator.wakeLock?.request("screen"); } catch(e){} }
 document.addEventListener("visibilitychange", () => {
@@ -1312,13 +1377,20 @@ document.addEventListener("visibilitychange", () => {
 
 function startRun(){
   savePlan(); setSession();
-  const {segs, total} = buildSegs(), st0 = status();
-  R = {segs, total, i:0, done:{}, cues:{}, key:"", t0:Date.now(), paused:false, prog:plan.prog, mix: plan.mix && !!ac,
-       items: plan.sel.map(id => ({id, name:byId(id).n, weight:W(id), f:mode().f || 1}))};
+  const items = plan.sel.map(id => mkItem(id));
+  R = {items, ex:0, i:0, wait:true, done:items.map(() => 0), cues:{}, key:"", acc:0, t0:Date.now(), paused:false,
+       prog:plan.prog, mix: plan.mix && !!ac, segs:exSegs(items[0].id, items.length === 1)};
   $("timer").classList.add("on");
-  if (R.mix) { R.s0 = ac.currentTime + 0.08; load(); } else { load(); setMedia(); }
+  if (!R.mix) setMedia();
   lock();
   clearInterval(tick); tick = setInterval(draw, 100); draw();
+}
+// the round START button: 10 seconds, then the first set
+function begin(){
+  if (!R || !R.wait) return;
+  R.wait = false; R.paused = false; R.i = 0;
+  if (R.mix){ if (ac.state !== "running") ac.resume(); R.s0 = ac.currentTime + 0.08; }
+  load(); draw();
 }
 // seconds into the current segment
 const segT = () => R.mix ? Math.max(0, ac.currentTime - R.s0) : (au.currentTime || 0);
@@ -1330,15 +1402,25 @@ function load(){
   au.currentTime = 0;
   if (!R.paused) au.play().catch(()=>{});
 }
+const setDone = g => { if (g.set >= 0) R.done[R.ex] = Math.max(R.done[R.ex], g.set + 1); };
 function advance(){
-  if (!R) return;
-  if (R.i >= R.segs.length-1) return finish();
-  if (R.mix) R.s0 += segLen(R.segs[R.i]);   // the next segment starts exactly where this one ends
+  if (!R || R.wait) return;
+  const g = R.segs[R.i];
+  if (R.i >= R.segs.length-1) return R.ex >= R.items.length-1 ? finish() : nextEx();
+  if (R.mix) R.s0 += segLen(g);   // the next segment starts exactly where this one ends
+  R.acc += g.work + g.rest;
   R.i++; load(); draw();
 }
+// on to the READY screen of the next exercise; the bell that is still ringing is left alone
+function nextEx(){
+  R.acc += R.segs[R.i].work;
+  R.ex++; R.i = 0; R.wait = true; R.key = "";
+  R.segs = exSegs(R.items[R.ex].id, R.ex === R.items.length-1);
+  draw();
+}
 au.addEventListener("ended", () => {
-  if (!R || R.mix) return;
-  if (R.segs[R.i].kind !== "prep") R.done[R.i] = true;
+  if (!R || R.mix || R.wait) return;
+  setDone(R.segs[R.i]);
   advance();
 });
 function setMedia(){
@@ -1348,7 +1430,7 @@ function setMedia(){
   navigator.mediaSession.setActionHandler("pause", () => toggle(true));
 }
 function toggle(p){
-  if (!R) return;
+  if (!R || R.wait) return;
   R.paused = p ?? !R.paused;
   if (R.mix) { if (R.paused) ac.suspend(); else ac.resume(); }   // suspending the context freezes its clock too
   else if (R.paused) au.pause(); else au.play().catch(()=>{});
@@ -1359,53 +1441,96 @@ const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
 const cueH = c => `<div class="t-tag">${c.c[0]}</div><div class="t-cue">${c.c[1]}</div>`;
 function draw(){
   if (!R) return;
-  const g = R.segs[R.i], t = segT(), T = $("timer");
-  if (R.mix && !R.paused && t >= segLen(g)) { if (g.kind !== "prep") R.done[R.i] = true; return advance(); }
-  let phase, remain;
-  if (g.kind === "prep"){ phase = "ready"; remain = g.rest - t; }
-  else if (t < g.work){ phase = isFinal(g) && g.work > plan.work ? "final" : "work"; remain = g.work - t; }
-  else { R.done[R.i] = true; phase = g.kind === "lastfinal" ? "end" : "rest"; remain = g.work + g.rest - t; }
+  const T = $("timer"), it = R.items[R.ex], n = setsOf(it.id), g = R.segs[R.i];
+  const later = R.items.slice(R.ex+1).reduce((a,x) => a + exSec(x.id), 0);
+  let phase, remain = 0, left, t = 0;
+  if (R.wait){ phase = "wait"; left = exSec(it.id) + later; }
+  else {
+    t = segT();
+    if (R.mix && !R.paused && t >= segLen(g)) { setDone(g); return advance(); }
+    if (g.kind === "prep"){ phase = "ready"; remain = g.rest - t; }
+    else if (t < g.work){ phase = isFinal(g) ? "final" : "work"; remain = g.work - t; }
+    else {
+      setDone(g);
+      if (g.rest){ phase = "rest"; remain = g.work + g.rest - t; }
+      else if (R.ex < R.items.length-1) return nextEx();
+      else phase = "end";
+    }
+    left = R.segs.slice(R.i).reduce((a,s) => a + s.work + s.rest, 0) - Math.min(t, g.work + g.rest) + later;
+  }
+  const doneSec = R.acc + (R.wait ? 0 : Math.min(t, g.work + g.rest));
+  T.classList.toggle("wait", R.wait);
   T.classList.toggle("work", phase === "work" || phase === "final");
   T.classList.toggle("final", phase === "final");
-  const brief = phase === "ready" || (phase === "rest" && R.segs[R.i+1] && R.segs[R.i+1].ex !== g.ex);
-  T.classList.toggle("brief", brief);
-  const it = R.items[g.ex], nextSeg = R.segs[R.i+1];
-  $("t-phase").textContent = {ready:"READY", work:"WORK", final:"LAST SET", rest:"REST", end:"FINISH"}[phase];
-  $("t-left").textContent = mmss(R.total - Math.min(R.total, g.at + Math.min(t, g.work + g.rest))) + " left";
-  $("t-bar").style.width = Math.min(100, (g.at + t)/R.total*100) + "%";
-  $("t-digits").textContent = phase === "end" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
+  $("t-phase").textContent = {wait:"READY", ready:"GET SET", work:"WORK", final:"LAST SET", rest:"REST", end:"FINISH"}[phase];
+  $("t-left").textContent = mmss(left) + " left";
+  $("t-bar").style.width = Math.min(100, doneSec/Math.max(1, doneSec + left)*100) + "%";
+  $("t-digits").textContent = phase === "end" || phase === "wait" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
+  // the exercise and its weight: always there
+  const wh = it.name + "|" + it.weight;
+  if (wh !== R.wh){
+    R.wh = wh; $("t-exn").textContent = it.name;
+    $("t-exw").innerHTML = wtH(it.weight) + (byId(it.id).q === "DB" && it.weight > 0 ? "<small>×2</small>" : "");
+  }
   // rebuilt only when the phase changes, so the cue holds still while you glance at it
-  const key = R.i + phase;
+  const key = R.ex + it.id + R.i + phase;
   if (key !== R.key){
     R.key = key;
     let h;
-    if (phase === "work" || phase === "final"){
+    if (phase === "wait"){
+      h = `<div class="t-lab">${R.ex + 1} / ${R.items.length} · ${pl(n, "set")} · rest ${restOf(it.id)}s</div>`
+        + (HOW[it.id] ? `<div class="t-part">${HOW[it.id][1]}</div>` : "") + howH(it.id);
+    } else if (phase === "ready"){
+      h = `<div class="t-lab">SET 1 / ${n}</div>${cueH(cueFor(1))}`;
+    } else if (phase === "work" || phase === "final"){
       const c = cueFor(R.i);
-      h = `<div class="t-meta">${it.name} · ${wt(it.weight)} · ${g.set+1}/${plan.sets}</div>${cueH(c)}`
-        + (phase === "final" && c.f ? `<div class="t-fin">${c.f}</div>` : "");
+      h = `<div class="t-lab">SET ${g.set + 1} / ${n}</div>${cueH(c)}` + (c.f ? `<div class="t-fin">${c.f}</div>` : "");
     } else if (phase === "end"){
       h = `<div class="t-meta">All sets done.</div>`;
-    } else if (phase === "ready" || nextSeg.ex !== g.ex){
-      const ni = R.i + 1, nx = R.items[R.segs[ni].ex];
-      // the how-to card again: rehearse the movement in your head while the countdown runs
-      h = `<div class="t-lab">${phase === "ready" ? "FIRST UP" : "NEXT UP"} · ${R.segs[ni].ex + 1} / ${R.items.length}</div><div class="t-nx">${nx.name}</div>
-           <div class="t-meta" style="margin-top:6px">${wt(nx.weight)} · ${pl(plan.sets, "set")}${HOW[nx.id] ? " · " + HOW[nx.id][1] : ""}</div>${howH(nx.id) || cueH(cueFor(ni))}`;
     } else {
-      const ni = R.i + 1, left = plan.sets - g.set - 1, nf = isFinal(R.segs[ni]);
-      h = `<div class="t-meta">${nf && R.segs[ni].work > plan.work ? "NEXT: LAST SET · +" + (R.segs[ni].work - plan.work) + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
+      const ni = R.i + 1, nf = isFinal(R.segs[ni]);
+      h = `<div class="t-lab">${nf ? "NEXT: LAST SET · +" + (R.segs[ni].work - plan.work) + "s" : "NEXT: SET " + (g.set + 2) + " / " + n}</div>${cueH(cueFor(ni))}`;
     }
     $("t-info").innerHTML = h;
   }
   let dots = "";
-  for (let s = 0; s < plan.sets; s++){
-    const idx = 1 + g.ex*plan.sets + s;
-    dots += `<i class="${s === plan.sets-1 ? "f " : ""}${R.done[idx] ? "d" : (idx === R.i && g.kind !== "prep" ? "c" : "")}"></i>`;
-  }
-  $("t-dots").innerHTML = dots;
-  $("t-pp").innerHTML = R.paused ? ICON_PLAY : ICON_PAUSE;
-  if (!R.mix && au.ended && !R.paused) { if (g.kind !== "prep") R.done[R.i] = true; advance(); }
+  for (let s = 0; s < n; s++) dots += `<i class="${s === n-1 && fx(it.id) ? "f " : ""}${s < R.done[R.ex] ? "d" : (!R.wait && g.set === s ? "c" : "")}"></i>`;
+  if (dots !== R.dots) $("t-dots").innerHTML = R.dots = dots;
+  const pk = R.wait ? "s" : R.paused ? "p" : "r";
+  if (pk !== R.pk){ R.pk = pk; $("t-pp").innerHTML = R.wait ? "<b>START</b>" : R.paused ? ICON_PLAY : ICON_PAUSE; }
+  if (!R.mix && !R.wait && au.ended && !R.paused) { setDone(g); advance(); }
 }
-$("t-pp").onclick = () => toggle();
+$("t-pp").onclick = () => { if (R && R.wait) begin(); else toggle(); };
+// the weight can be corrected at any time
+$("t-exw").onclick = () => {
+  if (!R) return;
+  const it = R.items[R.ex]; if (byId(it.id).q === "BW" && !it.weight) return;
+  openSheet({name:it.name, sub:"today", v:it.weight, step:stepOf(it.id), max:maxOf(it.id), quick:[],
+    done:v => { it.weight = v; setW(it.id, v); draw(); }});
+};
+/* SWAP on the READY screen: the station is taken, so do another exercise for the same target.
+   The first choice is always the way back to the planned one. */
+function alts(it){
+  const e = byId(it.id), used = R.items.map(x => x.id);
+  const list = [byId(it.orig), ...(ALT[it.orig] || ALT[it.id] || []).map(byId), ...EX.filter(x => x.g === e.g && x.p === e.p), ...EX.filter(x => x.p === e.p)];
+  return [...new Set(list)].filter(x => !used.includes(x.id)).slice(0, 6);
+}
+$("t-swap").onclick = () => {
+  if (!R || !R.wait) return;
+  const it = R.items[R.ex];
+  $("info-c").innerHTML = `<div class="info-h"><div><b>Swap</b><small>${it.name}</small></div></div>
+    <div class="sw">${alts(it).map(x => `<button data-swap="${x.id}"><b>${x.n}</b><span class="num">${wt(W(x.id))}</span></button>`).join("")}</div>
+    <span class="info-x">TAP TO CLOSE</span>`;
+  $("info").classList.add("on");
+};
+$("info").onclick = e => {
+  const b = e.target.closest("[data-swap]");
+  $("info").classList.remove("on");
+  if (!b || !R || !R.wait) return;
+  R.items[R.ex] = mkItem(b.dataset.swap, R.items[R.ex].orig);
+  R.segs = exSegs(b.dataset.swap, R.ex === R.items.length-1);
+  R.key = ""; draw();
+};
 // ending early takes a deliberate 1.2-second hold
 (() => {
   const b = $("t-end"); let h = null;
@@ -1433,14 +1558,11 @@ function finish(){
   clearInterval(tick); au.pause(); srcStop();
   if (ac && ac.state === "suspended") ac.resume();
   try { wake?.release(); } catch(e){} wake = null;
-  const items = R.items.map((x, e) => {
-    let n = 0; for (let s = 0; s < plan.sets; s++) if (R.done[1 + e*plan.sets + s]) n++;
-    return {...x, sets:n, planned:plan.sets, feel:0};
-  }).filter(x => x.sets > 0);
+  const items = R.items.map(({orig, ...x}, e) => ({...x, sets:R.done[e], planned:setsOf(x.id), feel:0})).filter(x => x.sets > 0);
   const rec = {id:Date.now(), u:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, mode:plan.mode || "std", items};
   const prog = R.prog;
   R = null;
-  $("timer").classList.remove("on", "work", "final", "brief");
+  $("timer").classList.remove("on", "work", "final", "wait"); $("info").classList.remove("on");
   if (!items.length) return;
   doneBefore = status();
   logs.push(rec); store.set("log", logs);
@@ -1467,16 +1589,14 @@ $("d-list").onclick = e => {
 $("start").onclick = () => { initAudio(); startRun(); };
 $("d-ok").onclick = () => { $("done").classList.remove("on"); show("log"); };
 
-/* ============ condition ============
-   Built on Banister's fitness–fatigue model and the acute:chronic workload ratio derived from it.
-   · session load = Σ sets × (seconds/40) × (weight ÷ your reference weight for that lift)
-                    reference = 62% of estimated 1RM if tested, otherwise the first weight you logged
-   · acute A      = load of roughly the last 7 days (exponential average, 7-day time constant)
-   · chronic C    = load of roughly the last 28 days (28-day time constant): what your body is used to
-   · score        = (A ÷ C − 1) × 100.  0 = maintaining, plus = building, minus = under-stimulated
-   · −25 is about 3–4 days off (the twice-a-week-per-muscle guideline starts to slip); −50 is about a week off
-   · the first session is treated as "this, three times a week, is normal", so the line starts at 0 */
-const WARN = -25, BAD = -50, HOT = 50;
+/* ============ momentum ============
+   One tank, 0–100, drawn against the calendar.
+   · a full session adds 35 (scaled by how much of a usual 15-set session it was; a strength test adds 20)
+   · every day drains 8
+   Three sessions a week keep it near full, two hold it, one lets it fall. From full it is empty in about
+   12 days, which is about when strength starts to slip. The chart shows the days you trained, the straight
+   fall to empty if you rest from here, and how far the next session lifts it. */
+const GAIN = 35, DRAIN = 8, FULLSETS = 15;
 function refW(id){
   const r = est(id); if (r) return r.e*PCT;
   for (const r of logs){ const it = r.items.find(x => x.id === id); if (it) return it.weight; }
@@ -1488,61 +1608,139 @@ function loadOf(rec){
     return a + x.sets * (rec.work/40) * k;
   }, 0);
 }
-const scoreOf = (A, C) => C > 0 ? Math.max(-100, Math.min(100, (A/C - 1)*100)) : 0;
-function condition(){
-  if (!logs.length) return null;
-  const byDay = {}; logs.forEach(r => byDay[r.date] = (byDay[r.date] || 0) + loadOf(r));
-  const first = logs.reduce((m,r) => r.date < m ? r.date : m, logs[0].date), td = today();
-  const hist = []; let A = byDay[first]*3/7, C = A;
-  for (let d = fromYmd(first); ymd(d) <= td; d.setDate(d.getDate()+1)){
-    const L = byDay[ymd(d)] || 0; A += (L - A)/7; C += (L - C)/28;
-    hist.push({date:ymd(d), L, s:scoreOf(A, C)});
+function gainOf(d){
+  let g = 0;
+  logs.forEach(r => { if (r.date === d) g += GAIN * Math.min(1.2, loadOf(r)/FULLSETS); });
+  if (tests.some(t => t.date === d)) g += 20;
+  return g;
+}
+function momentum(){
+  const days = [...logs, ...tests].map(r => r.date).sort(); if (!days.length) return null;
+  const td = today(), hist = []; let v = 0;
+  for (let d = fromYmd(days[0]); ymd(d) <= td; d.setDate(d.getDate()+1)){
+    const k = ymd(d), lo = Math.max(0, v - (hist.length ? DRAIN : 0)), g = gainOf(k);
+    v = Math.min(100, lo + g); hist.push({date:k, lo, v, g});
   }
-  const fut = []; let a = A, c = C;
-  for (let i = 0; i < 10; i++){ a -= a/7; c -= c/28; fut.push(scoreOf(a, c)); }
-  return {hist, fut};
+  return {hist, v};
 }
 function renderCond(){
-  const c = condition();
-  if (!c){
-    $("cond").innerHTML = `<div class="score"><b class="num">0</b><span style="color:var(--mid)">No sessions yet</span></div>
-`;
-    return;
-  }
-  const now = c.hist[c.hist.length-1].s, r = Math.round(now);
-  const word = now >= HOT ? "Overreaching" : now > 5 ? "Building" : now >= WARN ? "Maintaining" : now >= BAD ? "Time to go" : "Slipping";
-  const lastDay = [...c.hist].reverse().find(h => h.L > 0), gap = daysBetween(lastDay.date, today());
-  let msg;
-  if (now < WARN){
-    let n = 0; for (let i = c.hist.length-1; i >= 0 && c.hist[i].s < WARN; i--) n++;
-    msg = `Below the line for ${pl(n, "day")}. Last session ${pl(gap, "day")} ago. ${now < BAD ? "Go today." : "Go today or tomorrow."}`;
-  } else if (now >= HOT){
-    msg = "Well above your normal load. Take a day to recover.";
-  } else {
-    const k = c.fut.findIndex(s => s < WARN);
-    msg = k < 0 ? "You stay above the line for 10 days even if you rest." : k === 0 ? "You cross the line tomorrow. Go today or tomorrow." : `If you rest, you cross the line in ${pl(k+1, "day")}.`;
-  }
-  const past = c.hist.slice(-28), fut = c.fut.slice(0, 7), n = 34;
-  const Wd = 335, H = 150, x = i => (i/n*Wd).toFixed(1), y = s => (56 - Math.max(-80, Math.min(46, s))*1.14).toFixed(1);
-  const off = 28 - past.length;
-  const pp = past.map((h,i) => x(off+i) + "," + y(h.s)).join(" ");
-  const fp = [x(27) + "," + y(now), ...fut.map((s,i) => x(28+i) + "," + y(s))].join(" ");
-  $("cond").innerHTML = `<div class="score"><b class="num">${r > 0 ? "+" : r < 0 ? "−" : "±"}${Math.abs(r)}</b><span>${word}</span></div>
-    <div class="warn">${msg}</div>
+  const m = momentum();
+  if (!m){ $("cond").innerHTML = `<span class="cap">Momentum</span><div class="score"><b class="num">0</b><span style="color:var(--mid)">No sessions yet</span></div>`; return; }
+  const v = m.v, BACK = 13, FWD = 13, Wd = 335, H = 146;
+  const x = i => 8 + (i + BACK)/(BACK + FWD)*(Wd - 16), y = s => 112 - s*.96, P = (i, s) => x(i).toFixed(1) + "," + y(s).toFixed(1);
+  const dayAt = i => { const d = new Date(); d.setDate(d.getDate() + i); return ymd(d); };
+  const hist = m.hist.slice(-(BACK + 1)), off = 1 - hist.length;          // hist[k] is day off + k; today is day 0
+  const zero = Math.ceil(v/DRAIN - 1e-9);                                 // the day the tank reads 0
+  // the next session: today, or tomorrow if today is done
+  const j = hist[hist.length-1].g > 0 ? 1 : 0, base = Math.max(0, v - DRAIN*j), up = Math.min(100, base + GAIN), end = Math.min(FWD, j + up/DRAIN);
+  const past = []; hist.forEach((h, k) => { past.push(P(off + k, h.lo)); if (h.g > 0) past.push(P(off + k, h.v)); });
+  let ticks = "", marks = "";
+  for (let i = -BACK; i <= FWD; i++) ticks += `<line x1="${x(i).toFixed(1)}" x2="${x(i).toFixed(1)}" y1="${y(0)}" y2="${y(0) + (i % 7 ? 3 : 6)}" stroke="#444"/>`;
+  hist.forEach((h, k) => { if (h.g <= 0) return; const i = off + k;
+    marks += `<circle cx="${x(i).toFixed(1)}" cy="${y(h.v).toFixed(1)}" r="3" fill="#fff"/>`
+      + `<text x="${x(i).toFixed(1)}" y="${y(0) + 19}" font-size="10" fill="#cfcfcf" text-anchor="middle" font-weight="700">${fromYmd(h.date).getDate()}</text>`; });
+  const zx = x(v/DRAIN);
+  $("cond").innerHTML = `<span class="cap">Momentum</span>
+    <div class="score"><b class="num">${Math.round(v)}</b><span>${v > 0 ? "Empty " + md(dayAt(zero)) : "Empty"}</span></div>
+    <div class="warn" style="color:var(--mid)">${v > 0 ? pl(zero, "day") + " of rest left · " : ""}next session +${Math.round(up - base)}</div>
     <svg class="chart" viewBox="0 0 ${Wd} ${H}">
-      <rect x="0" y="${y(WARN)}" width="${Wd}" height="${(H - y(WARN)).toFixed(1)}" fill="#fff" opacity=".06"/>
-      <line x1="0" x2="${Wd}" y1="${y(0)}" y2="${y(0)}" stroke="#444" stroke-width="1"/>
-      <line x1="0" x2="${Wd}" y1="${y(WARN)}" y2="${y(WARN)}" stroke="#777" stroke-width="1" stroke-dasharray="3 4"/>
-      <text x="0" y="${y(0) - 5}" font-size="9" fill="#8a8a8a">0</text>
-      <text x="0" y="${Number(y(WARN)) + 12}" font-size="9" fill="#8a8a8a">${WARN}</text>
-      <text x="${Wd}" y="10" font-size="9" fill="#8a8a8a" text-anchor="end">+ building</text>
-      <text x="${Wd}" y="${H - 3}" font-size="9" fill="#8a8a8a" text-anchor="end">− slipping</text>
-      <polyline points="${fp}" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/>
-      ${past.length > 1 ? `<polyline points="${pp}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
-      <circle cx="${x(27)}" cy="${y(now)}" r="4.5" fill="#fff"/>
-    </svg>
-`;
+      <line x1="0" x2="${Wd}" y1="${y(0)}" y2="${y(0)}" stroke="#444"/>
+      <line x1="0" x2="${Wd}" y1="${y(100)}" y2="${y(100)}" stroke="#333" stroke-dasharray="2 5"/>
+      <text x="0" y="${y(100) - 5}" font-size="9" fill="#8a8a8a">100</text>
+      ${ticks}
+      <line x1="${x(0).toFixed(1)}" x2="${x(0).toFixed(1)}" y1="${y(100)}" y2="${y(0)}" stroke="#333"/>
+      <polyline points="${P(j, base)} ${P(j, up)} ${P(end, up - DRAIN*(end - j))}" fill="none" stroke="#8a8a8a" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>
+      <text x="${(x(j) + 6).toFixed(1)}" y="${(y(up) - 5).toFixed(1)}" font-size="10" fill="#cfcfcf" font-weight="700">+${Math.round(up - base)}</text>
+      ${v > 0 ? `<polyline points="${P(0, v)} ${zx.toFixed(1)},${y(0)}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="3 5" stroke-linecap="round"/>
+      <circle cx="${zx.toFixed(1)}" cy="${y(0)}" r="3.5" fill="#000" stroke="#fff" stroke-width="1.5"/>
+      <text x="${Math.min(Wd - 20, Math.max(zx, x(0) + 44)).toFixed(1)}" y="${y(0) + 32}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${md(dayAt(zero))}</text>` : ""}
+      ${past.length > 1 ? `<polyline points="${past.join(" ")}" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : ""}
+      ${marks}
+      <circle cx="${x(0).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5" fill="#fff"/>
+      <text x="${x(0).toFixed(1)}" y="${y(0) + 32}" font-size="9" fill="#fff" text-anchor="middle" font-weight="800" letter-spacing="1">TODAY</text>
+    </svg>`;
 }
+
+/* ============ body ============
+   A front-view figure drawn from numbers, so it can show the body at any point of the ladder.
+   Muscle comes from where the lifts stand: upper body from bench, press and pulldown, legs from squat and
+   deadlift. The frame (how wide the waist is) comes from height and bodyweight. It is a picture of the
+   direction, not a measurement.
+   Parts overlap freely. The outline style draws every part with a white stroke and then again in black on top,
+   which leaves only the outline of the whole body. */
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const mOf = top => clamp01((100 - top)/95)**1.3;
+function spline(p){   // a closed smooth curve through the points (Catmull–Rom)
+  const n = p.length, f = v => v.toFixed(1); let d = "M" + f(p[0][0]) + " " + f(p[0][1]);
+  for (let i = 0; i < n; i++){
+    const a = p[(i-1+n)%n], b = p[i], c = p[(i+1)%n], e = p[(i+2)%n];
+    d += "C" + f(b[0]+(c[0]-a[0])/6) + " " + f(b[1]+(c[1]-a[1])/6) + " " + f(c[0]-(e[0]-b[0])/6) + " " + f(c[1]-(e[1]-b[1])/6) + " " + f(c[0]) + " " + f(c[1]);
+  }
+  return d + "Z";
+}
+// a limb from its centre line: [x, y, half-thickness]
+const limb = ax => spline([...ax.map(([x,y,h]) => [x+h, y]), ...ax.slice().reverse().map(([x,y,h]) => [x-h, y])]);
+function figure(mU, mL, b, solid){
+  const C = 60, f = v => v.toFixed(1);
+  const n = 5 + 3.4*mU + b, sh = 25.5 + 13.5*mU + 2.5*b, ch = 19 + 8.5*mU + 3*b, wa = 14.5 + 3*mU + 8*b, hp = 17 + 2*mL + 5.5*b,
+    ua = 3.8 + 4.2*mU + .8*b, fa = 3.1 + 2.3*mU + .4*b, th = 7.4 + 4.8*mL + 1.8*b, cf = 4.5 + 2.8*mL + .6*b;
+  const half = [[n*.9,27],[n,34],[n+1.5,39.5-2.5*mU],[n+(sh-n)*.5,42.5-3*mU],[sh-4,45.5],[sh-1.5,51],[sh-3,60],[ch,69],[ch-.6,78],
+    [wa+(ch-wa)*.4,92],[wa,104],[hp-1,116],[hp,127],[hp-2,137],[4,141]];
+  let parts = `<ellipse cx="${C}" cy="18.5" rx="9" ry="11.5"/><path d="${spline([...half.map(([x,y]) => [C+x,y]), ...half.slice().reverse().map(([x,y]) => [C-x,y])])}"/>`;
+  let lines = `<path d="M${C-6.5} 27Q${C} 33.5 ${C+6.5} 27"/><path d="M${C} 50V71" opacity=".6"/>`;
+  const ax = Math.max(sh - ua - .5, ch + ua*.4), lx = hp/2, def = clamp01((mU - .45)*2 - 1.5*b);
+  [1, -1].forEach(s => {
+    const X = v => C + s*v;
+    parts += `<ellipse cx="${f(X(ax - .3))}" cy="51" rx="${f(ua + 2)}" ry="${f(7 + 1.5*mU)}"/>`
+      + `<path d="${limb([[X(ax),49,ua*.9],[X(ax+1.5),62,ua+.4],[X(ax+2.5),76,ua],[X(ax+4),96,fa*.95],[X(ax+5),106,fa+.5],[X(ax+7),132,2.2]])}"/>`
+      + `<ellipse cx="${f(X(ax + 7.8))}" cy="141" rx="3" ry="6.2"/>`
+      + `<path d="${limb([[X(lx),130,hp/2],[X(lx+.6),150,th],[X(lx-.2),170,th*.78],[X(lx-1),186,4.2+.9*mL+.5*b],[X(lx-.4),204,cf],[X(lx-1),222,3+.5*mL],[X(lx-1.2),236,2.5]])}"/>`
+      + `<ellipse cx="${f(X(lx + .6))}" cy="241.5" rx="4.8" ry="3"/>`;
+    lines += `<path d="M${f(X(2))} 45Q${f(X(sh*.45))} 46.8 ${f(X(sh - 7))} 46"/>`                                   // collarbone
+      + `<path d="M${f(X(1))} 71Q${f(X(ch*.5))} ${f(75.5 + 3*mU)} ${f(X(ch - 2.5))} 66"/>`                             // chest
+      + `<path d="M${f(X(ax - ua*.8))} 58Q${f(X(ax + .5))} ${f(61.5 + mU)} ${f(X(ax + ua + .6))} 57" opacity=".7"/>` // shoulder
+      + `<path d="M${f(X(hp - 2.5))} 121Q${f(X(hp*.6))} 129 ${f(X(7))} 136" opacity=".6"/>`                                  // hip
+      + `<path d="M${f(X(lx - 3.6))} 188Q${f(X(lx - 1))} 191 ${f(X(lx + 1.6))} 188" opacity=".7"/>`;                 // knee
+    if (mL > .3) lines += `<path d="M${f(X(lx + th*.35))} 151Q${f(X(lx + th*.1))} 168 ${f(X(lx - .6))} 181" opacity="${f(mL)}"/>`;
+  });
+  if (def > 0){
+    const w = wa*.34, o = f(.25 + .6*def);
+    lines += `<path d="M${C} 78V116" opacity="${o}"/>` + [86, 95, 104].map(yy => `<path d="M${f(C - w)} ${yy}Q${C} ${yy + 1.5} ${f(C + w)} ${yy}" opacity="${o}"/>`).join("");
+  }
+  return solid
+    ? `<g fill="#fff">${parts}</g><g fill="none" stroke="#000" stroke-width=".9" stroke-linecap="round">${lines}</g>`
+    : `<g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">${parts}</g><g fill="#000">${parts}</g>`
+      + `<g fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".55">${lines}</g>`;
+}
+function renderBody(){
+  const st = status(), bw = profile.bw;
+  if (!st || st.top == null){ $("body").innerHTML = ""; return; }
+  const avg = v => v.length ? v.reduce((a,c) => a + c, 0)/v.length : null;
+  const mus = tp => { const pick = ids => avg(ids.map(id => tp[id]).filter(v => v != null)), all = pick(BASE);
+    return [mOf(pick(["bench","ohp","latpull"]) ?? all), mOf(pick(["squat","deadlift"]) ?? all)]; };
+  const now = mus(Object.fromEntries(st.rows.map(r => [r.id, r.top])));
+  const bmi = profile.h ? bw/(profile.h/100)**2 : 22;
+  const soft = clamp01((bmi - 21 - 3*(now[0] + now[1])/2)/11);
+  const cols = [{m:now, solid:1, a:rankOf(st.top)[1], b:"NOW"}];
+  const gl = profile.goal, gt = goalTop();
+  if (gl && gt != null && gt < st.top - .5)
+    cols.push({m:mus(Object.fromEntries(Object.keys(gl.g).map(id => [id, topOf(id, gl.g[id]/bw)]))), a:rankOf(gt)[1], b:md(gl.to)});
+  // further up the ladder, so the direction is visible: one in between, and the top
+  const from = STAGES.indexOf(rankOf(Math.min(st.top, gt ?? st.top))), last = STAGES.length - 1;
+  [Math.round((from + last)/2), last].forEach(k => { if (k > from && !cols.some(c => c.a === STAGES[k][1]))
+    cols.push({m:[mOf(STAGES[k][0]), mOf(STAGES[k][0])], a:STAGES[k][1], b:"", far:1}); });
+  $("body").innerHTML = `<button class="bodyrow" id="body-open">${cols.map(c =>
+      `<div${c.far ? ' class="far"' : ""}><svg viewBox="12 2 96 246">${figure(c.m[0], c.m[1], soft, c.solid)}</svg><b>${c.a}</b><small>${c.b || "&nbsp;"}</small></div>`).join("")}</button>
+    <button class="link" id="body-h" style="padding:14px 0 0">${kg(bw)} KG · ${profile.h ? profile.h + " CM" : "ADD HEIGHT"}</button>`;
+}
+function editHeight(after){
+  openSheet({name:"Height", sub:"cm", unit:"cm", v:profile.h || 170, step:1, max:220, quick:[],
+    done:v => { profile.h = v; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); after(); }});
+}
+$("body").onclick = e => {
+  if (e.target.closest("#body-h")) editHeight(renderBody);
+  else if (e.target.closest("#body-open")) openResult();
+};
 function renderParts(){
   const from = new Date(); from.setDate(from.getDate() - 6); const f = ymd(from);
   const sets = {}; logs.filter(r => r.date >= f).forEach(r => r.items.forEach(x => { const e = byId(x.id); if (e) sets[e.p] = (sets[e.p] || 0) + x.sets; }));
@@ -1579,7 +1777,7 @@ function renderRecent(){
     : `<div class="empty">Nothing yet.</div>`;
 }
 $("strength").onclick = e => { if (e.target.closest("#st-open")) openResult(); };
-function renderLog(){ renderCond(); renderParts(); renderStrength(); renderRecent(); renderData(); }
+function renderLog(){ renderBody(); renderCond(); renderParts(); renderStrength(); renderRecent(); renderData(); }
 $("recent").onclick = e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
   if (!confirm("Delete this session? This cannot be undone.")) return;
