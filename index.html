@@ -486,13 +486,16 @@ const BASE = ["squat","bench","deadlift","latpull","ohp"];      // the five lift
    A round is A, B and C in any order; pick any one that is left. When all three are done, the next round starts. */
 const MODES = {std:{sets:4, work:40, rest:90, f:1, extra:60}};
 const PROGRAMS = [
-  {id:"A", n:"Squat",    ex:["squat","bench","cablerow","lateral"]},
-  {id:"B", n:"Deadlift", ex:["deadlift","ohp","latpull","curl"]},
-  {id:"C", n:"Bench",    ex:["bench","legpress","dbrow","pushdown"]}
+  {id:"A", n:"Squat",    ex:["squat","bench","cablerow","legcurl"]},
+  {id:"B", n:"Deadlift", ex:["deadlift","ohp","latpull","cablecrunch"]},
+  {id:"C", n:"Bench",    ex:["bench","squat","dbrow","lateral"]}
 ];
 const progById = id => PROGRAMS.find(p => p.id === id);
 const mode = () => MODES.std;
-const fx = () => mode().extra;
+/* The last set runs longer, to the limit, except on heavy barbell squats and hinges: form breaks
+   before the muscle does there, so those stay a normal set. */
+const NOLIMIT = ["squat","frontsquat","deadlift","rdl"];
+const fx = id => id && NOLIMIT.includes(id) ? 0 : mode().extra;
 const exFor = p => p.ex.slice();
 
 /* ============ cues (Japanese) ============
@@ -692,6 +695,7 @@ function pickQuest(p){
   Object.keys(lastW).forEach(k => { if (lastW[k] && lastW[k].d === today()) delete lastW[k]; });   // weights follow the quest
 }
 if (plan.prog && !progById(plan.prog)) { plan.prog = null; plan.sel = []; }   // programs from an older version
+if (plan.prog && plan.sel.join() !== progById(plan.prog).ex.join()) plan.sel = [];   // the quest itself was revised
 if (store.get("autoDay", "") !== today() || !plan.sel.length){
   pickQuest(progById(nextProg()));
   store.set("autoDay", today()); savePlan();
@@ -916,8 +920,8 @@ function renderWeights(){
       <button class="pm" data-w="${id}" data-d="${stepOf(id)}">+</button></div></div>`;
   }).join("") : `<div class="empty">Pick a quest.</div>`;
 }
-const questSec = (n, m) => plan.prep + n*(m.sets*m.work + m.extra) + n*(m.sets-1)*m.rest + (n-1)*plan.change;
-const totalSec = () => questSec(plan.sel.length, {...mode(), sets:plan.sets, work:plan.work, rest:plan.rest});
+const totalSec = () => { const n = plan.sel.length, st = plan.sets;
+  return plan.prep + n*st*plan.work + plan.sel.reduce((a, id) => a + fx(id), 0) + n*(st-1)*plan.rest + (n-1)*plan.change; };
 $("progs").onclick = e => {
   const b = e.target.closest(".prog"); if (!b) return;
   pickQuest(progById(b.dataset.p)); savePlan(); renderPlan();
@@ -1287,7 +1291,8 @@ function buildSegs(){
   plan.sel.forEach((id, e) => {
     for (let s = 0; s < plan.sets; s++){
       const last = s === plan.sets-1, lastEx = e === n-1;
-      segs.push({kind: last ? (lastEx ? "lastfinal" : "final") : "cycle", work: plan.work + (last ? fx() : 0),
+      const x = last ? fx(id) : 0;
+      segs.push({kind: last ? (lastEx ? "lastfinal" : x ? "final" : "cycle") : "cycle", work: plan.work + x,
         rest: last ? (lastEx ? 0 : plan.change) : plan.rest, ex:e, set:s});
     }
   });
@@ -1295,7 +1300,7 @@ function buildSegs(){
   return {segs, total:t};
 }
 function cueFor(i){
-  if (!R.cues[i]){ const g = R.segs[i]; R.cues[i] = {c: nextCue(R.items[g.ex].id), f: isFinal(g) ? nextFinal() : null}; }
+  if (!R.cues[i]){ const g = R.segs[i]; R.cues[i] = {c: nextCue(R.items[g.ex].id), f: isFinal(g) && g.work > plan.work ? nextFinal() : null}; }
   return R.cues[i];
 }
 async function lock(){ try { wake = await navigator.wakeLock?.request("screen"); } catch(e){} }
@@ -1358,7 +1363,7 @@ function draw(){
   if (R.mix && !R.paused && t >= segLen(g)) { if (g.kind !== "prep") R.done[R.i] = true; return advance(); }
   let phase, remain;
   if (g.kind === "prep"){ phase = "ready"; remain = g.rest - t; }
-  else if (t < g.work){ phase = isFinal(g) ? "final" : "work"; remain = g.work - t; }
+  else if (t < g.work){ phase = isFinal(g) && g.work > plan.work ? "final" : "work"; remain = g.work - t; }
   else { R.done[R.i] = true; phase = g.kind === "lastfinal" ? "end" : "rest"; remain = g.work + g.rest - t; }
   T.classList.toggle("work", phase === "work" || phase === "final");
   T.classList.toggle("final", phase === "final");
@@ -1377,7 +1382,7 @@ function draw(){
     if (phase === "work" || phase === "final"){
       const c = cueFor(R.i);
       h = `<div class="t-meta">${it.name} · ${wt(it.weight)} · ${g.set+1}/${plan.sets}</div>${cueH(c)}`
-        + (phase === "final" ? `<div class="t-fin">${c.f}</div>` : "");
+        + (phase === "final" && c.f ? `<div class="t-fin">${c.f}</div>` : "");
     } else if (phase === "end"){
       h = `<div class="t-meta">All sets done.</div>`;
     } else if (phase === "ready" || nextSeg.ex !== g.ex){
@@ -1387,7 +1392,7 @@ function draw(){
            <div class="t-meta" style="margin-top:6px">${wt(nx.weight)} · ${pl(plan.sets, "set")}${HOW[nx.id] ? " · " + HOW[nx.id][1] : ""}</div>${howH(nx.id) || cueH(cueFor(ni))}`;
     } else {
       const ni = R.i + 1, left = plan.sets - g.set - 1, nf = isFinal(R.segs[ni]);
-      h = `<div class="t-meta">${nf ? "NEXT: LAST SET · +" + fx() + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
+      h = `<div class="t-meta">${nf && R.segs[ni].work > plan.work ? "NEXT: LAST SET · +" + (R.segs[ni].work - plan.work) + "s" : pl(left, "set") + " left"} · ${it.name}</div>${cueH(cueFor(ni))}`;
     }
     $("t-info").innerHTML = h;
   }
