@@ -43,7 +43,7 @@ push は本人が `git -C .../sets push origin main` で行う。
   身体の図は「むしろ邪魔」で 12/9 に廃止。旧 Condition（±スコア）も却下済み。
 - LOG の Momentum は 0〜100 のタンク（1回 +35、1日 −8）。横軸は日付。
 - 成長の物差しは1本だけ：ジムでの呼ばれ方の10段（Noob→Newbie→Lifter→Gym Rat→Gym Bro→Swole→Tank→Beast→Gigachad→
-  Gym God）。本人の選択（12/9）。最上段は神格化（本人の発案）。Absolute Unit は「上がらない」で却下、Final Boss から差し替え。
+  Olympian）。本人の選択（12/9）。最上段は神格化（本人の発案）＝オリンポスの神々と Mr. Olympia のかけ言葉。Absolute Unit は「上がらない」で却下、Final Boss・Gym God から差し替え。
   各段に「その段の暮らしの情景」を1文。段の中は % で進む。I→X の刻みは「Recruit X は微妙」で廃止。
   これまでに却下：Lv1→10、Beginner/Novice、TOP n%、相撲の番付、闘士と神話（Mortal→Titan）、動物（Pup→Silverback）、スーパーヒーロー（Hawkeye→Hulk、一度入れて差し替え）。別の呼び名を画面に足さない。
   内部の物差しは「鍛えている人の上位何%か」（種目ごとに 1RM÷体重 を基準表で補間、5種目平均）。段の境目は STAGES。
