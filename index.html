@@ -1821,7 +1821,32 @@ const QUOTES = [
   ["人生の後半は、前半に身につけた習慣だけでできている。","Fyodor Dostoevsky"],
   ["安静時の心拍数が低いのは、激しい運動の副産物だ。不安が少ないのは、徹底した自己省察の副産物だ。","Naval Ravikant"],
   ["苦しみを恐れる者は、すでにその恐れに苦しんでいる。","Montaigne"],
-  ["どれほど進歩したかと問うのか。私は、自分自身の友になり始めた。","Seneca"]
+  ["どれほど進歩したかと問うのか。私は、自分自身の友になり始めた。","Seneca"],
+  ["簡単そうにやってのける人は、きつい部分を人目のないところで済ませている。","Unknown"],
+  ["何よりも、歩きたいという気持ちを失うな。","Søren Kierkegaard"],
+  ["自分で水を運べば、一滴の重みがわかる。","African Proverb"],
+  ["考えすぎていると、いつまでも終わらない。","Bruce Lee"],
+  ["毎朝、私たちは生まれ変わる。大切なのは、今日なにをするかだ。","Buddha"],
+  ["なりたい自分として今を生きるほど、それは早く現実になる。","Cory Allen"],
+  ["知識の目的は、知ることではない。行うことだ。","Aristotle"],
+  ["未来ばかり見ていて、気づいていない。今日という日は、何年も前のあなたが祈っていた日だ。","Unknown"],
+  ["いつか目覚めたとき、ずっとやりたかったことをする時間は、もう残っていない。だから、今やれ。","Paulo Coelho"],
+  ["比べるなら、今日の誰かではなく、昨日の自分と比べよ。","Jordan Peterson"],
+  ["ライオンになりたい猫は、ネズミへの食欲を捨てなければならない。","African Proverb"],
+  ["歩くことを愛する者は、目的地を愛する者より遠くまで行く。","Unknown"],
+  ["いつか振り返ったとき、もがいていた年月こそが、いちばん美しく思えるだろう。","Albert Camus"],
+  ["以前ならストレスを感じた場面で、落ち着いていられる。それが成長の証だ。","Dan Koe"],
+  ["探している魔法は、避けている仕事の中にある。","Unknown"],
+  ["木を切り倒すのに6時間もらえるなら、最初の4時間は斧を研ぐ。","Abraham Lincoln"],
+  ["鏡の中の人を変えれば、あなたの世界が変わる。","Tony Robbins"],
+  ["あなたが支配できるのは自分の心であって、外の出来事ではない。これを悟れば、強さが見つかる。","Marcus Aurelius"],
+  ["決してあきらめない者に勝つのは難しい。","Babe Ruth"],
+  ["恐怖を克服したいなら、家で座って考えていてはいけない。外に出て、忙しく動け。","Dale Carnegie"],
+  ["不可能な旅はただひとつ。始めなかった旅だ。","Tony Robbins"],
+  ["待つな。ちょうどいい時など、永遠に来ない。","Napoleon Hill"],
+  ["変われ。ただし、ゆっくり始めよ。速さより、向きが大事だから。","Paulo Coelho"],
+  ["忍耐とは、待つことではない。道のりを信じることだ。","Rumi"],
+  ["戦場の庭師になるより、庭にいる戦士であれ。","Unknown"]
 ];
 function renderStage(){
   const st = status();
@@ -1839,8 +1864,11 @@ function renderStage(){
   </button>`;
 }
 $("stage").onclick = () => tests.length ? openResult() : openMeasure();
+/* One a day, a new one every day: the list in a fixed shuffled order, one step per calendar day, so every quote
+   comes once before any comes back (a cycle of QUOTES.length days), on every phone alike. */
+const QORDER = seeded(QUOTES.map((_, i) => i), "quotes");
 function renderQuote(){
-  const q = QUOTES[Math.round(fromYmd(today())/864e5) % QUOTES.length];
+  const q = QUOTES[QORDER[Math.round(fromYmd(today())/864e5) % QUOTES.length]];
   $("quote").innerHTML = `<blockquote class="qt"><p>${q[0]}</p><cite>${q[1]}</cite></blockquote>`;
 }
 // five weeks, Monday first. Filled = a quest (its letter), ring = another workout (its kind)
