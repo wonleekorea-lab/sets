@@ -324,7 +324,7 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 /* ---------- LOG ---------- */
 section:empty{display:none}
 .stg{display:block;width:100%;text-align:left}
-.stg-n{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.stg-n{font-size:clamp(34px,11vw,52px);font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:10px}
 .stg-d,.qt p,.vote,.dn-msg{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-feature-settings:"palt";letter-spacing:.05em;font-weight:400}
 .stg-d{font-size:15px;line-height:1.75;color:#cfcfcf;margin:12px 0 14px}
 .stg .xp{height:6px;border-radius:3px}
@@ -1218,22 +1218,22 @@ function ratioAt(id, top){
   for (let i = 0; i < 4; i++) if (top > ANCH[i+1]) return s[i] + (s[i+1] - s[i])*(ANCH[i] - top)/(ANCH[i] - ANCH[i+1]);
   return s[4]*(1 + .2*(5 - top)/4);
 }
-/* The ladder: ten animals on that one scale, from a pup to the silverback. Each comes with a scene of what
-   life feels like there, and the lift that shows it. Inside a stage, progress is a plain percentage.
+/* The ladder: ten superheroes, weakest to strongest, from a man with a bow to the strongest there is.
+   Each comes with a scene, and the lift that shows it. Inside a stage, progress is a plain percentage.
    [reached at top %, name, the scene, the lift that shows it] */
 const STAGES = [
-  [100,"Pup","まだ足だけが大きい子ども。でも、もう歩き出した。",null],
-  [80,"Fox","身のこなしが軽くなる。駅の階段を見ても、ため息が出ない。","squat"],
-  [70,"Wolf","重さに体が慣れて、型が崩れなくなる。もう群れについていける。","bench"],
-  [60,"Panther","自分の体重をベンチで押し上げる。Tシャツの肩まわりが変わりはじめる。","bench"],
-  [50,"Lion","鍛えている人のちょうど真ん中。ジムに入ると、自然と胸が張れる。","deadlift"],
-  [35,"Tiger","ジムで強い側。スーツの胸と背中が、少しきつくなる。","squat"],
-  [25,"Bear","誰が見ても強い。引っ越しの日、最初に電話がかかってくる。","bench"],
-  [18,"Bison","何年も積み上げた人の体。米袋を肩に担いで、階段を上がれる。","squat"],
-  [10,"Rhino","ジムで指折り。プレートが足りなくなる日がある。","deadlift"],
-  [5,"Silverback","競技者の水準。群れを背中で守る者。","deadlift"]
+  [100,"Hawkeye","怪物と神々の隣に、普通の人間が弓一本で立っている。ここから始まる。",null],
+  [80,"Batman","超能力はない。あるのは鍛錬だけ。","squat"],
+  [70,"Captain America","体が作り変えられはじめる。盾を構えても、軸がぶれない。","bench"],
+  [60,"Wolverine","自分の体重をベンチで押し上げる。何度倒れても、また起き上がる。","bench"],
+  [50,"Spider-Man","鍛えている人のちょうど真ん中。大いなる力には、大いなる責任が伴う。","deadlift"],
+  [35,"The Thing","ジムで強い側。岩のような体が、服の上からでもわかる。","squat"],
+  [25,"Thor","誰が見ても強い。ハンマーを持ち上げる資格がある。","bench"],
+  [18,"Thanos","何年も積み上げた人の体。もう、避けられない存在。","squat"],
+  [10,"Superman","ジムで指折り。眼鏡を外すと、別人になる。","deadlift"],
+  [5,"Hulk","競技者の水準。ハルクより強い者はいない。","deadlift"]
 ];
-const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。Tシャツの肩まわりが変わりはじめる。" : st[2];
+const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。何度倒れても、また起き上がる。" : st[2];
 const nextStage = top => STAGES.find(st => st[0] < top - 1e-9) || null;
 const rankOf = top => { const r = STAGES.filter(st => st[0] >= top - 1e-9); return r[r.length-1] || STAGES[0]; };
 const prevStageT = top => rankOf(top)[0];
