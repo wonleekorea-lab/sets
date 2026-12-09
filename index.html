@@ -1218,7 +1218,7 @@ function ratioAt(id, top){
   for (let i = 0; i < 4; i++) if (top > ANCH[i+1]) return s[i] + (s[i+1] - s[i])*(ANCH[i] - top)/(ANCH[i] - ANCH[i+1]);
   return s[4]*(1 + .2*(5 - top)/4);
 }
-/* The ladder: what the gym calls you, from Noob to the Final Boss.
+/* The ladder: what the gym calls you, from Noob to Gym God.
    Each comes with a scene, and the lift that shows it. Inside a stage, progress is a plain percentage.
    [reached at top %, name, the scene, the lift that shows it] */
 const STAGES = [
@@ -1231,7 +1231,7 @@ const STAGES = [
   [25,"Tank","誰が見ても強い。ドアを通るとき、少し体を斜めにする。","bench"],
   [18,"Beast","何年も積み上げた人の体。使い終わったラックに、プレートの山が残る。","squat"],
   [10,"Gigachad","ジムで指折り。鏡の前に立つと、周りが少し静かになる。","deadlift"],
-  [5,"Final Boss","競技者の水準。ジムのいちばん奥で、最後に待っている人。","deadlift"]
+  [5,"Gym God","競技者の水準。ジムで、もう祈られる側。","deadlift"]
 ];
 const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。ジムに行かない日のほうが落ち着かない。" : st[2];
 const nextStage = top => STAGES.find(st => st[0] < top - 1e-9) || null;
