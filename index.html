@@ -1218,22 +1218,22 @@ function ratioAt(id, top){
   for (let i = 0; i < 4; i++) if (top > ANCH[i+1]) return s[i] + (s[i+1] - s[i])*(ANCH[i] - top)/(ANCH[i] - ANCH[i+1]);
   return s[4]*(1 + .2*(5 - top)/4);
 }
-/* The ladder: ten superheroes, weakest to strongest, from a man with a bow to the strongest there is.
+/* The ladder: what the gym calls you, from Noob to the Final Boss.
    Each comes with a scene, and the lift that shows it. Inside a stage, progress is a plain percentage.
    [reached at top %, name, the scene, the lift that shows it] */
 const STAGES = [
-  [100,"Hawkeye","怪物と神々の隣に、普通の人間が弓一本で立っている。ここから始まる。",null],
-  [80,"Batman","超能力はない。あるのは鍛錬だけ。","squat"],
-  [70,"Captain America","体が作り変えられはじめる。盾を構えても、軸がぶれない。","bench"],
-  [60,"Wolverine","自分の体重をベンチで押し上げる。何度倒れても、また起き上がる。","bench"],
-  [50,"Spider-Man","鍛えている人のちょうど真ん中。大いなる力には、大いなる責任が伴う。","deadlift"],
-  [35,"The Thing","ジムで強い側。岩のような体が、服の上からでもわかる。","squat"],
-  [25,"Thor","誰が見ても強い。ハンマーを持ち上げる資格がある。","bench"],
-  [18,"Thanos","何年も積み上げた人の体。もう、避けられない存在。","squat"],
-  [10,"Superman","ジムで指折り。眼鏡を外すと、別人になる。","deadlift"],
-  [5,"Hulk","競技者の水準。ハルクより強い者はいない。","deadlift"]
+  [100,"Noob","会員証を作った。それがいちばん難しい一歩。",null],
+  [80,"Newbie","マシンの使い方を、もう誰にも聞かなくていい。","squat"],
+  [70,"Lifter","重さに体が慣れて、フォームが崩れなくなる。もう「鍛えている人」だ。","bench"],
+  [60,"Gym Rat","自分の体重をベンチで押し上げる。ジムに行かない日のほうが落ち着かない。","bench"],
+  [50,"Gym Bro","鍛えている人のちょうど真ん中。知らない人とも、目が合えばうなずき合う。","deadlift"],
+  [35,"Swole","ジムで強い側。Tシャツの袖がきつい。わざとじゃない。","squat"],
+  [25,"Tank","誰が見ても強い。ドアを通るとき、少し体を斜めにする。","bench"],
+  [18,"Beast","何年も積み上げた人の体。使い終わったラックに、プレートの山が残る。","squat"],
+  [10,"Gigachad","ジムで指折り。鏡の前に立つと、周りが少し静かになる。","deadlift"],
+  [5,"Final Boss","競技者の水準。ジムのいちばん奥で、最後に待っている人。","deadlift"]
 ];
-const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。何度倒れても、また起き上がる。" : st[2];
+const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。ジムに行かない日のほうが落ち着かない。" : st[2];
 const nextStage = top => STAGES.find(st => st[0] < top - 1e-9) || null;
 const rankOf = top => { const r = STAGES.filter(st => st[0] >= top - 1e-9); return r[r.length-1] || STAGES[0]; };
 const prevStageT = top => rankOf(top)[0];
