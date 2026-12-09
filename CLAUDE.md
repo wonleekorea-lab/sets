@@ -22,6 +22,7 @@ push は本人が `git -C .../sets push origin main` で行う。
    - `data.log[]`：セッション。`{date, mode, prog, work, rest, items:[{id, weight, sets, planned, feel, f}]}`。
      `feel` は 1=EASY、0=GOOD、−1=HARD。`f` はモードの重さ係数（Heavy 1.25、Light 0.9）。
    - `data.tests[]`：測定。`{date, bw, lifts:[{id, w, reps, e}]}`。`e` は Epley の推定1RM。
+   - `data.acts[]`：ほかの運動。`{date, type, min}`。type は weights / hiit / cardio / sport / mobility。
    - `data.profile`：`{bw, sex}`。
 
 ## 設計で変えないこと
@@ -34,13 +35,19 @@ push は本人が `git -C .../sets push origin main` で行う。
   READY 画面の SWAP で同じ狙いの別種目に替えられる（`ALT`）。種目間の自動カウントダウンは廃止済み。
 - 日本語の文言は「体のどこを・どうする」を平叙文で書く。英語の比喩の直訳（床を割る、オレンジを潰す等）は却下済み。
   日本語は細いウェイト（本文400、cueだけ600）＋ palt。800 は使わない。
-- LOG の一番上は身体の図（NOW＝白塗り、目標と先の段＝線画）。筋量は測定の位置から、体格は身長・体重から描く。
-- LOG の Momentum は 0〜100 のタンク（1回 +35、1日 −8）。横軸は日付。旧 Condition（±スコア）は「わからない」で却下済み。
-- 成長の物差しは1本だけ：闘士と神話の10段（Mortal→Recruit→Soldier→Spartan→Gladiator→Champion→Achilles→Hercules→Atlas→Titan）。
-  各段は I→X と進んで次の段へ。Beginner/Novice、Lv、TOP n%、相撲の番付は却下済み。別の呼び名を画面に足さない。
+- 種目の最終セットが終わるたびに EASY / GOOD / HARD を大きく1タップで聞く（次回の重さを各ボタンに出す）。
+- 完了画面は CLEAR（3本そろえば ROUND CLEAR、途中終了は LOGGED）、白いフラッシュとチェック、日本語の一言、TIME / SETS / WORKOUT #n。
+- ほかの運動（F45など）は種類5つ（Weights / HIIT / Cardio / Sport / Mobility）と分数だけ記録。週3回・カレンダー・Momentum に数え、段位には数えない。
+- LOG：一番上に今の段（名前・情景の説明・次の段まで%・GOAL）、次に Obsidian の GROWTH 名言集から鍛錬の名言（1日1つ、順番）、
+  5週のカレンダー（クエスト＝白丸に A/B/C、ほかの運動と測定＝輪に頭文字）と累計・「n回、なりたい自分に投票した」。その下に Momentum。
+  身体の図は「むしろ邪魔」で 12/9 に廃止。旧 Condition（±スコア）も却下済み。
+- LOG の Momentum は 0〜100 のタンク（1回 +35、1日 −8）。横軸は日付。
+- 成長の物差しは1本だけ：動物の10段（Pup→Fox→Wolf→Panther→Lion→Tiger→Bear→Bison→Rhino→Silverback）。
+  各段に「その段の暮らしの情景」を1文。段の中は % で進む。I→X の刻みは「Recruit X は微妙」で廃止。
+  これまでに却下：Lv1→10、Beginner/Novice、TOP n%、相撲の番付、闘士と神話（Mortal→Titan）。別の呼び名を画面に足さない。
   内部の物差しは「鍛えている人の上位何%か」（種目ごとに 1RM÷体重 を基準表で補間、5種目平均）。段の境目は STAGES。
-  各段に「意味」と目安の重さを1行。結果画面の Ladder に YOU と GOAL を置く。
+  結果画面の Ladder に YOU と GOAL を置く。
   半年目標は測定から自動（真ん中より下は+25%、上位20%まで+12%、以上+6%、182日後）で `profile.goal`。
   練習でも位置が動く（全セット完了・HARD以外なら 1RM ≥ 重さ÷0.70）。
 - 説明文は足さない。やり方はタイル長押しのカードに寄せる。
-- 記録画面にカレンダーや表を増やさない。
+- 記録画面のカレンダーは5週の1つだけ。表は増やさない。
