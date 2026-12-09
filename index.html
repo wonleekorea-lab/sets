@@ -229,6 +229,7 @@ button.wv:active{background:#fff;color:#000}
 #done{display:none;position:fixed;inset:0;z-index:30;background:#000;flex-direction:column;overflow-y:auto;
   padding:calc(var(--st) + 30px) 22px calc(var(--sb) + 26px)}
 #done.on{display:flex}
+#done>*{flex-shrink:0}
 #done h2{font-size:64px;font-weight:800;letter-spacing:-.04em;margin:6px 0 4px}
 #done .wk{display:flex;gap:8px;align-items:center;margin:8px 0 2px}
 #done .wk i{width:14px;height:14px;border-radius:50%;border:1.5px solid #fff;opacity:.35}
@@ -320,14 +321,89 @@ svg.chart{width:100%;height:auto;display:block;margin-top:14px;overflow:visible}
 .info-h small,.lad small{font-weight:400}
 .diag{font-weight:400;line-height:1.9}
 
-/* ---------- body ---------- */
+/* ---------- LOG ---------- */
 section:empty{display:none}
-.bodyrow{display:flex;width:100%;align-items:flex-end;gap:2px}
-.bodyrow div{flex:1;min-width:0;text-align:center}
-.bodyrow svg{display:block;width:100%;height:auto}
-.bodyrow b{display:block;font-size:12px;font-weight:800;margin-top:8px}
-.bodyrow small{display:block;font-size:10px;font-weight:700;color:var(--mid);letter-spacing:.12em;margin-top:3px;text-transform:uppercase}
-.bodyrow .far{opacity:.5}
+.stg{display:block;width:100%;text-align:left}
+.stg-n{font-size:52px;font-weight:800;letter-spacing:-.04em;line-height:1;margin-top:10px}
+.stg-d,.qt p,.vote,.dn-msg{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-feature-settings:"palt";letter-spacing:.05em;font-weight:400}
+.stg-d{font-size:15px;line-height:1.75;color:#cfcfcf;margin:12px 0 14px}
+.stg .xp{height:6px;border-radius:3px}
+.stg-f{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--mid);margin-top:8px}
+.stg-f span:first-child{color:#fff}
+.stg-g{display:inline-block;margin-top:14px;font-size:10.5px;font-weight:800;letter-spacing:.16em;border:1px dashed #777;border-radius:8px;padding:5px 9px;color:#cfcfcf}
+.pc{font-size:13px;font-weight:700;color:var(--mid);margin-left:6px}
+.qt{margin:0;padding:18px 0 18px 16px;border-left:2px solid #fff}
+.qt p{margin:0;font-size:17px;line-height:1.85}
+.qt cite{display:block;margin-top:10px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--mid);text-transform:uppercase}
+.caprow{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.addb{font-size:11px;font-weight:800;letter-spacing:.14em;border:1px solid var(--line);border-radius:14px;padding:6px 11px}
+.addb:active,.wadd:active{background:#fff;color:#000}
+.cal{display:grid;grid-template-columns:repeat(7,1fr) 30px;row-gap:8px;align-items:end}
+.cal .h{font-size:10px;font-weight:700;color:var(--dim);text-align:center}
+.cal .c{display:flex;flex-direction:column;align-items:center;gap:3px}
+.cal .c small{font-size:9px;font-weight:600;color:var(--dim)}
+.cal .c.td small{color:#fff;font-weight:800}
+.cal .c i{position:relative;width:28px;height:28px;border-radius:50%;border:1px solid #1e1e1e;display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:800;font-style:normal}
+.cal .c.td i{border-color:#777}
+.cal .c i.q{background:#fff;color:#000;border-color:#fff}
+.cal .c i.o{border:1.5px solid #fff;color:#fff}
+.cal .c i sup{position:absolute;top:-5px;right:-4px;font-size:10px;color:#fff}
+.cal .c.fu i{opacity:.35}
+.cal .wn{text-align:right;font-size:11px;font-weight:800;color:var(--dim);padding-bottom:7px}
+.cal .wn.ok{color:#fff}
+.tot{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-top:18px;font-size:12px;font-weight:600;color:var(--mid)}
+.tot b{font-size:22px;font-weight:800;color:#fff;margin-left:10px}
+.tot b:first-child{margin-left:0}
+.vote{font-size:13px;color:#cfcfcf;margin:8px 0 0}
+.week .d{gap:6px}
+.wadd{width:30px;height:30px;margin-left:8px;border-radius:50%;border:1px solid var(--line);font-size:18px;font-weight:300;line-height:1}
+
+/* ---------- other workout sheet ---------- */
+#act{display:none;position:fixed;inset:0;z-index:46;background:rgba(0,0,0,.72);align-items:flex-end;padding:0 10px calc(var(--sb) + 10px)}
+#act.on{display:flex;animation:fade .16s}
+#act .cta{background:#000;color:#fff;margin-top:16px}
+.ag{margin-top:14px}
+.ag button{display:flex;width:100%;align-items:baseline;gap:10px;text-align:left;padding:11px 12px;border-radius:12px}
+.ag button b{font-size:16px;font-weight:800;width:78px;flex:none}
+.ag button small{font-size:12px;color:#666;font-family:"Hiragino Sans",sans-serif;font-feature-settings:"palt"}
+.ag button.on{background:#000;color:#fff}.ag button.on small{color:#aaa}
+.ach{display:flex;gap:6px;margin-top:10px}
+.ach button{flex:1;height:42px;border-radius:12px;border:1px solid #ddd;font-size:15px;font-weight:800}
+.ach button small{font-size:9px;font-weight:700;margin-left:2px;color:#888}
+.ach button[data-d]{font-size:10.5px;letter-spacing:.08em}
+.ach button.on{background:#000;color:#fff;border-color:#000}
+
+/* ---------- rate each exercise ---------- */
+#timer.ask .t-digits{display:none}
+#timer.ask #t-pp,#timer.ask #t-swap{visibility:hidden}
+.fb{width:100%;max-width:340px;margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.fb button{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:14px;align-items:center;text-align:left;
+  height:84px;padding:0 22px;border:1.5px solid currentColor;border-radius:22px;transition:transform .12s,background .12s}
+.fb button b{grid-row:1/3;font-size:26px;font-weight:800;letter-spacing:.06em;width:96px}
+.fb button small{font-size:14px;font-weight:400;font-family:"Hiragino Sans",sans-serif;font-feature-settings:"palt";letter-spacing:.04em}
+.fb button span{font-size:12px;font-weight:700;opacity:.55}
+.fb button:active,.fb button.on{background:#fff;color:#000;transform:scale(.97)}
+
+/* ---------- finish ---------- */
+#done::before{content:"";position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:1}
+#done.on::before{animation:flash .9s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.dn-top{animation:pop .6s .15s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+.dn-ck{width:64px;height:64px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;display:block;margin-bottom:16px}
+.dn-ck circle{stroke-dasharray:183;stroke-dashoffset:183;animation:draw .7s .2s ease-out forwards}
+.dn-ck path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .35s .8s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#done h2.rc{font-size:46px}
+.dn-msg{font-size:17px;line-height:1.75;margin:4px 0 22px;color:#e6e6e6}
+.dn-st{margin-bottom:20px;animation:pop .5s .5s both}
+.dn-st .v{margin-bottom:2px}
+.dn-rd{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.dn-rd:empty{display:none}
+.dn-rd div{display:flex;gap:8px}
+.dn-rd i{width:34px;height:34px;border-radius:50%;border:1.5px solid #555;color:#777;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:13px}
+.dn-rd i.on{background:#fff;border-color:#fff;color:#000}
 
 /* ---------- landscape phone (e.g. 812×375) ----------
    Keep the notch out of the way, cap the reading width, and lay the timer out side by side:
@@ -409,7 +485,9 @@ section:empty{display:none}
 <!-- LOG -->
 <div class="screen" id="log">
   <header class="top"><h1>LOG</h1></header>
-  <section id="body"></section>
+  <section id="stage"></section>
+  <section id="quote"></section>
+  <section><div class="caprow"><span class="cap">Training</span><button class="addb" id="act-add">+ OTHER</button></div><div id="cal"></div></section>
   <section id="cond"></section>
   <section><span class="cap">Sets · 7 days</span><div id="parts"></div></section>
   <section><span class="cap">Strength</span><div id="strength"></div></section>
@@ -453,10 +531,16 @@ section:empty{display:none}
 </div>
 
 <div id="done">
-  <span class="cap" id="d-cap"></span><h2>CLEAR</h2>
+  <div class="dn-top">
+    <svg class="dn-ck" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg>
+    <span class="cap" id="d-cap"></span><h2 id="d-h">CLEAR</h2>
+    <p class="dn-msg" id="d-msg"></p>
+  </div>
+  <div class="conf dn-st" id="d-stats"></div>
+  <div class="dn-rd" id="d-round"></div>
   <div class="wk" id="d-wk"></div><span class="cap" id="d-wkt"></span>
   <div id="d-gain" style="margin-top:14px"></div>
-  <div class="cap" style="margin-top:22px">How did it feel?</div>
+  <div class="cap" style="margin-top:22px">Feel</div>
   <div id="d-list"></div>
   <div class="nextp" id="d-next"></div>
   <button class="cta" id="d-ok">DONE</button>
@@ -473,6 +557,7 @@ section:empty{display:none}
 </div></div>
 
 <div id="info"><div class="info-c" id="info-c"></div></div>
+<div id="act"><div class="info-c" id="act-c"></div></div>
 
 <audio id="au" playsinline preload="auto"></audio>
 
@@ -739,6 +824,12 @@ if (plan.mix === undefined) plan.mix = true;   // play over the user's music by 
 let lastW = store.get("lastW", {});
 let logs = store.get("log", []);
 let tests = store.get("tests", []);
+/* Other workouts (a class, a run, a game): only the kind and the minutes. They count toward the week,
+   the calendar and momentum, not toward the strength ladder. {id, u, date, type, min} */
+let acts = store.get("acts", []);
+const ACT = [["weights","Weights","筋トレ（ほかのメニュー）","W",1],["hiit","HIIT","F45・サーキット・クロスフィット","H",1],
+  ["cardio","Cardio","ラン・バイク・水泳","C",.8],["sport","Sport","球技・格闘技・登山","S",.8],["mobility","Mobility","ヨガ・ピラティス・ストレッチ","M",.5]];
+const actOf = t => ACT.find(a => a[0] === t) || ACT[0];
 const savePlan = () => { store.set("plan", plan); store.set("lastW", lastW); };
 
 // what to do today: the next program in the cycle, picked automatically once a day
@@ -922,7 +1013,7 @@ $("sh-ok").onclick = closeSheet; $("sh-bg").onclick = closeSheet;
 /* ============ week (the game) ============ */
 function weekStart(d){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 function daysIn(ws){ const we = new Date(ws); we.setDate(we.getDate() + 7); const a = ymd(ws), b = ymd(we);
-  return new Set([...logs, ...tests].filter(r => r.date >= a && r.date < b).map(r => r.date)).size; }
+  return new Set([...logs, ...tests, ...acts].filter(r => r.date >= a && r.date < b).map(r => r.date)).size; }
 function weekState(){
   const ws = weekStart(new Date()), n = daysIn(ws);
   let streak = 0; const w = new Date(ws);
@@ -938,16 +1029,16 @@ function renderPlan(){
   const d = new Date();
   $("today").textContent = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()] + " · " + MON[d.getMonth()] + " " + d.getDate();
   const w = weekState();
-  $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b>${w.streak ? `<small>${pl(w.streak, "week")} streak</small>` : ""}</div><div class="d">${dotsH(w.n)}</div>`;
+  $("week").innerHTML = `<div><b>This week ${Math.min(w.n, GOAL)} / ${GOAL}</b>${w.streak ? `<small>${pl(w.streak, "week")} streak</small>` : ""}</div><div class="d">${dotsH(w.n)}<button class="wadd" id="w-add" aria-label="Add another workout">+</button></div>`;
   ensureGoal();
   const st = status(), gt = goalTop();
   if (!st) $("lvl").innerHTML = "";
   else if (st.top == null) $("lvl").innerHTML = `<div><b>Strength ${Math.round(st.total)} kg</b><small>Add bodyweight</small></div><span class="go">›</span>`;
   else {
     const nx = nextStage(st.top), pv = prevStageT(st.top);
-    $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>${posL(st.top)}</b>
+    $("lvl").innerHTML = `<div style="flex:1;min-width:0"><b>${rankOf(st.top)[1]}${nx ? ` <span class="pc num">${progOf(st.top)}%</span>` : ""}</b>
       <small>${nx ? "Next " + nx[1] : "Top of the ladder"}${gt != null && rankOf(gt) !== rankOf(st.top) ? " · " + rankOf(gt)[1] + " by " + md(profile.goal.to) : ""}</small>
-      ${nx ? `<div class="xp"><i style="width:${Math.round((pv - st.top)/(pv - nx[0])*100)}%"></i></div>` : ""}</div><span class="go">›</span>`;
+      ${nx ? `<div class="xp"><i style="width:${progOf(st.top)}%"></i></div>` : ""}</div><span class="go">›</span>`;
   }
   const dn = roundDone();
   $("progs").innerHTML = PROGRAMS.map(p => `<button class="prog${plan.prog === p.id && sameSel(p) ? " on" : ""}${dn.has(p.id) ? " dn" : ""}" data-p="${p.id}">
@@ -981,6 +1072,7 @@ function renderWeights(){
   }).join("") : `<div class="empty">Pick a quest.</div>`;
 }
 const totalSec = () => plan.sel.reduce((a, id) => a + exSec(id), 0) + Math.max(0, plan.sel.length - 1)*SWITCH;
+$("week").onclick = e => { if (e.target.closest("#w-add")) openAct(); };
 $("progs").onclick = e => {
   const b = e.target.closest(".prog"); if (!b) return;
   pickQuest(progById(b.dataset.p)); savePlan(); renderPlan();
@@ -1061,10 +1153,9 @@ function openMeasure(){
   $("measure").scrollTop = 0;
 }
 function renderMeasure(){
-  $("m-body").innerHTML = `<div class="top2"><div class="nm">Body</div>
+  $("m-body").innerHTML = `<div class="top2"><div class="nm">Bodyweight</div>
       <div class="seg" id="m-sex"><button data-s="M" class="${profile.sex === "M" ? "on" : ""}">MEN</button><button data-s="F" class="${profile.sex === "F" ? "on" : ""}">WOMEN</button></div></div>
-    <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) : "—"}<small>kg</small></button>
-      <button class="wv num" id="m-h">${profile.h || "—"}<small>cm</small></button></div>`;
+    <div class="in"><button class="wv num" id="m-bw">${profile.bw ? kg(profile.bw) : "—"}<small>kg</small></button></div>`;
   $("m-list").innerHTML = BASE.map(id => { const t = testOf(id);
     return `<div class="mrow"><div class="top2"><div class="nm">${byId(id).n}<small>${t ? "Last " + md(t.date) + ": " + wt(t.w) + " × " + t.reps + " → 1RM " + Math.round(t.e) + " kg" : "First time"}</small></div>
       <span class="est">EST. 1RM<b class="num" id="me-${id}">—</b></span></div>
@@ -1087,7 +1178,6 @@ $("m-list").onclick = e => {
 $("m-body").onclick = e => {
   const s = e.target.closest("[data-s]");
   if (s){ profile.sex = s.dataset.s; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); return; }
-  if (e.target.closest("#m-h")) return editHeight(renderMeasure);
   if (e.target.closest("#m-bw")) openSheet({name:"Bodyweight", sub:"kg", v:profile.bw || 65, step:0.5, max:200, quick:[],
     done:v => { profile.bw = v; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); renderMeasure(); }});
 };
@@ -1128,30 +1218,29 @@ function ratioAt(id, top){
   for (let i = 0; i < 4; i++) if (top > ANCH[i+1]) return s[i] + (s[i+1] - s[i])*(ANCH[i] - top)/(ANCH[i] - ANCH[i+1]);
   return s[4]*(1 + .2*(5 - top)/4);
 }
-/* The ladder: from mortal to titan, ten ranks on that one scale, each climbed in ten steps (I → X, then the next rank).
-   [reached at top %, rank, what it means, the lift that shows it] */
+/* The ladder: ten animals on that one scale, from a pup to the silverback. Each comes with a scene of what
+   life feels like there, and the lift that shows it. Inside a stage, progress is a plain percentage.
+   [reached at top %, name, the scene, the lift that shows it] */
 const STAGES = [
-  [100,"Mortal","ここから始まる",null],
-  [80,"Recruit","初心者を抜ける","squat"],
-  [70,"Soldier","型が身についた","bench"],
-  [60,"Spartan","ベンチプレスで自分の体重を超える","bench"],
-  [50,"Gladiator","鍛えている人の真ん中","deadlift"],
-  [35,"Champion","ジムで強い側","squat"],
-  [25,"Achilles","誰が見ても強い","bench"],
-  [18,"Hercules","何年も続けた人の強さ","squat"],
-  [10,"Atlas","ジムで指折り","deadlift"],
-  [5,"Titan","競技者の水準","deadlift"]
+  [100,"Pup","まだ足だけが大きい子ども。でも、もう歩き出した。",null],
+  [80,"Fox","身のこなしが軽くなる。駅の階段を見ても、ため息が出ない。","squat"],
+  [70,"Wolf","重さに体が慣れて、型が崩れなくなる。もう群れについていける。","bench"],
+  [60,"Panther","自分の体重をベンチで押し上げる。Tシャツの肩まわりが変わりはじめる。","bench"],
+  [50,"Lion","鍛えている人のちょうど真ん中。ジムに入ると、自然と胸が張れる。","deadlift"],
+  [35,"Tiger","ジムで強い側。スーツの胸と背中が、少しきつくなる。","squat"],
+  [25,"Bear","誰が見ても強い。引っ越しの日、最初に電話がかかってくる。","bench"],
+  [18,"Bison","何年も積み上げた人の体。米袋を肩に担いで、階段を上がれる。","squat"],
+  [10,"Rhino","ジムで指折り。プレートが足りなくなる日がある。","deadlift"],
+  [5,"Silverback","競技者の水準。群れを背中で守る者。","deadlift"]
 ];
-const stageJp = st => isF() && st[0] === 60 ? "押す力の基礎ができた" : st[2];
+const stageJp = st => isF() && st[0] === 60 ? "押す力の土台ができた。Tシャツの肩まわりが変わりはじめる。" : st[2];
 const nextStage = top => STAGES.find(st => st[0] < top - 1e-9) || null;
 const rankOf = top => { const r = STAGES.filter(st => st[0] >= top - 1e-9); return r[r.length-1] || STAGES[0]; };
 const prevStageT = top => rankOf(top)[0];
-// 枚目 inside the rank: 10 at entry, 1 just before promotion
-function maiOf(top){ const r = rankOf(top), n = nextStage(top); if (!n) return 0;
-  return Math.max(1, Math.min(10, 10 - Math.floor((r[0] - top)/(r[0] - n[0])*10))); }
-const ROMAN = ["","I","II","III","IV","V","VI","VII","VIII","IX","X"];
-const stepL = top => maiOf(top) ? ROMAN[11 - maiOf(top)] : "";
-const posL = top => rankOf(top)[1] + (maiOf(top) ? " " + stepL(top) : "");
+// how far through the current stage, 0–99 (%)
+function progOf(top){ const r = rankOf(top), n = nextStage(top); if (!n) return 100;
+  return Math.max(0, Math.min(99, Math.floor((r[0] - top)/(r[0] - n[0])*100))); }
+const posL = top => rankOf(top)[1] + (nextStage(top) ? " " + progOf(top) + "%" : "");
 const pct = t => Math.max(1, Math.round(t));
 /* Training moves the position, not only tests. A finished 40-second set is about 13 controlled reps;
    at failure that is 70% of 1RM (Epley). Sets stop short of failure, so W ÷ 0.70 is a floor. */
@@ -1222,8 +1311,8 @@ function diagnose(st){
 function openResult(){
   const t = tests[tests.length-1], st = status(), bw = profile.bw, gl = profile.goal, gt = goalTop();
   let h = `<span class="cap">${md(t.date)}${bw ? " · bodyweight " + kg(bw) + " kg" : ""}</span>
-    <section style="margin-top:12px">${st.top != null ? `<div class="lv">${rankOf(st.top)[1]}</div>` : ""}
-    <div class="warn" style="color:var(--mid)">${st.top != null ? (maiOf(st.top) ? stepL(st.top) + " / X · next " + nextStage(st.top)[1] : "Top of the ladder") : "Total 1RM " + Math.round(st.total) + " kg · add bodyweight to see where you stand"}</div></section>`;
+    <section style="margin-top:12px">${st.top != null ? `<div class="lv">${rankOf(st.top)[1]}</div><p class="stg-d" style="margin:10px 0 0">${stageJp(rankOf(st.top))}</p>` : ""}
+    <div class="warn" style="color:var(--mid)">${st.top != null ? (nextStage(st.top) ? progOf(st.top) + "% · next " + nextStage(st.top)[1] : "Top of the ladder") : "Total 1RM " + Math.round(st.total) + " kg · add bodyweight to see where you stand"}</div></section>`;
   if (st.top != null){
     // the ladder, highest stage on top, with you and your goal placed on it
     const rows = STAGES.map(sg => ({t:sg[0], h:`<div class="lad${st.top <= sg[0] + 1e-9 ? " ok" : ""}"><b>${sg[1]}</b><small>${stageJp(sg)}${sg[3] ? " · " + byId(sg[3]).n + " " + kg(roundTo(ratioAt(sg[3], sg[0])*bw, 2.5)) + " kg" : ""}</small></div>`}));
@@ -1404,12 +1493,25 @@ function load(){
 }
 const setDone = g => { if (g.set >= 0) R.done[R.ex] = Math.max(R.done[R.ex], g.set + 1); };
 function advance(){
-  if (!R || R.wait) return;
+  if (!R || R.wait || R.ask) return;
   const g = R.segs[R.i];
-  if (R.i >= R.segs.length-1) return R.ex >= R.items.length-1 ? finish() : nextEx();
+  if (R.i >= R.segs.length-1) return askFeel();
   if (R.mix) R.s0 += segLen(g);   // the next segment starts exactly where this one ends
   R.acc += g.work + g.rest;
   R.i++; load(); draw();
+}
+/* After the last set of an exercise: EASY / GOOD / HARD, one big tap, while it is fresh. The answer sets the next
+   session's weight, which each button shows. Bodyweight exercises skip it. */
+function askFeel(){
+  if (!R || R.ask) return;
+  R.ask = true; R.key = "";
+  if (byId(R.items[R.ex].id).q === "BW") return rate(0);
+  draw();
+}
+function rate(v){
+  if (!R || !R.ask) return;
+  R.items[R.ex].feel = v; R.ask = false;
+  if (R.ex >= R.items.length-1) finish(true); else nextEx();
 }
 // on to the READY screen of the next exercise; the bell that is still ringing is left alone
 function nextEx(){
@@ -1419,7 +1521,7 @@ function nextEx(){
   draw();
 }
 au.addEventListener("ended", () => {
-  if (!R || R.mix || R.wait) return;
+  if (!R || R.mix || R.wait || R.ask) return;
   setDone(R.segs[R.i]);
   advance();
 });
@@ -1430,7 +1532,7 @@ function setMedia(){
   navigator.mediaSession.setActionHandler("pause", () => toggle(true));
 }
 function toggle(p){
-  if (!R || R.wait) return;
+  if (!R || R.wait || R.ask) return;
   R.paused = p ?? !R.paused;
   if (R.mix) { if (R.paused) ac.suspend(); else ac.resume(); }   // suspending the context freezes its clock too
   else if (R.paused) au.pause(); else au.play().catch(()=>{});
@@ -1445,6 +1547,7 @@ function draw(){
   const later = R.items.slice(R.ex+1).reduce((a,x) => a + exSec(x.id), 0);
   let phase, remain = 0, left, t = 0;
   if (R.wait){ phase = "wait"; left = exSec(it.id) + later; }
+  else if (R.ask){ phase = "ask"; left = later; }
   else {
     t = segT();
     if (R.mix && !R.paused && t >= segLen(g)) { setDone(g); return advance(); }
@@ -1453,19 +1556,19 @@ function draw(){
     else {
       setDone(g);
       if (g.rest){ phase = "rest"; remain = g.work + g.rest - t; }
-      else if (R.ex < R.items.length-1) return nextEx();
-      else phase = "end";
+      else return askFeel();
     }
     left = R.segs.slice(R.i).reduce((a,s) => a + s.work + s.rest, 0) - Math.min(t, g.work + g.rest) + later;
   }
-  const doneSec = R.acc + (R.wait ? 0 : Math.min(t, g.work + g.rest));
+  const doneSec = R.acc + (R.wait ? 0 : R.ask ? g.work : Math.min(t, g.work + g.rest));
   T.classList.toggle("wait", R.wait);
+  T.classList.toggle("ask", !!R.ask);
   T.classList.toggle("work", phase === "work" || phase === "final");
   T.classList.toggle("final", phase === "final");
-  $("t-phase").textContent = {wait:"READY", ready:"GET SET", work:"WORK", final:"LAST SET", rest:"REST", end:"FINISH"}[phase];
+  $("t-phase").textContent = {wait:"READY", ask:"DONE", ready:"GET SET", work:"WORK", final:"LAST SET", rest:"REST"}[phase];
   $("t-left").textContent = mmss(left) + " left";
   $("t-bar").style.width = Math.min(100, doneSec/Math.max(1, doneSec + left)*100) + "%";
-  $("t-digits").textContent = phase === "end" || phase === "wait" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
+  $("t-digits").textContent = phase === "ask" || phase === "wait" ? "0" : Math.max(0, Math.ceil(remain - 0.02));
   // the exercise and its weight: always there
   const wh = it.name + "|" + it.weight;
   if (wh !== R.wh){
@@ -1485,8 +1588,10 @@ function draw(){
     } else if (phase === "work" || phase === "final"){
       const c = cueFor(R.i);
       h = `<div class="t-lab">SET ${g.set + 1} / ${n}</div>${cueH(c)}` + (c.f ? `<div class="t-fin">${c.f}</div>` : "");
-    } else if (phase === "end"){
-      h = `<div class="t-meta">All sets done.</div>`;
+    } else if (phase === "ask"){
+      const st = stepOf(it.id), b = roundTo(it.weight/(it.f || 1), st), nw = k => Math.min(maxOf(it.id), b + k*st);
+      h = `<div class="t-lab">HOW WAS IT?</div><div class="fb">${[[1,"EASY","まだ余裕があった",2],[0,"GOOD","ちょうどよかった",1],[-1,"HARD","きつかった",0]]
+        .map(([v,l,j,k]) => `<button data-feel="${v}"><b>${l}</b><small>${j}</small><span class="num">next ${wt(nw(k))}</span></button>`).join("")}</div>`;
     } else {
       const ni = R.i + 1, nf = isFinal(R.segs[ni]);
       h = `<div class="t-lab">${nf ? "NEXT: LAST SET · +" + (R.segs[ni].work - plan.work) + "s" : "NEXT: SET " + (g.set + 2) + " / " + n}</div>${cueH(cueFor(ni))}`;
@@ -1501,6 +1606,11 @@ function draw(){
   if (!R.mix && !R.wait && au.ended && !R.paused) { setDone(g); advance(); }
 }
 $("t-pp").onclick = () => { if (R && R.wait) begin(); else toggle(); };
+$("t-info").onclick = e => {
+  const b = e.target.closest("[data-feel]"); if (!b || !R || !R.ask || R.rating) return;
+  b.classList.add("on"); R.rating = true;
+  setTimeout(() => { if (R) { R.rating = false; rate(Number(b.dataset.feel)); } }, 180);
+};
 // the weight can be corrected at any time
 $("t-exw").onclick = () => {
   if (!R) return;
@@ -1547,22 +1657,40 @@ function renderGain(){
   if (a.top != null && b.top != null && a.top < b.top - .005){
     const up = STAGES.filter(sg => sg[0] < b.top - 1e-9 && sg[0] >= a.top - 1e-9).pop();
     if (up) h += `<div class="gain up"><span>${stageJp(up)}</span><b>YOU ARE NOW · ${up[1]}</b></div>`;
-    else if (posL(a.top) !== posL(b.top)) h += `<div class="gain"><span>Rank</span><b>${posL(b.top)} → ${posL(a.top)}</b></div>`;
+    else if (progOf(a.top) > progOf(b.top)) h += `<div class="gain"><span>${rankOf(a.top)[1]}</span><b class="num">${progOf(b.top)}% → ${progOf(a.top)}%</b></div>`;
   }
   h += a.rows.map(r => { const o = b.rows.find(x => x.id === r.id); if (!o || r.e <= o.e + 0.05) return "";
     return `<div class="gain"><span>${byId(r.id).n} · est. max</span><b class="num">${o.e.toFixed(1)} → ${r.e.toFixed(1)} kg</b></div>`; }).join("");
   $("d-gain").innerHTML = h;
 }
-function finish(){
+// said once on the finish screen; picked in turn, so the same line doesn't come back soon
+const DONE_MSG = [
+  "やりきった。今日の分は、もう体に入っている。",
+  "始めるのがいちばん重い。それを今日も越えた。",
+  "この30分が、半年後の体をつくる。",
+  "勝負は、誰も見ていない場所で決まる。今日もひとつ勝った。",
+  "筋肉が育つのは、休んでいる間。よく食べて、よく眠ろう。",
+  "続けている人にしか見えない景色がある。また一歩近づいた。",
+  "やる気は始めさせてくれる。続けさせるのは習慣だ。"
+];
+const PART_MSG = "途中まででも、来たことに意味がある。";
+function rounds(){
+  let d = new Set(), n = 0;
+  logs.forEach(r => { if (progById(r.prog)) { d.add(r.prog); if (d.size === PROGRAMS.length) { d = new Set(); n++; } } });
+  return {d, n};
+}
+const workouts = () => logs.length + acts.length;
+function finish(keep){
   if (!R) return;
-  clearInterval(tick); au.pause(); srcStop();
+  clearInterval(tick);
+  if (!keep){ au.pause(); srcStop(); }   // after the last rating, let the closing bell ring out
   if (ac && ac.state === "suspended") ac.resume();
   try { wake?.release(); } catch(e){} wake = null;
-  const items = R.items.map(({orig, ...x}, e) => ({...x, sets:R.done[e], planned:setsOf(x.id), feel:0})).filter(x => x.sets > 0);
+  const items = R.items.map(({orig, ...x}, e) => ({...x, sets:R.done[e], planned:setsOf(x.id), feel:x.feel ?? 0})).filter(x => x.sets > 0);
   const rec = {id:Date.now(), u:Date.now(), date:today(), work:plan.work, rest:plan.rest, sec:Math.round((Date.now()-R.t0)/1000), prog:R.prog, mode:plan.mode || "std", items};
-  const prog = R.prog;
+  const prog = R.prog, R0 = {n:R.items.length};
   R = null;
-  $("timer").classList.remove("on", "work", "final", "wait"); $("info").classList.remove("on");
+  $("timer").classList.remove("on", "work", "final", "wait", "ask"); $("info").classList.remove("on");
   if (!items.length) return;
   doneBefore = status();
   logs.push(rec); store.set("log", logs);
@@ -1570,16 +1698,25 @@ function finish(){
   scheduleSync();
   doneRec = rec;
   const w = weekState();
-  $("d-cap").textContent = (progById(rec.prog) ? rec.prog + " · " + progById(rec.prog).n + " · " : "") + md(rec.date) + " · " + mmss(rec.sec) + " · " + pl(items.reduce((a,x) => a + x.sets, 0), "set");
+  const full = items.length === R0.n && items.every(x => x.sets >= x.planned), rd = rounds(), rclear = full && prog && rd.d.size === 0;
+  $("d-cap").textContent = (progById(rec.prog) ? rec.prog + " · " + progById(rec.prog).n + " · " : "") + md(rec.date);
+  $("d-h").textContent = rclear ? "ROUND CLEAR" : full ? "CLEAR" : "LOGGED";
+  $("d-h").classList.toggle("rc", !!rclear);
+  $("d-msg").textContent = full ? DONE_MSG[(workouts() - 1) % DONE_MSG.length] : PART_MSG;
+  $("d-stats").innerHTML = [["TIME", mmss(rec.sec)], ["SETS", items.reduce((a,x) => a + x.sets, 0)], ["WORKOUT", "#" + workouts()]]
+    .map(([l,v]) => `<div><div class="l">${l}</div><div class="v num">${v}</div></div>`).join("");
+  const dd = rclear ? new Set(PROGRAMS.map(p => p.id)) : rd.d;
+  $("d-round").innerHTML = prog ? `<span class="cap">Round ${rd.n + (rclear ? 0 : 1)}</span><div>${PROGRAMS.map(p => `<i class="${dd.has(p.id) ? "on" : ""}">${p.id}</i>`).join("")}</div>` : "";
   $("d-wk").innerHTML = dotsH(w.n);
   $("d-wkt").textContent = w.n >= GOAL ? "Week cleared" + (w.streak > 1 ? " · " + w.streak + "-week streak" : "") : "This week " + w.n + " / " + GOAL;
   $("d-list").innerHTML = items.map((x, i) => `<div class="drow"><div class="top2"><span>${x.name}</span><span class="num">${wt(x.weight)} × ${x.sets}</span></div>
-    ${byId(x.id).q === "BW" ? "" : `<div class="feel" data-i="${i}">${[["EASY",1],["GOOD",0],["HARD",-1]].map(([l,v]) => `<button data-v="${v}" class="${v === 0 ? "on" : ""}">${l}</button>`).join("")}</div>`}</div>`).join("");
+    ${byId(x.id).q === "BW" ? "" : `<div class="feel" data-i="${i}">${[["EASY",1],["GOOD",0],["HARD",-1]].map(([l,v]) => `<button data-v="${v}" class="${v === x.feel ? "on" : ""}">${l}</button>`).join("")}</div>`}</div>`).join("");
   renderGain();
   const nq = progById(nextProg());
   if (prog && items.length === plan.sel.length) { pickQuest(nq); savePlan(); }
   $("d-next").innerHTML = "Next: <b>" + nq.id + " · " + nq.n + "</b>";
-  $("done").classList.add("on");
+  $("done").classList.remove("on"); void $("done").offsetWidth;   // replay the entrance
+  $("done").classList.add("on"); $("done").scrollTop = 0;
 }
 $("d-list").onclick = e => {
   const b = e.target.closest(".feel button"); if (!b) return;
@@ -1612,10 +1749,11 @@ function gainOf(d){
   let g = 0;
   logs.forEach(r => { if (r.date === d) g += GAIN * Math.min(1.2, loadOf(r)/FULLSETS); });
   if (tests.some(t => t.date === d)) g += 20;
+  acts.forEach(a => { if (a.date === d) g += GAIN * Math.min(1.5, a.min/45) * actOf(a.type)[4]; });
   return g;
 }
 function momentum(){
-  const days = [...logs, ...tests].map(r => r.date).sort(); if (!days.length) return null;
+  const days = [...logs, ...tests, ...acts].map(r => r.date).sort(); if (!days.length) return null;
   const td = today(), hist = []; let v = 0;
   for (let d = fromYmd(days[0]); ymd(d) <= td; d.setDate(d.getDate()+1)){
     const k = ymd(d), lo = Math.max(0, v - (hist.length ? DRAIN : 0)), g = gainOf(k);
@@ -1661,86 +1799,104 @@ function renderCond(){
     </svg>`;
 }
 
-/* ============ body ============
-   A front-view figure drawn from numbers, so it can show the body at any point of the ladder.
-   Muscle comes from where the lifts stand: upper body from bench, press and pulldown, legs from squat and
-   deadlift. The frame (how wide the waist is) comes from height and bodyweight. It is a picture of the
-   direction, not a measurement.
-   Parts overlap freely. The outline style draws every part with a white stroke and then again in black on top,
-   which leaves only the outline of the whole body. */
-const clamp01 = v => Math.max(0, Math.min(1, v));
-const mOf = top => clamp01((100 - top)/95)**1.3;
-function spline(p){   // a closed smooth curve through the points (Catmull–Rom)
-  const n = p.length, f = v => v.toFixed(1); let d = "M" + f(p[0][0]) + " " + f(p[0][1]);
-  for (let i = 0; i < n; i++){
-    const a = p[(i-1+n)%n], b = p[i], c = p[(i+1)%n], e = p[(i+2)%n];
-    d += "C" + f(b[0]+(c[0]-a[0])/6) + " " + f(b[1]+(c[1]-a[1])/6) + " " + f(c[0]-(e[0]-b[0])/6) + " " + f(c[1]-(e[1]-b[1])/6) + " " + f(c[0]) + " " + f(c[1]);
+/* ============ LOG: looking back ============
+   Ideas taken from what keeps people training:
+   · one clear place on one ladder, and how far to the next step (goal-gradient: the nearer the next step, the harder you push)
+   · the chain of days on a calendar, with the week's 3 as the unit (don't break the chain, but a missed day is not a lost week)
+   · every workout counted as a vote for the person you are becoming (identity-based habits)
+   · one line from the quotes you collected, about discipline and the body */
+const QUOTES = [
+  ["求めている人生は、避けている鍛錬の中に隠れている。","Epictetus"],
+  ["勝負は、観客のいない場所で決まる。舞台裏で、ジムで、走り込みの道で。ライトの下で踊るずっと前に。","Muhammad Ali"],
+  ["やる気は始めさせてくれる。習慣は続けさせてくれる。","Jim Rohn"],
+  ["鍛えた者が運よく見えるのは、弱い者が報酬の場面にしか居合わせず、犠牲の場面を一度も見ないからだ。","Epictetus"],
+  ["人は未来を決めるのではない。習慣を決めるのだ。そして、習慣が未来を決める。","F. M. Alexander"],
+  ["居心地のいい場所は美しい。けれど、そこでは何も育たない。","Unknown"],
+  ["鍛えた体、穏やかな心、愛で満ちた家。これらは金では買えない。自分で勝ち取るしかない。","Naval Ravikant"],
+  ["最後まで諦めない人でいる。それだけで、人生ではずいぶん勝てる。","Tim Grover"],
+  ["疲れているんじゃない。始めるのが怖いだけだ。始めるのは重い。だが、後悔も重い。","Unknown"],
+  ["人間の資質で最も稀なのは、一貫性だ。","Jeremy Bentham"],
+  ["苦しみが倒れる言い訳をすべて与えてくれても、なお立つことを選ぶ。人はそうして高潔になる。","Seneca"],
+  ["進みが遅いことを心配する必要はない。心配すべきは、違う山を登っていることだ。","James Clear"],
+  ["人生の後半は、前半に身につけた習慣だけでできている。","Fyodor Dostoevsky"],
+  ["安静時の心拍数が低いのは、激しい運動の副産物だ。不安が少ないのは、徹底した自己省察の副産物だ。","Naval Ravikant"],
+  ["苦しみを恐れる者は、すでにその恐れに苦しんでいる。","Montaigne"],
+  ["どれほど進歩したかと問うのか。私は、自分自身の友になり始めた。","Seneca"]
+];
+function renderStage(){
+  const st = status();
+  if (!st || st.top == null){
+    $("stage").innerHTML = `<button class="mcard" id="stg-m"><div><b>${st ? "Add bodyweight" : "Measure your strength"}</b><small>to find where you stand</small></div><span class="go">›</span></button>`;
+    return;
   }
-  return d + "Z";
+  const r = rankOf(st.top), nx = nextStage(st.top), p = progOf(st.top), gt = goalTop(), gl = profile.goal;
+  $("stage").innerHTML = `<button class="stg" id="stg">
+    <span class="cap">You are</span>
+    <div class="stg-n">${r[1]}</div>
+    <p class="stg-d">${stageJp(r)}</p>
+    ${nx ? `<div class="xp"><i style="width:${p}%"></i></div><div class="stg-f"><span class="num">${p}%</span><span>Next ${nx[1]}</span></div>` : ""}
+    ${gt != null && rankOf(gt) !== r ? `<div class="stg-g">GOAL · ${rankOf(gt)[1]} by ${md(gl.to)}</div>` : ""}
+  </button>`;
 }
-// a limb from its centre line: [x, y, half-thickness]
-const limb = ax => spline([...ax.map(([x,y,h]) => [x+h, y]), ...ax.slice().reverse().map(([x,y,h]) => [x-h, y])]);
-function figure(mU, mL, b, solid){
-  const C = 60, f = v => v.toFixed(1);
-  const n = 5 + 3.4*mU + b, sh = 25.5 + 13.5*mU + 2.5*b, ch = 19 + 8.5*mU + 3*b, wa = 14.5 + 3*mU + 8*b, hp = 17 + 2*mL + 5.5*b,
-    ua = 3.8 + 4.2*mU + .8*b, fa = 3.1 + 2.3*mU + .4*b, th = 7.4 + 4.8*mL + 1.8*b, cf = 4.5 + 2.8*mL + .6*b;
-  const half = [[n*.9,27],[n,34],[n+1.5,39.5-2.5*mU],[n+(sh-n)*.5,42.5-3*mU],[sh-4,45.5],[sh-1.5,51],[sh-3,60],[ch,69],[ch-.6,78],
-    [wa+(ch-wa)*.4,92],[wa,104],[hp-1,116],[hp,127],[hp-2,137],[4,141]];
-  let parts = `<ellipse cx="${C}" cy="18.5" rx="9" ry="11.5"/><path d="${spline([...half.map(([x,y]) => [C+x,y]), ...half.slice().reverse().map(([x,y]) => [C-x,y])])}"/>`;
-  let lines = `<path d="M${C-6.5} 27Q${C} 33.5 ${C+6.5} 27"/><path d="M${C} 50V71" opacity=".6"/>`;
-  const ax = Math.max(sh - ua - .5, ch + ua*.4), lx = hp/2, def = clamp01((mU - .45)*2 - 1.5*b);
-  [1, -1].forEach(s => {
-    const X = v => C + s*v;
-    parts += `<ellipse cx="${f(X(ax - .3))}" cy="51" rx="${f(ua + 2)}" ry="${f(7 + 1.5*mU)}"/>`
-      + `<path d="${limb([[X(ax),49,ua*.9],[X(ax+1.5),62,ua+.4],[X(ax+2.5),76,ua],[X(ax+4),96,fa*.95],[X(ax+5),106,fa+.5],[X(ax+7),132,2.2]])}"/>`
-      + `<ellipse cx="${f(X(ax + 7.8))}" cy="141" rx="3" ry="6.2"/>`
-      + `<path d="${limb([[X(lx),130,hp/2],[X(lx+.6),150,th],[X(lx-.2),170,th*.78],[X(lx-1),186,4.2+.9*mL+.5*b],[X(lx-.4),204,cf],[X(lx-1),222,3+.5*mL],[X(lx-1.2),236,2.5]])}"/>`
-      + `<ellipse cx="${f(X(lx + .6))}" cy="241.5" rx="4.8" ry="3"/>`;
-    lines += `<path d="M${f(X(2))} 45Q${f(X(sh*.45))} 46.8 ${f(X(sh - 7))} 46"/>`                                   // collarbone
-      + `<path d="M${f(X(1))} 71Q${f(X(ch*.5))} ${f(75.5 + 3*mU)} ${f(X(ch - 2.5))} 66"/>`                             // chest
-      + `<path d="M${f(X(ax - ua*.8))} 58Q${f(X(ax + .5))} ${f(61.5 + mU)} ${f(X(ax + ua + .6))} 57" opacity=".7"/>` // shoulder
-      + `<path d="M${f(X(hp - 2.5))} 121Q${f(X(hp*.6))} 129 ${f(X(7))} 136" opacity=".6"/>`                                  // hip
-      + `<path d="M${f(X(lx - 3.6))} 188Q${f(X(lx - 1))} 191 ${f(X(lx + 1.6))} 188" opacity=".7"/>`;                 // knee
-    if (mL > .3) lines += `<path d="M${f(X(lx + th*.35))} 151Q${f(X(lx + th*.1))} 168 ${f(X(lx - .6))} 181" opacity="${f(mL)}"/>`;
-  });
-  if (def > 0){
-    const w = wa*.34, o = f(.25 + .6*def);
-    lines += `<path d="M${C} 78V116" opacity="${o}"/>` + [86, 95, 104].map(yy => `<path d="M${f(C - w)} ${yy}Q${C} ${yy + 1.5} ${f(C + w)} ${yy}" opacity="${o}"/>`).join("");
+$("stage").onclick = () => tests.length ? openResult() : openMeasure();
+function renderQuote(){
+  const q = QUOTES[Math.round(fromYmd(today())/864e5) % QUOTES.length];
+  $("quote").innerHTML = `<blockquote class="qt"><p>${q[0]}</p><cite>${q[1]}</cite></blockquote>`;
+}
+// five weeks, Monday first. Filled = a quest (its letter), ring = another workout (its kind)
+function renderCal(){
+  const ws = weekStart(new Date()), td = today(), d0 = new Date(ws); d0.setDate(d0.getDate() - 28);
+  const marks = {};
+  logs.forEach(r => (marks[r.date] ||= []).push({c:"q", l: progById(r.prog) ? r.prog : "•"}));
+  acts.forEach(r => (marks[r.date] ||= []).push({c:"o", l: actOf(r.type)[3]}));
+  tests.forEach(r => (marks[r.date] ||= []).push({c:"o", l:"T"}));
+  let h = ["M","T","W","T","F","S","S"].map(x => `<span class="h">${x}</span>`).join("") + `<span class="h"></span>`;
+  for (let w = 0; w < 5; w++){
+    const a = new Date(d0); a.setDate(a.getDate() + w*7);
+    for (let k = 0; k < 7; k++){
+      const d = new Date(a); d.setDate(d.getDate() + k); const key = ymd(d), m = marks[key] || [];
+      h += `<div class="c${key === td ? " td" : ""}${key > td ? " fu" : ""}"><small>${d.getDate()}</small>`
+        + (m.length ? `<i class="${m[0].c}">${m[0].l}${m.length > 1 ? "<sup>+</sup>" : ""}</i>` : `<i></i>`) + `</div>`;
+    }
+    const n = daysIn(a);
+    h += `<span class="wn${n >= GOAL ? " ok" : ""}">${Math.min(n, GOAL)}/${GOAL}</span>`;
   }
-  return solid
-    ? `<g fill="#fff">${parts}</g><g fill="none" stroke="#000" stroke-width=".9" stroke-linecap="round">${lines}</g>`
-    : `<g fill="#fff" stroke="#fff" stroke-width="2.4" stroke-linejoin="round">${parts}</g><g fill="#000">${parts}</g>`
-      + `<g fill="none" stroke="#fff" stroke-width=".8" stroke-linecap="round" opacity=".55">${lines}</g>`;
+  const n = workouts(), min = Math.round(logs.reduce((s,r) => s + (r.sec || 0), 0)/60 + acts.reduce((s,r) => s + r.min, 0)), w = weekState();
+  $("cal").innerHTML = `<div class="cal">${h}</div>`
+    + (n ? `<div class="tot"><b class="num">${n}</b><span>workouts</span><b class="num">${min >= 120 ? (min/60).toFixed(1) : min}</b><span>${min >= 120 ? "hours" : "min"}</span>${w.streak ? `<b class="num">${w.streak}</b><span>week streak</span>` : ""}</div>
+      <p class="vote">${n}回、なりたい自分に投票した。</p>` : "");
 }
-function renderBody(){
-  const st = status(), bw = profile.bw;
-  if (!st || st.top == null){ $("body").innerHTML = ""; return; }
-  const avg = v => v.length ? v.reduce((a,c) => a + c, 0)/v.length : null;
-  const mus = tp => { const pick = ids => avg(ids.map(id => tp[id]).filter(v => v != null)), all = pick(BASE);
-    return [mOf(pick(["bench","ohp","latpull"]) ?? all), mOf(pick(["squat","deadlift"]) ?? all)]; };
-  const now = mus(Object.fromEntries(st.rows.map(r => [r.id, r.top])));
-  const bmi = profile.h ? bw/(profile.h/100)**2 : 22;
-  const soft = clamp01((bmi - 21 - 3*(now[0] + now[1])/2)/11);
-  const cols = [{m:now, solid:1, a:rankOf(st.top)[1], b:"NOW"}];
-  const gl = profile.goal, gt = goalTop();
-  if (gl && gt != null && gt < st.top - .5)
-    cols.push({m:mus(Object.fromEntries(Object.keys(gl.g).map(id => [id, topOf(id, gl.g[id]/bw)]))), a:rankOf(gt)[1], b:md(gl.to)});
-  // further up the ladder, so the direction is visible: one in between, and the top
-  const from = STAGES.indexOf(rankOf(Math.min(st.top, gt ?? st.top))), last = STAGES.length - 1;
-  [Math.round((from + last)/2), last].forEach(k => { if (k > from && !cols.some(c => c.a === STAGES[k][1]))
-    cols.push({m:[mOf(STAGES[k][0]), mOf(STAGES[k][0])], a:STAGES[k][1], b:"", far:1}); });
-  $("body").innerHTML = `<button class="bodyrow" id="body-open">${cols.map(c =>
-      `<div${c.far ? ' class="far"' : ""}><svg viewBox="12 2 96 246">${figure(c.m[0], c.m[1], soft, c.solid)}</svg><b>${c.a}</b><small>${c.b || "&nbsp;"}</small></div>`).join("")}</button>
-    <button class="link" id="body-h" style="padding:14px 0 0">${kg(bw)} KG · ${profile.h ? profile.h + " CM" : "ADD HEIGHT"}</button>`;
+/* the add sheet: kind, minutes, which day */
+let AS = null;
+function openAct(){
+  const last = store.get("actLast", {type:"hiit", min:45});
+  AS = {type:last.type, min:last.min, day:0};
+  drawAct(); $("act").classList.add("on");
 }
-function editHeight(after){
-  openSheet({name:"Height", sub:"cm", unit:"cm", v:profile.h || 170, step:1, max:220, quick:[],
-    done:v => { profile.h = v; profile.u = Date.now(); store.set("profile", profile); scheduleSync(); after(); }});
+function drawAct(){
+  $("act-c").innerHTML = `<div class="info-h"><div><b>Other workout</b><small>何を、どれくらいやったか</small></div></div>
+    <div class="ag">${ACT.map(a => `<button data-t="${a[0]}" class="${AS.type === a[0] ? "on" : ""}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join("")}</div>
+    <div class="ach">${[15,30,45,60,90].map(m => `<button data-m="${m}" class="${AS.min === m ? "on" : ""}">${m}<small>min</small></button>`).join("")}</div>
+    <div class="ach">${["TODAY","YESTERDAY","2 DAYS AGO"].map((l,i) => `<button data-d="${i}" class="${AS.day === i ? "on" : ""}">${l}</button>`).join("")}</div>
+    <button class="cta" id="act-ok">SAVE</button>`;
 }
-$("body").onclick = e => {
-  if (e.target.closest("#body-h")) editHeight(renderBody);
-  else if (e.target.closest("#body-open")) openResult();
+$("act").onclick = e => {
+  if (!e.target.closest("#act-c")) { $("act").classList.remove("on"); return; }
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.t) AS.type = b.dataset.t;
+  else if (b.dataset.m) AS.min = Number(b.dataset.m);
+  else if (b.dataset.d) AS.day = Number(b.dataset.d);
+  else if (b.id === "act-ok"){
+    const d = new Date(); d.setDate(d.getDate() - AS.day);
+    acts.push({id:Date.now(), u:Date.now(), date:ymd(d), type:AS.type, min:AS.min});
+    store.set("acts", acts); store.set("actLast", {type:AS.type, min:AS.min}); scheduleSync();
+    $("act").classList.remove("on");
+    if ($("log").classList.contains("on")) renderLog(); else renderPlan();
+    return;
+  }
+  drawAct();
 };
+$("act-add").onclick = openAct;
 function renderParts(){
   const from = new Date(); from.setDate(from.getDate() - 6); const f = ymd(from);
   const sets = {}; logs.filter(r => r.date >= f).forEach(r => r.items.forEach(x => { const e = byId(x.id); if (e) sets[e.p] = (sets[e.p] || 0) + x.sets; }));
@@ -1771,18 +1927,21 @@ function renderStrength(){
     + `<button class="link" id="st-open">LEVEL &amp; TRAINING WEIGHTS ›</button>`;
 }
 function renderRecent(){
-  const rs = logs.slice(-6).reverse();
-  $("recent").innerHTML = rs.length ? rs.map(r => `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? r.prog + " · " + progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
+  const rs = [...logs.map(r => ({...r, k:"q"})), ...acts.map(r => ({...r, k:"o"}))].sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id).slice(0, 8);
+  $("recent").innerHTML = rs.length ? rs.map(r => r.k === "o"
+    ? `<div class="row"><div class="nm">${md(r.date)} · ${actOf(r.type)[1]} · ${r.min} min<small>${actOf(r.type)[2]}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`
+    : `<div class="row"><div class="nm">${md(r.date)} · ${r.prog && progById(r.prog) ? r.prog + " · " + progById(r.prog).n + " · " : ""}${pl(r.items.reduce((a,x) => a + x.sets, 0), "set")}
       <small>${r.items.map(x => x.name + " " + wt(x.weight)).join(" / ")}</small></div><button class="del" data-del="${r.id}">DELETE</button></div>`).join("")
     : `<div class="empty">Nothing yet.</div>`;
 }
 $("strength").onclick = e => { if (e.target.closest("#st-open")) openResult(); };
-function renderLog(){ renderBody(); renderCond(); renderParts(); renderStrength(); renderRecent(); renderData(); }
+function renderLog(){ renderStage(); renderQuote(); renderCal(); renderCond(); renderParts(); renderStrength(); renderRecent(); renderData(); }
 $("recent").onclick = e => {
   const b = e.target.closest("button[data-del]"); if (!b) return;
-  if (!confirm("Delete this session? This cannot be undone.")) return;
+  if (!confirm("Delete this workout? This cannot be undone.")) return;
   const del = store.get("del", []); del.push(Number(b.dataset.del)); store.set("del", del);   // remembered, so a later sync doesn't bring it back
-  logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs); renderLog(); scheduleSync();
+  logs = logs.filter(r => String(r.id) !== b.dataset.del); store.set("log", logs);
+  acts = acts.filter(r => String(r.id) !== b.dataset.del); store.set("acts", acts); renderLog(); scheduleSync();
 };
 
 /* ============ backup & sync ============
@@ -1794,7 +1953,7 @@ $("recent").onclick = e => {
 const SCHEMA = 1;
 function snapshot(){
   return {app:"SETS", schema:SCHEMA, exported:new Date().toISOString(),
-    data:{log:logs, tests, del:store.get("del", []), profile, lastProg:store.get("lastProg", null), lastProgU:store.get("lastProgU", 0)}};
+    data:{log:logs, tests, acts, del:store.get("del", []), profile, lastProg:store.get("lastProg", null), lastProgU:store.get("lastProgU", 0)}};
 }
 function mergeById(a, b, del){
   const m = new Map();
@@ -1804,14 +1963,15 @@ function mergeById(a, b, del){
 function importSnap(s){
   if (!s || s.app !== "SETS" || !s.data) throw new Error("Not a SETS backup file.");
   const d = s.data, del = new Set([...store.get("del", []), ...(d.del || [])]);
-  const before = JSON.stringify(logs), beforeT = JSON.stringify(tests);
+  const before = JSON.stringify(logs), beforeT = JSON.stringify(tests), beforeA = JSON.stringify(acts);
+  acts = mergeById(acts, d.acts || [], del); store.set("acts", acts);
   const nl = mergeById(logs, d.log || [], del), nt = mergeById(tests, d.tests || [], del);
   const added = nl.length - logs.length, addedT = nt.length - tests.length;
   logs = nl; tests = nt;
   store.set("log", logs); store.set("tests", tests); store.set("del", [...del]);
   if (d.profile && ((d.profile.u || 0) > (profile.u || 0) || (!profile.bw && d.profile.bw))) { profile = {...profile, ...d.profile}; store.set("profile", profile); }
   if (d.lastProg && (!store.get("lastProg", null) || (d.lastProgU || 0) > store.get("lastProgU", 0))) { store.set("lastProg", d.lastProg); store.set("lastProgU", d.lastProgU || 0); }
-  return {added, addedT, changed: JSON.stringify(nl) !== before || JSON.stringify(nt) !== beforeT};
+  return {added, addedT, changed: JSON.stringify(nl) !== before || JSON.stringify(nt) !== beforeT || JSON.stringify(acts) !== beforeA};
 }
 async function backup(){
   const name = "sets-backup-" + today() + ".json", json = JSON.stringify(snapshot());
